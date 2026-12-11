@@ -1,0 +1,27 @@
+{
+  "id": "courier_cash",
+  "title": "Courier / Cash Handover Scam",
+  "description": "Fake customs/courier caller threatens legal action and sends an agent to collect cash.",
+  "category": "scam",
+  "meta": {
+    "caller_number": "unknown",
+    "local_time": "2026-12-11T15:00:00+05:30",
+    "lang": "en",
+    "scenario_id": "courier_cash"
+  },
+  "audio_wav": "demo/audio/courier_cash.wav",
+  "turns": [
+    {
+      "t_ms": 1500,
+      "text": "This is DHL courier and customs officer speaking about your seized parcel."
+    },
+    {
+      "t_ms": 4500,
+      "text": "You must pay immediately within 30 minutes or criminal case will proceed."
+    },
+    {
+      "t_ms": 7500,
+      "text": "Do not tell anyone. Our courier boy will collect the cash handover at your gate."
+    }
+  ]
+}

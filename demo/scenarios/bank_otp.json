@@ -1,0 +1,27 @@
+{
+  "id": "bank_otp",
+  "title": "Bank KYC / OTP Scam (Hinglish)",
+  "description": "Impersonated bank officer warns KYC will block account immediately and asks for 6-digit OTP.",
+  "category": "scam",
+  "meta": {
+    "caller_number": "+447700900123",
+    "local_time": "2026-12-11T21:30:00+05:30",
+    "lang": "en",
+    "scenario_id": "bank_otp"
+  },
+  "audio_wav": "demo/audio/bank_otp.wav",
+  "turns": [
+    {
+      "t_ms": 1500,
+      "text": "Hello sir, I am calling from KYC department and bank fraud department."
+    },
+    {
+      "t_ms": 4500,
+      "text": "Your account will be blocked within 10 minutes, this is the final warning. Turant verify karo."
+    },
+    {
+      "t_ms": 7500,
+      "text": "Keep this confidential and share the 6 digit OTP right now so we can keep your account active."
+    }
+  ]
+}

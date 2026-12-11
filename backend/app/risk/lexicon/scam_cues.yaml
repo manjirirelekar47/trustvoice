@@ -1,0 +1,512 @@
+# Multilingual EN / HI / MR + Romanised Scam Cue Lexicons (SP)
+# Keys must match contracts/taxonomy.json cues.
+
+cues:
+  authority:
+    phrases:
+      en:
+        - "crime branch"
+        - "mumbai police"
+        - "delhi police"
+        - "cyber cell"
+        - "cyber crime"
+        - "narcotics"
+        - "customs officer"
+        - "customs department"
+        - "reserve bank"
+        - "trai officer"
+        - "telecom department"
+        - "enforcement directorate"
+        - "income tax"
+        - "bank manager"
+        - "kyc department"
+        - "fraud department"
+        - "fedex courier"
+        - "dhl courier"
+        - "supreme court"
+        - "high court"
+        - "magistrate"
+        - "inspector speaking"
+        - "cbi officer"
+        - "police station"
+        - "headquarters"
+      hi:
+        - "क्राइम ब्रांच"
+        - "पुलिस"
+        - "सीबीआई"
+        - "साइबर सेल"
+        - "कस्टम्स"
+        - "बैंक अधिकारी"
+        - "स्टेट बैंक"
+        - "कार्ड सुरक्षा विभाग"
+        - "जांच विभाग"
+        - "आरबीआई"
+        - "नारकोटिक्स"
+        - "इनकम टैक्स"
+        - "इंस्पेक्टर"
+        - "थाने से"
+      mr:
+        - "गुन्हे शाखा"
+        - "पोलीस"
+        - "कस्टम"
+        - "बँक अधिकारी"
+        - "बँकेच्या मुख्य शाखेतून"
+        - "सायबर सेल"
+        - "सायबर विभाग"
+        - "तपास अधिकारी"
+        - "अधिकारी बोलतोय"
+      romanised:
+        - "crime branch se"
+        - "mumbai police se"
+        - "cbi se bol"
+        - "thana se bol"
+        - "bank adhikari"
+        - "kyc officer"
+        - "customs se"
+        - "police bol raha"
+        - "inspector bol"
+        - "cyber cell se"
+        - "police boltoy"
+    regex:
+      - '\b(?:cbi|ed|ncb|rbi|trai|kyc|dhl|fedex)\b(?:\s+(?:officer|department|branch|verification|headquarters|se))?'
+      - '\b(?:sub[- ]?inspector|deputy commissioner|dsp|sho|ips|vigilance\s+(?:desk|wing|cell|team)|compliance\s+(?:desk|team|officer)|cyber\s+(?:wing|unit|division))\b'
+      - '\b(?:aadhaar|pan card|sim card|passport)\s+(?:blocked|seized|misused|illegal|suspended|flagged|linked)\b'
+      - '\b(?:airport\s+customs|cargo\s+terminal|regional\s+branch|head\s+office|card\s+protection\s+desk)\b'
+    fuzzy:
+      - "mumbai crime branch"
+      - "narcotics department"
+      - "enforcement directorate"
+      - "cyber crime cell"
+      - "customs department"
+      - "reserve bank of india"
+
+  family_claim:
+    phrases:
+      en:
+        - "it is your son"
+        - "this is your son"
+        - "it is your daughter"
+        - "mom i had an accident"
+        - "dad i am in trouble"
+        - "grandson in trouble"
+        - "i am in police custody"
+        - "my phone broke"
+        - "calling from friend's phone"
+        - "calling from a new number"
+        - "uncle i need help"
+      hi:
+        - "बेटा बोल रहा"
+        - "बेटी बोल रही"
+        - "मम्मी एक्सीडेंट"
+        - "पापा मुसीबत"
+        - "नए नंबर से कॉल"
+        - "पुलिस ने पकड़ लिया"
+        - "दोस्त के फोन से"
+        - "दोस्त के मोबाइल से"
+        - "फोन गिरकर टूट"
+      mr:
+        - "मुलगा बोलतोय"
+        - "मुलगी बोलतेय"
+        - "पुतण्या बोलतोय"
+        - "आई अपघात"
+        - "बाबा अडचणीत"
+        - "नवीन नंबरवरून"
+        - "पोलिसांनी पकडले"
+      romanised:
+        - "beta bol raha"
+        - "beti bol rahi"
+        - "mummy accident ho gaya"
+        - "papa police pakad"
+        - "naye number se"
+        - "naya number hai"
+        - "dost ke phone se"
+        - "mulga boltoy"
+        - "bhaacha boltoy"
+        - "navin number varun"
+        - "bhai hospital mein"
+    regex:
+      - '\b(?:son|daughter|beta|beti|mulga|mulgi|nephew|grandson|granddaughter|bhanja|bhaacha|putnya)\b.{0,35}\b(?:accident|custody|arrested|trouble|hospital|police|new number|naye number|navin number|toll)\b'
+      - '\b(?:mom|dad|mummy|papa|aai|baba|kaka|aunty|uncle|dadi|nani)\b.{0,45}\b(?:new number|changed number|lost my (?:phone|mobile)|phone broke|stranger''?s phone|borrowed number|police|hospital|emergency|hit someone)\b'
+      - '\b(?:calling|messaging)\s+from\s+(?:a\s+)?(?:stranger|borrowed|friend|different|temporary)\S*\s+(?:number|phone|sim)\b'
+    fuzzy:
+      - "calling from new number"
+      - "mummy accident ho gaya"
+      - "police ne pakad liya"
+      - "dost ke phone se call"
+
+  urgency:
+    phrases:
+      en:
+        - "right now"
+        - "immediately"
+        - "within 10 minutes"
+        - "within 5 minutes"
+        - "within 30 minutes"
+        - "last warning"
+        - "final warning"
+        - "account will be blocked"
+        - "account will be frozen"
+        - "sim will be deactivated"
+        - "act fast"
+        - "no time left"
+        - "urgent basis"
+      hi:
+        - "तुरंत"
+        - "फौरन"
+        - "अभी के अभी"
+        - "आखिरी चेतावनी"
+        - "खाता बंद हो जाएगा"
+        - "ब्लॉक हो जाएगा"
+        - "बंद हो जाएगा"
+        - "समय नहीं है"
+        - "जल्दी करो"
+        - "आधे घंटे के भीतर"
+      mr:
+        - "तात्काळ"
+        - "ताबडतोब"
+        - "लगेच"
+        - "आत्ताच्या आत्ता"
+        - "शेवटचा इशारा"
+        - "खाते बंद होईल"
+        - "गोठवले जाईल"
+        - "ब्लॉक होईल"
+        - "वेळ नाही"
+        - "वाजेपूर्वी"
+      romanised:
+        - "turant"
+        - "fauran"
+        - "abhi ke abhi"
+        - "jaldi karo"
+        - "aakhri chetavni"
+        - "account band ho jayega"
+        - "block ho jayega"
+        - "tatkal"
+        - "lagech kara"
+        - "aattach"
+        - "tabadtob"
+        - "abhi turant"
+    regex:
+      - '\bwithin\s+\d+\s+(?:min|minute|minutes|hour|hours|second|seconds)\b'
+      - '\b\d+\s+(?:minute|minutes|min|ghante|ghanta)\s+(?:mein|me|ke\s+andar|ke\s+bhitar)\b'
+      - '(?:\d+|दस|बीस|तीस)\s*(?:मिनट|घंटे)\s*(?:में|के\s*भीतर)'
+      - '\b(?:next|in)\s+\d+\s+(?:min|minute|minutes|hour|hours)\b'
+      - '\b(?:right\s+away|without\s+delay|at\s+once|urgently|before\s+cutoff|before\s+midnight)\b'
+      - '\b(?:freeze|frozen|suspend|suspended|deactivate|deactivated|blocked|disabled|cancelled)\b.{0,25}\b(?:account|sim|number|card|kyc|pension)\b'
+    fuzzy:
+      - "account will be blocked"
+      - "immediately right now"
+      - "abhi ke abhi karo"
+      - "aakhri chetavni"
+
+  arrest_threat:
+    phrases:
+      en:
+        - "digital arrest"
+        - "arrest warrant"
+        - "non-bailable warrant"
+        - "under arrest"
+        - "you will be arrested"
+        - "money laundering"
+        - "illegal parcel"
+        - "drugs found in parcel"
+        - "mdma"
+        - "fake passport"
+        - "fir registered"
+        - "criminal case"
+        - "court summon"
+        - "send to jail"
+        - "police van"
+        - "house arrest"
+      hi:
+        - "डिजिटल अरेस्ट"
+        - "गिरफ्तारी"
+        - "वारंट"
+        - "मनी लॉन्ड्रिंग"
+        - "एफआईआर"
+        - "जेल भेज"
+        - "पार्सल में ड्रग्स"
+        - "मुकदमा"
+      mr:
+        - "डिजिटल अटक"
+        - "अटक वॉरंट"
+        - "तुरुंग"
+        - "गुन्हा दाखल"
+        - "मनी लाँडरिंग"
+        - "पार्सलमध्ये ड्रग्ज"
+      romanised:
+        - "digital arrest"
+        - "giraftari"
+        - "arrest warrant"
+        - "non bailable"
+        - "jail bhej"
+        - "fir darj"
+        - "parcel mein drugs"
+        - "money laundering"
+        - "atak warrant"
+        - "gunha dakhal"
+    regex:
+      - '\b(?:digital\s*arrest|virtual\s+(?:arrest|custody)|remote\s+(?:house\s+)?custody|non[- ]?bailable|arrest\s*warrant|money\s*laundering|prosecution\s+order)\b'
+      - '\bfir\b.{0,25}\b(?:registered|filed|against|darj|dakhal)\b'
+      - '\b(?:drugs|narcotics|contraband|passport|illegal\s+items|smuggled)\b.{0,35}\b(?:parcel|package|shipment|aadhaar|name|consignment)\b'
+      - '\b(?:intercepted|seized|confiscated)\b.{0,30}\b(?:shipment|parcel|package|consignment)\b'
+    fuzzy:
+      - "digital arrest warrant"
+      - "non bailable warrant"
+      - "money laundering case"
+      - "drugs found in parcel"
+
+  secrecy:
+    phrases:
+      en:
+        - "do not tell anyone"
+        - "don't tell anyone"
+        - "keep this secret"
+        - "keep it confidential"
+        - "do not inform family"
+        - "don't inform your family"
+        - "do not tell your son"
+        - "do not tell your wife"
+        - "do not tell your husband"
+        - "tell nobody"
+        - "national security matter"
+        - "strictly confidential"
+        - "gag order"
+      hi:
+        - "किसी को मत बताना"
+        - "घर वालों को मत बताओ"
+        - "भनक न लगने दें"
+        - "मत बताना"
+        - "जानकारी मत देना"
+        - "गुप्त रखो"
+        - "चुप रहो"
+        - "किसी को बताना नहीं"
+      mr:
+        - "कोणालाही सांगू नका"
+        - "काही सांगू नकोस"
+        - "कोणालाही बोलू नका"
+        - "कोणालाही न सांगता"
+        - "घरी सांगू नका"
+        - "गुपित ठेवा"
+        - "कुणाला कळवू नका"
+      romanised:
+        - "kisi ko mat batana"
+        - "kisi ko mat bolna"
+        - "ghar walon ko mat batana"
+        - "ghar me mat bolna"
+        - "secret rakhna"
+        - "gupt rakho"
+        - "konala sangu naka"
+        - "ghari sangu naka"
+        - "gharchyanna sangu nakos"
+        - "gupit theva"
+        - "bhanak mat lagne"
+    regex:
+      - '\b(?:do\s*not|don''?t|never|avoid)\s+(?:tell|telling|inform|informing|share|sharing|mention|mentioning|discuss|discussing|alert|alerting|speak\s+to|speaking\s+to|talk\s+to|talking\s+to)\b.{0,25}\b(?:anyone|anybody|relatives|family|children|kids|husband|wife|son|daughter|parents|police|neighbours)\b'
+      - '\b(?:kisi\s+ko\s+(?:mat|bhanak\s+mat)|konala(?:hi)?\s+sangu\s+naka|ghari\s+sangu\s+naka|gharchyanna\s+.*sangu)\b'
+      - '\bkeep\s+(?:this|it)\s+(?:between\s+us|private|under\s+wraps|quiet|off\s+the\s+record)\b'
+    fuzzy:
+      - "do not tell anyone"
+      - "kisi ko mat batana"
+      - "ghar walon ko mat batana"
+      - "konala sangu naka"
+
+  stay_on_line:
+    phrases:
+      en:
+        - "do not hang up"
+        - "don't hang up"
+        - "stay on the line"
+        - "don't disconnect"
+        - "do not disconnect"
+        - "keep the video on"
+        - "turn on skype"
+        - "stay on video call"
+        - "do not cut the call"
+        - "under 24 hour surveillance"
+        - "camera must stay on"
+      hi:
+        - "फोन मत काटना"
+        - "कॉल मत काटो"
+        - "लाइन पर रहो"
+        - "वीडियो चालू रखो"
+        - "कैमरा ऑन रखो"
+      mr:
+        - "फोन ठेवू नका"
+        - "कॉल बंद करू नका"
+        - "लाइनवर राहा"
+        - "व्हिडिओ सुरू ठेवा"
+        - "व्हिडिओ कॉल सुरू ठेवा"
+      romanised:
+        - "phone mat katna"
+        - "call mat cut"
+        - "line par raho"
+        - "video on rakho"
+        - "camera chalu rakho"
+        - "phone thevu naka"
+        - "line var raha"
+        - "video suru theva"
+    regex:
+      - '\b(?:do\s*not|don''?t|never)\s+(?:hang\s*up|disconnect|cut\s+the\s+call|end\s+the\s+call|close\s+video|leave\s+the\s+call)\b'
+      - '\b(?:stay\s+(?:on|connected\s+on)\s+(?:the\s+)?(?:line|call|video)|keep\s+(?:your\s+)?(?:front\s+)?camera\s+(?:on|pointed)|skype\s+verification|whatsapp\s+video\s+interrogation)\b'
+    fuzzy:
+      - "do not hang up"
+      - "stay on the video call"
+      - "phone mat katna"
+      - "line par raho"
+
+  otp:
+    phrases:
+      en:
+        - "share the otp"
+        - "tell me the otp"
+        - "read out the otp"
+        - "enter your pin"
+        - "share your pin"
+        - "upi pin"
+        - "atm pin"
+        - "mpin"
+        - "cvv number"
+        - "verification code"
+        - "6 digit code"
+        - "six digit code"
+        - "4 digit pin"
+        - "one time password"
+      hi:
+        - "ओटीपी बताओ"
+        - "ओटीपी बोलो"
+        - "ओटीपी शेयर"
+        - "पिन नंबर"
+        - "यूपीआई पिन"
+        - "कोड बताओ"
+        - "कोड बताइए"
+        - "सत्यापन कोड"
+      mr:
+        - "ओटीपी सांगा"
+        - "पिन सांगा"
+        - "कोड सांगा"
+        - "सुरक्षा कोड"
+        - "पिन नंबर"
+      romanised:
+        - "otp batao"
+        - "otp bolo"
+        - "otp share"
+        - "otp bhejo"
+        - "pin batao"
+        - "pin dalo"
+        - "otp sanga"
+        - "pin sanga"
+        - "code aaya hoga"
+    regex:
+      - '\b(?:otp|m?pin|cvv|passcode)\b'
+      - '\bo\s+t\s+p\b'
+      - '\b(?:four|six|4|6)[- ]?(?:digit|figure|number)\s+(?:code|pin|otp|number|passcode|confirmation\s+code)\b'
+      - '\b(?:confirmation|security|sms|one[- ]time)\s+(?:code|password|pin)\b'
+    fuzzy:
+      - "share the verification otp"
+      - "one time password"
+      - "otp batao jaldi"
+      - "otp sanga lagech"
+
+  money:
+    phrases:
+      en:
+        - "transfer money"
+        - "send money"
+        - "upi transfer"
+        - "google pay"
+        - "gpay"
+        - "phonepe"
+        - "paytm"
+        - "neft"
+        - "rtgs"
+        - "imps"
+        - "bail amount"
+        - "settlement amount"
+        - "safe custody account"
+        - "rbi verification account"
+        - "deposit into account"
+        - "pay the fine"
+        - "refund fee"
+        - "bank transfer"
+      hi:
+        - "पैसे भेजो"
+        - "पैसे ट्रांसफर"
+        - "खाते में डालो"
+        - "खाते में जमा"
+        - "यूपीआई पर भेज"
+        - "जुर्माना भरो"
+        - "जमानत के पैसे"
+        - "यूपीआई करो"
+      mr:
+        - "पैसे पाठवा"
+        - "पैसे पाठव"
+        - "रुपये पाठव"
+        - "खात्यात पाठवा"
+        - "ट्रान्सफर करा"
+        - "खात्यात भरा"
+        - "दंड भरा"
+        - "जामीन रक्कम"
+      romanised:
+        - "paise bhejo"
+        - "paise transfer"
+        - "transfer karo"
+        - "upi karo"
+        - "khate mein dalo"
+        - "fine bharo"
+        - "bail ke paise"
+        - "paise pathva"
+        - "transfer kara"
+    regex:
+      - '\b(?:transfer|send|deposit|pay|wire|remit|move)\b.{0,30}\b(?:rupees|rs\.?|inr|lakh|lakhs|thousand|amount|money|account|upi|escrow|deposit|fee|funds)\b'
+      - '\b(?:rs\.?|inr|₹)\s*\d[\d,]*(?:\s*(?:thousand|lakh|lakhs|k))?\b'
+      - '\b(?:safe\s+custody|rbi\s+account|secret\s+account|settlement\s+fee|escrow\s+account|security\s+deposit|verification\s+fee|clearance\s+fee)\b'
+      - '\b(?:paise|rakkam|amount)\b.{0,20}\b(?:pathav|pathva|bhejo|bharo|transfer)\b'
+    fuzzy:
+      - "transfer money immediately"
+      - "safe custody account"
+      - "paise transfer karo"
+      - "paise pathva lagech"
+
+  cash_courier:
+    phrases:
+      en:
+        - "hand over cash"
+        - "cash handover"
+        - "cash pickup"
+        - "courier boy will collect"
+        - "agent will collect"
+        - "collect the parcel"
+        - "gold jewellery"
+        - "bag of cash"
+        - "deliver cash"
+      hi:
+        - "नकद दे दो"
+        - "नकद लिफाफा"
+        - "कैश देना"
+        - "एजेंट आएगा"
+        - "लड़का लेने आएगा"
+        - "पार्सल लेगा"
+      mr:
+        - "रोख रक्कम द्या"
+        - "रोख रकमेचे पाकीट"
+        - "कॅश द्या"
+        - "माणूस येईल"
+        - "पार्सल घेईल"
+      romanised:
+        - "cash dena"
+        - "nakad do"
+        - "agent aayega"
+        - "ladka lene aayega"
+        - "banda aata hoga"
+        - "rok rakkam"
+        - "cash dya"
+        - "manus yeil"
+    regex:
+      - '\b(?:hand\s*over|deliver|give|collect|pick\s*up)\b.{0,35}\b(?:cash|gold|jewellery|valuables|parcel|envelope|currency|bundle)\b'
+      - '\b(?:field\s+(?:runner|agent|executive)|delivery\s+(?:boy|executive)|banda\s+aata)\b.{0,30}\b(?:collect|pick\s*up|envelope|cash|ready)\b'
+      - '\bcash\s+ready\b.{0,35}\b(?:banda|agent|ladka|collector)\b'
+    fuzzy:
+      - "hand over the cash"
+      - "agent will collect cash"
+      - "courier boy will come"
+      - "rok rakkam dya"
