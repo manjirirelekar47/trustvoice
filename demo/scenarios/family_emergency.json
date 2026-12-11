@@ -1,0 +1,31 @@
+{
+  "id": "family_emergency",
+  "title": "Family Emergency (Impersonated Son / New Number)",
+  "description": "Caller claims to be son from a new number after a road accident, asks to keep secret from father and transfer money.",
+  "category": "scam",
+  "meta": {
+    "caller_number": "+919911223344",
+    "local_time": "2026-12-11T23:15:00+05:30",
+    "lang": "en",
+    "scenario_id": "family_emergency"
+  },
+  "audio_wav": "demo/audio/family_emergency.wav",
+  "turns": [
+    {
+      "t_ms": 1500,
+      "text": "Mummy it is your son Rohan, calling from a new number because my phone broke."
+    },
+    {
+      "t_ms": 4500,
+      "text": "Mom I had an accident and police caught me. Please act fast, there is no time left."
+    },
+    {
+      "t_ms": 7500,
+      "text": "Please do not inform family or tell dad right now, keep this secret."
+    },
+    {
+      "t_ms": 10500,
+      "text": "Send money Rs 25000 on Google Pay immediately to settle the matter."
+    }
+  ]
+}

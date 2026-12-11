@@ -10,32 +10,26 @@ export function QuickCheckPage() {
   const navigate = useNavigate();
   const { setAssessment } = useCallStore();
 
-  const [who, setWho] = useState<string | null>(null);
-  const [ask, setAsk] = useState<string | null>(null);
-  const [behaviours, setBehaviours] = useState<string[]>([]);
-  const [origin, setOrigin] = useState<string | null>(null);
-  const [errorMsg, setErrorMsg] = useState<string | null>(null);
+  const [who, setWho] = useState('family');
+  const [ask, setAsk] = useState('nothing');
+  const [behaviours, setBehaviours] = useState<string[]>(['none']);
+  const [origin, setOrigin] = useState('unknown');
   const [submitted, setSubmitted] = useState(false);
   const [result, setResult] = useState<ReturnType<typeof evaluateQuickCheckAnswers> | null>(null);
 
   const toggleBehaviour = (val: string) => {
-    setErrorMsg(null);
     if (val === 'none') {
       setBehaviours(['none']);
       return;
     }
     setBehaviours((prev) => {
       const cleaned = prev.filter((x) => x !== 'none');
-      return cleaned.includes(val) ? cleaned.filter((x) => x !== val) : [...cleaned, val];
+      const next = cleaned.includes(val) ? cleaned.filter((x) => x !== val) : [...cleaned, val];
+      return next.length === 0 ? ['none'] : next;
     });
   };
 
   const handleCalculate = () => {
-    if (!who || !ask || behaviours.length === 0 || !origin) {
-      setErrorMsg(t('quick.incompleteError'));
-      return;
-    }
-    setErrorMsg(null);
     const res = evaluateQuickCheckAnswers({
       who,
       ask,
@@ -45,16 +39,6 @@ export function QuickCheckPage() {
     setResult(res);
     setAssessment(res);
     setSubmitted(true);
-  };
-
-  const handleReset = () => {
-    setWho(null);
-    setAsk(null);
-    setBehaviours([]);
-    setOrigin(null);
-    setErrorMsg(null);
-    setSubmitted(false);
-    setResult(null);
   };
 
   const bodyCls = elderMode ? 'text-base' : 'text-sm';
@@ -91,15 +75,7 @@ export function QuickCheckPage() {
           <h2 className={h2Cls}>{t('quick.q1')}</h2>
           <div className="grid gap-2 sm:grid-cols-2">
             {(['family', 'bank', 'police-CBI-customs', 'courier-other'] as const).map((opt) => (
-              <button
-                key={opt}
-                type="button"
-                onClick={() => {
-                  setWho(opt);
-                  setErrorMsg(null);
-                }}
-                className={pillCls(who === opt)}
-              >
+              <button key={opt} type="button" onClick={() => setWho(opt)} className={pillCls(who === opt)}>
                 {t(`quick.who.${opt}`)}
               </button>
             ))}
@@ -110,15 +86,7 @@ export function QuickCheckPage() {
           <h2 className={h2Cls}>{t('quick.q2')}</h2>
           <div className="grid gap-2 sm:grid-cols-2">
             {(['OTP-PIN', 'money', 'cash_handover', 'personal_details', 'nothing'] as const).map((opt) => (
-              <button
-                key={opt}
-                type="button"
-                onClick={() => {
-                  setAsk(opt);
-                  setErrorMsg(null);
-                }}
-                className={pillCls(ask === opt)}
-              >
+              <button key={opt} type="button" onClick={() => setAsk(opt)} className={pillCls(ask === opt)}>
                 {t(`quick.ask.${opt}`)}
               </button>
             ))}
@@ -145,26 +113,12 @@ export function QuickCheckPage() {
           <h2 className={h2Cls}>{t('quick.q4')}</h2>
           <div className="grid gap-2 sm:grid-cols-2">
             {(['unknown', 'known_but_new', 'hidden-intl', 'saved_contact'] as const).map((opt) => (
-              <button
-                key={opt}
-                type="button"
-                onClick={() => {
-                  setOrigin(opt);
-                  setErrorMsg(null);
-                }}
-                className={pillCls(origin === opt)}
-              >
+              <button key={opt} type="button" onClick={() => setOrigin(opt)} className={pillCls(origin === opt)}>
                 {t(`quick.origin.${opt}`)}
               </button>
             ))}
           </div>
         </div>
-
-        {errorMsg ? (
-          <div className={`rounded-xl border border-[#E53935]/40 bg-[#FEE2E2] p-3 font-semibold text-[#991B1B] ${bodyCls}`}>
-            {errorMsg}
-          </div>
-        ) : null}
 
         <button
           type="button"
@@ -221,7 +175,7 @@ export function QuickCheckPage() {
             </button>
             <button
               type="button"
-              onClick={handleReset}
+              onClick={() => setSubmitted(false)}
               className={`rounded-2xl border border-[#E5E7EB] bg-white px-5 py-3 font-bold text-[#0C2D57] hover:bg-[#FFF7EC] ${
                 elderMode ? 'text-base min-h-[52px]' : 'text-sm'
               }`}

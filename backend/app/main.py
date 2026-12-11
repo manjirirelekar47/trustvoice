@@ -10,6 +10,7 @@ from pathlib import Path
 from typing import Any
 
 from fastapi import FastAPI, HTTPException
+from fastapi.middleware.cors import CORSMiddleware
 from fastapi.responses import FileResponse
 from fastapi.staticfiles import StaticFiles
 
@@ -86,7 +87,13 @@ def discover_routers(app: FastAPI) -> list[str]:
         if vertical == "shared":
             continue
         module_name = f"app.{vertical}.routers.{router_file.stem}"
-        module = importlib.import_module(module_name)
+        try:
+            module = importlib.import_module(module_name)
+        except ModuleNotFoundError as exc:
+            if vertical != "core" and settings.TV_RISK_ENGINE == "mock":
+                logger.warning("Skipping %s in mock mode (%s).", module_name, exc)
+                continue
+            raise
         router = getattr(module, "router", None)
         if router is not None:
             app.include_router(router)
@@ -121,6 +128,18 @@ def create_app() -> FastAPI:
         title="TrustVoice API",
         version="0.1.0",
         lifespan=lifespan,
+    )
+    application.add_middleware(
+        CORSMiddleware,
+        allow_origins=[
+            "http://localhost:5173",
+            "http://127.0.0.1:5173",
+            "http://localhost:8000",
+            "http://127.0.0.1:8000",
+        ],
+        allow_credentials=True,
+        allow_methods=["*"],
+        allow_headers=["*"],
     )
     discover_routers(application)
     mount_frontend_dist(application)

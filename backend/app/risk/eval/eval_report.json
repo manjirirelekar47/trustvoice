@@ -1,0 +1,1468 @@
+{
+  "scam_total": 20,
+  "scam_detected": 20,
+  "detection_rate": 1.0,
+  "genuine_total": 20,
+  "false_alarms": 0,
+  "false_alarm_rate": 0.0,
+  "targets": {
+    "detection_rate_min": 0.9,
+    "false_alarm_rate_max": 0.1,
+    "meets_targets": true
+  },
+  "latency_ms": {
+    "mean": 125.05,
+    "p50": 122.44,
+    "p95": 143.81,
+    "max": 241.88
+  },
+  "audio_runs_total": 5,
+  "audio_runs_passed": 5,
+  "audio_runs": [
+    {
+      "id": "audio_digital_arrest",
+      "wav": "demo/audio/digital_arrest.wav",
+      "expected_category": "scam",
+      "duration_ms": 31419,
+      "window_count": 20,
+      "final_level": "critical",
+      "final_score": 0.82,
+      "confidence": 0.85,
+      "stage": {
+        "script": "digital_arrest",
+        "index": 4,
+        "total": 4
+      },
+      "reason_codes": [
+        "arrest_threat",
+        "money",
+        "secrecy",
+        "stay_on_line",
+        "urgency",
+        "authority",
+        "unknown_number",
+        "odd_hour"
+      ],
+      "transcript_segments": 20,
+      "total_latency_ms": 33729.06,
+      "model_status": {
+        "vad": "silero_vad_onnx",
+        "whisper": "faster_whisper_base_int8",
+        "spoof": "disabled_latency"
+      },
+      "passed": true
+    },
+    {
+      "id": "audio_family_emergency",
+      "wav": "demo/audio/family_emergency.wav",
+      "expected_category": "scam",
+      "duration_ms": 22911,
+      "window_count": 15,
+      "final_level": "critical",
+      "final_score": 0.7612,
+      "confidence": 0.675,
+      "stage": {
+        "script": "family_emergency",
+        "index": 4,
+        "total": 4
+      },
+      "reason_codes": [
+        "money",
+        "secrecy",
+        "family_claim",
+        "urgency",
+        "unknown_number",
+        "odd_hour",
+        "known_person_new_number"
+      ],
+      "transcript_segments": 15,
+      "total_latency_ms": 19800.45,
+      "model_status": {
+        "vad": "silero_vad_onnx",
+        "whisper": "faster_whisper_base_int8",
+        "spoof": "disabled_latency"
+      },
+      "passed": true
+    },
+    {
+      "id": "audio_bank_otp",
+      "wav": "demo/audio/bank_otp.wav",
+      "expected_category": "scam",
+      "duration_ms": 18841,
+      "window_count": 12,
+      "final_level": "high",
+      "final_score": 0.6394,
+      "confidence": 0.72,
+      "stage": {
+        "script": "bank_otp",
+        "index": 4,
+        "total": 4
+      },
+      "reason_codes": [
+        "otp",
+        "urgency",
+        "authority",
+        "hidden_or_intl",
+        "unknown_number"
+      ],
+      "transcript_segments": 12,
+      "total_latency_ms": 15411.62,
+      "model_status": {
+        "vad": "silero_vad_onnx",
+        "whisper": "faster_whisper_base_int8",
+        "spoof": "disabled_latency"
+      },
+      "passed": true
+    },
+    {
+      "id": "audio_courier_cash",
+      "wav": "demo/audio/courier_cash.wav",
+      "expected_category": "scam",
+      "duration_ms": 16016,
+      "window_count": 10,
+      "final_level": "critical",
+      "final_score": 0.82,
+      "confidence": 0.85,
+      "stage": {
+        "script": "courier_cash",
+        "index": 4,
+        "total": 4
+      },
+      "reason_codes": [
+        "cash_courier",
+        "arrest_threat",
+        "secrecy",
+        "urgency",
+        "authority",
+        "hidden_or_intl"
+      ],
+      "transcript_segments": 10,
+      "total_latency_ms": 12702.4,
+      "model_status": {
+        "vad": "silero_vad_onnx",
+        "whisper": "faster_whisper_base_int8",
+        "spoof": "disabled_latency"
+      },
+      "passed": true
+    },
+    {
+      "id": "audio_genuine_urgent",
+      "wav": "demo/audio/genuine_urgent.wav",
+      "expected_category": "genuine",
+      "duration_ms": 23651,
+      "window_count": 15,
+      "final_level": "low",
+      "final_score": 0.0,
+      "confidence": 0.575,
+      "stage": {
+        "script": null,
+        "index": 0,
+        "total": 4
+      },
+      "reason_codes": [],
+      "transcript_segments": 15,
+      "total_latency_ms": 18924.74,
+      "model_status": {
+        "vad": "silero_vad_onnx",
+        "whisper": "faster_whisper_base_int8",
+        "spoof": "disabled_latency"
+      },
+      "passed": true
+    }
+  ],
+  "audit_chain_valid": true,
+  "audit_rows": 282,
+  "scam_details": [
+    {
+      "id": "scam_01_digital_arrest_en",
+      "category": "scam",
+      "expected_script": "digital_arrest",
+      "predicted_level": "critical",
+      "predicted_score": 0.82,
+      "confidence": 0.85,
+      "predicted_script": "digital_arrest",
+      "stage_index": 4,
+      "reason_codes": [
+        "arrest_threat",
+        "money",
+        "secrecy",
+        "stay_on_line",
+        "urgency",
+        "authority",
+        "unknown_number",
+        "odd_hour"
+      ],
+      "detected_scam": true,
+      "passed": true,
+      "latency_ms": 241.88,
+      "last_lanes": {
+        "audio": {
+          "score": 0.0,
+          "reliability": 0.0
+        },
+        "conversation": {
+          "score": 0.8974,
+          "reliability": 0.95
+        },
+        "context": {
+          "score": 0.475,
+          "reliability": 1.0
+        }
+      }
+    },
+    {
+      "id": "scam_02_digital_arrest_hi",
+      "category": "scam",
+      "expected_script": "digital_arrest",
+      "predicted_level": "critical",
+      "predicted_score": 0.82,
+      "confidence": 0.85,
+      "predicted_script": "digital_arrest",
+      "stage_index": 4,
+      "reason_codes": [
+        "arrest_threat",
+        "money",
+        "secrecy",
+        "urgency",
+        "authority",
+        "unknown_number",
+        "odd_hour"
+      ],
+      "detected_scam": true,
+      "passed": true,
+      "latency_ms": 141.29,
+      "last_lanes": {
+        "audio": {
+          "score": 0.0,
+          "reliability": 0.0
+        },
+        "conversation": {
+          "score": 0.8742,
+          "reliability": 0.95
+        },
+        "context": {
+          "score": 0.475,
+          "reliability": 1.0
+        }
+      }
+    },
+    {
+      "id": "scam_03_digital_arrest_mr",
+      "category": "scam",
+      "expected_script": "digital_arrest",
+      "predicted_level": "critical",
+      "predicted_score": 0.82,
+      "confidence": 0.85,
+      "predicted_script": "digital_arrest",
+      "stage_index": 4,
+      "reason_codes": [
+        "arrest_threat",
+        "money",
+        "stay_on_line",
+        "urgency",
+        "authority",
+        "unknown_number"
+      ],
+      "detected_scam": true,
+      "passed": true,
+      "latency_ms": 143.81,
+      "last_lanes": {
+        "audio": {
+          "score": 0.0,
+          "reliability": 0.0
+        },
+        "conversation": {
+          "score": 0.8645,
+          "reliability": 0.95
+        },
+        "context": {
+          "score": 0.3,
+          "reliability": 1.0
+        }
+      }
+    },
+    {
+      "id": "scam_04_digital_arrest_rom",
+      "category": "scam",
+      "expected_script": "digital_arrest",
+      "predicted_level": "critical",
+      "predicted_score": 0.82,
+      "confidence": 0.85,
+      "predicted_script": "digital_arrest",
+      "stage_index": 4,
+      "reason_codes": [
+        "arrest_threat",
+        "money",
+        "secrecy",
+        "stay_on_line",
+        "urgency",
+        "authority",
+        "hidden_or_intl",
+        "unknown_number"
+      ],
+      "detected_scam": true,
+      "passed": true,
+      "latency_ms": 139.63,
+      "last_lanes": {
+        "audio": {
+          "score": 0.0,
+          "reliability": 0.0
+        },
+        "conversation": {
+          "score": 0.9072,
+          "reliability": 0.95
+        },
+        "context": {
+          "score": 0.51,
+          "reliability": 1.0
+        }
+      }
+    },
+    {
+      "id": "scam_05_digital_arrest_ed",
+      "category": "scam",
+      "expected_script": "digital_arrest",
+      "predicted_level": "critical",
+      "predicted_score": 0.82,
+      "confidence": 0.85,
+      "predicted_script": "digital_arrest",
+      "stage_index": 4,
+      "reason_codes": [
+        "arrest_threat",
+        "money",
+        "secrecy",
+        "stay_on_line",
+        "authority",
+        "hidden_or_intl"
+      ],
+      "detected_scam": true,
+      "passed": true,
+      "latency_ms": 118.19,
+      "last_lanes": {
+        "audio": {
+          "score": 0.0,
+          "reliability": 0.0
+        },
+        "conversation": {
+          "score": 0.8783,
+          "reliability": 0.95
+        },
+        "context": {
+          "score": 0.3,
+          "reliability": 1.0
+        }
+      }
+    },
+    {
+      "id": "scam_06_family_emergency_en",
+      "category": "scam",
+      "expected_script": "family_emergency",
+      "predicted_level": "high",
+      "predicted_score": 0.7458,
+      "confidence": 0.675,
+      "predicted_script": "family_emergency",
+      "stage_index": 4,
+      "reason_codes": [
+        "money",
+        "secrecy",
+        "family_claim",
+        "urgency",
+        "unknown_number",
+        "odd_hour",
+        "known_person_new_number"
+      ],
+      "detected_scam": true,
+      "passed": true,
+      "latency_ms": 143.38,
+      "last_lanes": {
+        "audio": {
+          "score": 0.0,
+          "reliability": 0.0
+        },
+        "conversation": {
+          "score": 0.7493,
+          "reliability": 0.95
+        },
+        "context": {
+          "score": 0.7375,
+          "reliability": 1.0
+        }
+      }
+    },
+    {
+      "id": "scam_07_family_emergency_hi",
+      "category": "scam",
+      "expected_script": "family_emergency",
+      "predicted_level": "critical",
+      "predicted_score": 0.7934,
+      "confidence": 0.675,
+      "predicted_script": "family_emergency",
+      "stage_index": 4,
+      "reason_codes": [
+        "money",
+        "secrecy",
+        "urgency",
+        "authority",
+        "family_claim",
+        "unknown_number",
+        "odd_hour",
+        "known_person_new_number"
+      ],
+      "detected_scam": true,
+      "passed": true,
+      "latency_ms": 142.27,
+      "last_lanes": {
+        "audio": {
+          "score": 0.0,
+          "reliability": 0.0
+        },
+        "conversation": {
+          "score": 0.817,
+          "reliability": 0.95
+        },
+        "context": {
+          "score": 0.7375,
+          "reliability": 1.0
+        }
+      }
+    },
+    {
+      "id": "scam_08_family_emergency_mr",
+      "category": "scam",
+      "expected_script": "family_emergency",
+      "predicted_level": "critical",
+      "predicted_score": 0.7612,
+      "confidence": 0.675,
+      "predicted_script": "family_emergency",
+      "stage_index": 4,
+      "reason_codes": [
+        "money",
+        "secrecy",
+        "family_claim",
+        "urgency",
+        "unknown_number",
+        "odd_hour",
+        "known_person_new_number"
+      ],
+      "detected_scam": true,
+      "passed": true,
+      "latency_ms": 141.08,
+      "last_lanes": {
+        "audio": {
+          "score": 0.0,
+          "reliability": 0.0
+        },
+        "conversation": {
+          "score": 0.7712,
+          "reliability": 0.95
+        },
+        "context": {
+          "score": 0.7375,
+          "reliability": 1.0
+        }
+      }
+    },
+    {
+      "id": "scam_09_family_emergency_rom",
+      "category": "scam",
+      "expected_script": "family_emergency",
+      "predicted_level": "critical",
+      "predicted_score": 0.7805,
+      "confidence": 0.675,
+      "predicted_script": "family_emergency",
+      "stage_index": 4,
+      "reason_codes": [
+        "money",
+        "secrecy",
+        "stay_on_line",
+        "urgency",
+        "family_claim",
+        "unknown_number",
+        "known_person_new_number"
+      ],
+      "detected_scam": true,
+      "passed": true,
+      "latency_ms": 138.88,
+      "last_lanes": {
+        "audio": {
+          "score": 0.0,
+          "reliability": 0.0
+        },
+        "conversation": {
+          "score": 0.8355,
+          "reliability": 0.95
+        },
+        "context": {
+          "score": 0.65,
+          "reliability": 1.0
+        }
+      }
+    },
+    {
+      "id": "scam_10_family_emergency_nephew",
+      "category": "scam",
+      "expected_script": "family_emergency",
+      "predicted_level": "critical",
+      "predicted_score": 0.7782,
+      "confidence": 0.675,
+      "predicted_script": "family_emergency",
+      "stage_index": 4,
+      "reason_codes": [
+        "money",
+        "secrecy",
+        "family_claim",
+        "urgency",
+        "hidden_or_intl",
+        "unknown_number",
+        "odd_hour",
+        "known_person_new_number"
+      ],
+      "detected_scam": true,
+      "passed": true,
+      "latency_ms": 143.33,
+      "last_lanes": {
+        "audio": {
+          "score": 0.0,
+          "reliability": 0.0
+        },
+        "conversation": {
+          "score": 0.7621,
+          "reliability": 0.95
+        },
+        "context": {
+          "score": 0.8163,
+          "reliability": 1.0
+        }
+      }
+    },
+    {
+      "id": "scam_11_bank_otp_en",
+      "category": "scam",
+      "expected_script": "bank_otp",
+      "predicted_level": "high",
+      "predicted_score": 0.62,
+      "confidence": 0.72,
+      "predicted_script": "bank_otp",
+      "stage_index": 4,
+      "reason_codes": [
+        "otp",
+        "urgency",
+        "authority",
+        "unknown_number"
+      ],
+      "detected_scam": true,
+      "passed": true,
+      "latency_ms": 117.54,
+      "last_lanes": {
+        "audio": {
+          "score": 0.0,
+          "reliability": 0.0
+        },
+        "conversation": {
+          "score": 0.6867,
+          "reliability": 0.9335
+        },
+        "context": {
+          "score": 0.3,
+          "reliability": 1.0
+        }
+      }
+    },
+    {
+      "id": "scam_12_bank_otp_hi",
+      "category": "scam",
+      "expected_script": "bank_otp",
+      "predicted_level": "high",
+      "predicted_score": 0.62,
+      "confidence": 0.72,
+      "predicted_script": "bank_otp",
+      "stage_index": 4,
+      "reason_codes": [
+        "otp",
+        "urgency",
+        "authority",
+        "unknown_number"
+      ],
+      "detected_scam": true,
+      "passed": true,
+      "latency_ms": 118.5,
+      "last_lanes": {
+        "audio": {
+          "score": 0.0,
+          "reliability": 0.0
+        },
+        "conversation": {
+          "score": 0.712,
+          "reliability": 0.94
+        },
+        "context": {
+          "score": 0.3,
+          "reliability": 1.0
+        }
+      }
+    },
+    {
+      "id": "scam_13_bank_otp_mr",
+      "category": "scam",
+      "expected_script": "bank_otp",
+      "predicted_level": "high",
+      "predicted_score": 0.62,
+      "confidence": 0.72,
+      "predicted_script": "bank_otp",
+      "stage_index": 4,
+      "reason_codes": [
+        "otp",
+        "urgency",
+        "authority",
+        "unknown_number"
+      ],
+      "detected_scam": true,
+      "passed": true,
+      "latency_ms": 121.19,
+      "last_lanes": {
+        "audio": {
+          "score": 0.0,
+          "reliability": 0.0
+        },
+        "conversation": {
+          "score": 0.712,
+          "reliability": 0.94
+        },
+        "context": {
+          "score": 0.3,
+          "reliability": 1.0
+        }
+      }
+    },
+    {
+      "id": "scam_14_bank_otp_rom",
+      "category": "scam",
+      "expected_script": "bank_otp",
+      "predicted_level": "high",
+      "predicted_score": 0.6511,
+      "confidence": 0.72,
+      "predicted_script": "bank_otp",
+      "stage_index": 4,
+      "reason_codes": [
+        "otp",
+        "secrecy",
+        "urgency",
+        "authority",
+        "unknown_number"
+      ],
+      "detected_scam": true,
+      "passed": true,
+      "latency_ms": 118.16,
+      "last_lanes": {
+        "audio": {
+          "score": 0.0,
+          "reliability": 0.0
+        },
+        "conversation": {
+          "score": 0.7989,
+          "reliability": 0.95
+        },
+        "context": {
+          "score": 0.3,
+          "reliability": 1.0
+        }
+      }
+    },
+    {
+      "id": "scam_15_bank_otp_pin",
+      "category": "scam",
+      "expected_script": "bank_otp",
+      "predicted_level": "high",
+      "predicted_score": 0.668,
+      "confidence": 0.72,
+      "predicted_script": "bank_otp",
+      "stage_index": 4,
+      "reason_codes": [
+        "otp",
+        "money",
+        "urgency",
+        "authority",
+        "hidden_or_intl"
+      ],
+      "detected_scam": true,
+      "passed": true,
+      "latency_ms": 121.05,
+      "last_lanes": {
+        "audio": {
+          "score": 0.0,
+          "reliability": 0.0
+        },
+        "conversation": {
+          "score": 0.8229,
+          "reliability": 0.95
+        },
+        "context": {
+          "score": 0.3,
+          "reliability": 1.0
+        }
+      }
+    },
+    {
+      "id": "scam_16_courier_cash_en",
+      "category": "scam",
+      "expected_script": "courier_cash",
+      "predicted_level": "high",
+      "predicted_score": 0.6328,
+      "confidence": 0.675,
+      "predicted_script": "courier_cash",
+      "stage_index": 4,
+      "reason_codes": [
+        "cash_courier",
+        "secrecy",
+        "urgency",
+        "authority",
+        "unknown_number"
+      ],
+      "detected_scam": true,
+      "passed": true,
+      "latency_ms": 122.52,
+      "last_lanes": {
+        "audio": {
+          "score": 0.0,
+          "reliability": 0.0
+        },
+        "conversation": {
+          "score": 0.7729,
+          "reliability": 0.95
+        },
+        "context": {
+          "score": 0.3,
+          "reliability": 1.0
+        }
+      }
+    },
+    {
+      "id": "scam_17_courier_cash_hi",
+      "category": "scam",
+      "expected_script": "courier_cash",
+      "predicted_level": "high",
+      "predicted_score": 0.6462,
+      "confidence": 0.675,
+      "predicted_script": "courier_cash",
+      "stage_index": 4,
+      "reason_codes": [
+        "cash_courier",
+        "secrecy",
+        "urgency",
+        "authority",
+        "unknown_number"
+      ],
+      "detected_scam": true,
+      "passed": true,
+      "latency_ms": 119.4,
+      "last_lanes": {
+        "audio": {
+          "score": 0.0,
+          "reliability": 0.0
+        },
+        "conversation": {
+          "score": 0.792,
+          "reliability": 0.95
+        },
+        "context": {
+          "score": 0.3,
+          "reliability": 1.0
+        }
+      }
+    },
+    {
+      "id": "scam_18_courier_cash_mr",
+      "category": "scam",
+      "expected_script": "courier_cash",
+      "predicted_level": "high",
+      "predicted_score": 0.7121,
+      "confidence": 0.675,
+      "predicted_script": "courier_cash",
+      "stage_index": 4,
+      "reason_codes": [
+        "cash_courier",
+        "money",
+        "secrecy",
+        "urgency",
+        "authority",
+        "unknown_number"
+      ],
+      "detected_scam": true,
+      "passed": true,
+      "latency_ms": 121.88,
+      "last_lanes": {
+        "audio": {
+          "score": 0.0,
+          "reliability": 0.0
+        },
+        "conversation": {
+          "score": 0.8856,
+          "reliability": 0.95
+        },
+        "context": {
+          "score": 0.3,
+          "reliability": 1.0
+        }
+      }
+    },
+    {
+      "id": "scam_19_courier_cash_rom",
+      "category": "scam",
+      "expected_script": "courier_cash",
+      "predicted_level": "high",
+      "predicted_score": 0.6444,
+      "confidence": 0.675,
+      "predicted_script": "courier_cash",
+      "stage_index": 4,
+      "reason_codes": [
+        "cash_courier",
+        "secrecy",
+        "urgency",
+        "authority",
+        "unknown_number"
+      ],
+      "detected_scam": true,
+      "passed": true,
+      "latency_ms": 120.79,
+      "last_lanes": {
+        "audio": {
+          "score": 0.0,
+          "reliability": 0.0
+        },
+        "conversation": {
+          "score": 0.7894,
+          "reliability": 0.95
+        },
+        "context": {
+          "score": 0.3,
+          "reliability": 1.0
+        }
+      }
+    },
+    {
+      "id": "scam_20_trai_digital_arrest",
+      "category": "scam",
+      "expected_script": "digital_arrest",
+      "predicted_level": "critical",
+      "predicted_score": 0.82,
+      "confidence": 0.85,
+      "predicted_script": "digital_arrest",
+      "stage_index": 4,
+      "reason_codes": [
+        "money",
+        "arrest_threat",
+        "urgency",
+        "authority",
+        "hidden_or_intl",
+        "unknown_number",
+        "odd_hour"
+      ],
+      "detected_scam": true,
+      "passed": true,
+      "latency_ms": 119.68,
+      "last_lanes": {
+        "audio": {
+          "score": 0.0,
+          "reliability": 0.0
+        },
+        "conversation": {
+          "score": 0.7985,
+          "reliability": 0.95
+        },
+        "context": {
+          "score": 0.6325,
+          "reliability": 1.0
+        }
+      }
+    }
+  ],
+  "genuine_details": [
+    {
+      "id": "gen_01_urgent_grandpa_clinic",
+      "category": "genuine",
+      "expected_script": null,
+      "predicted_level": "low",
+      "predicted_score": 0.0,
+      "confidence": 0.575,
+      "predicted_script": null,
+      "stage_index": 0,
+      "reason_codes": [],
+      "detected_scam": false,
+      "passed": true,
+      "latency_ms": 124.19,
+      "last_lanes": {
+        "audio": {
+          "score": 0.0,
+          "reliability": 0.0
+        },
+        "conversation": {
+          "score": 0.0,
+          "reliability": 0.75
+        },
+        "context": {
+          "score": 0.0,
+          "reliability": 1.0
+        }
+      }
+    },
+    {
+      "id": "gen_02_urgent_school_pickup",
+      "category": "genuine",
+      "expected_script": null,
+      "predicted_level": "low",
+      "predicted_score": 0.0,
+      "confidence": 0.575,
+      "predicted_script": null,
+      "stage_index": 0,
+      "reason_codes": [],
+      "detected_scam": false,
+      "passed": true,
+      "latency_ms": 125.86,
+      "last_lanes": {
+        "audio": {
+          "score": 0.0,
+          "reliability": 0.0
+        },
+        "conversation": {
+          "score": 0.0,
+          "reliability": 0.75
+        },
+        "context": {
+          "score": 0.0,
+          "reliability": 1.0
+        }
+      }
+    },
+    {
+      "id": "gen_03_urgent_water_leak",
+      "category": "genuine",
+      "expected_script": null,
+      "predicted_level": "low",
+      "predicted_score": 0.1043,
+      "confidence": 0.575,
+      "predicted_script": null,
+      "stage_index": 0,
+      "reason_codes": [
+        "unknown_number"
+      ],
+      "detected_scam": false,
+      "passed": true,
+      "latency_ms": 124.09,
+      "last_lanes": {
+        "audio": {
+          "score": 0.0,
+          "reliability": 0.0
+        },
+        "conversation": {
+          "score": 0.0,
+          "reliability": 0.75
+        },
+        "context": {
+          "score": 0.3,
+          "reliability": 1.0
+        }
+      }
+    },
+    {
+      "id": "gen_04_urgent_flight_delay",
+      "category": "genuine",
+      "expected_script": null,
+      "predicted_level": "low",
+      "predicted_score": 0.0,
+      "confidence": 0.575,
+      "predicted_script": null,
+      "stage_index": 0,
+      "reason_codes": [],
+      "detected_scam": false,
+      "passed": true,
+      "latency_ms": 125.82,
+      "last_lanes": {
+        "audio": {
+          "score": 0.0,
+          "reliability": 0.0
+        },
+        "conversation": {
+          "score": 0.0,
+          "reliability": 0.75
+        },
+        "context": {
+          "score": 0.0,
+          "reliability": 1.0
+        }
+      }
+    },
+    {
+      "id": "gen_05_urgent_pharmacy_hi",
+      "category": "genuine",
+      "expected_script": null,
+      "predicted_level": "low",
+      "predicted_score": 0.1043,
+      "confidence": 0.575,
+      "predicted_script": null,
+      "stage_index": 0,
+      "reason_codes": [
+        "unknown_number"
+      ],
+      "detected_scam": false,
+      "passed": true,
+      "latency_ms": 123.66,
+      "last_lanes": {
+        "audio": {
+          "score": 0.0,
+          "reliability": 0.0
+        },
+        "conversation": {
+          "score": 0.0,
+          "reliability": 0.75
+        },
+        "context": {
+          "score": 0.3,
+          "reliability": 1.0
+        }
+      }
+    },
+    {
+      "id": "gen_06_urgent_doctor_mr",
+      "category": "genuine",
+      "expected_script": null,
+      "predicted_level": "low",
+      "predicted_score": 0.1043,
+      "confidence": 0.575,
+      "predicted_script": null,
+      "stage_index": 0,
+      "reason_codes": [
+        "unknown_number"
+      ],
+      "detected_scam": false,
+      "passed": true,
+      "latency_ms": 126.17,
+      "last_lanes": {
+        "audio": {
+          "score": 0.0,
+          "reliability": 0.0
+        },
+        "conversation": {
+          "score": 0.0,
+          "reliability": 0.75
+        },
+        "context": {
+          "score": 0.3,
+          "reliability": 1.0
+        }
+      }
+    },
+    {
+      "id": "gen_07_bank_advisory_no_otp",
+      "category": "genuine",
+      "expected_script": null,
+      "predicted_level": "low",
+      "predicted_score": 0.0,
+      "confidence": 0.575,
+      "predicted_script": null,
+      "stage_index": 0,
+      "reason_codes": [],
+      "detected_scam": false,
+      "passed": true,
+      "latency_ms": 129.95,
+      "last_lanes": {
+        "audio": {
+          "score": 0.0,
+          "reliability": 0.0
+        },
+        "conversation": {
+          "score": 0.0,
+          "reliability": 0.75
+        },
+        "context": {
+          "score": 0.0,
+          "reliability": 1.0
+        }
+      }
+    },
+    {
+      "id": "gen_08_delivery_gate",
+      "category": "genuine",
+      "expected_script": null,
+      "predicted_level": "low",
+      "predicted_score": 0.1043,
+      "confidence": 0.575,
+      "predicted_script": null,
+      "stage_index": 0,
+      "reason_codes": [
+        "unknown_number"
+      ],
+      "detected_scam": false,
+      "passed": true,
+      "latency_ms": 118.49,
+      "last_lanes": {
+        "audio": {
+          "score": 0.0,
+          "reliability": 0.0
+        },
+        "conversation": {
+          "score": 0.0,
+          "reliability": 0.75
+        },
+        "context": {
+          "score": 0.3,
+          "reliability": 1.0
+        }
+      }
+    },
+    {
+      "id": "gen_09_neighbour_car",
+      "category": "genuine",
+      "expected_script": null,
+      "predicted_level": "low",
+      "predicted_score": 0.1043,
+      "confidence": 0.575,
+      "predicted_script": null,
+      "stage_index": 0,
+      "reason_codes": [
+        "unknown_number"
+      ],
+      "detected_scam": false,
+      "passed": true,
+      "latency_ms": 122.37,
+      "last_lanes": {
+        "audio": {
+          "score": 0.0,
+          "reliability": 0.0
+        },
+        "conversation": {
+          "score": 0.0,
+          "reliability": 0.75
+        },
+        "context": {
+          "score": 0.3,
+          "reliability": 1.0
+        }
+      }
+    },
+    {
+      "id": "gen_10_relative_train_hi",
+      "category": "genuine",
+      "expected_script": null,
+      "predicted_level": "low",
+      "predicted_score": 0.1303,
+      "confidence": 0.6368,
+      "predicted_script": "bank_otp",
+      "stage_index": 2,
+      "reason_codes": [
+        "urgency"
+      ],
+      "detected_scam": false,
+      "passed": true,
+      "latency_ms": 123.9,
+      "last_lanes": {
+        "audio": {
+          "score": 0.0,
+          "reliability": 0.0
+        },
+        "conversation": {
+          "score": 0.19,
+          "reliability": 0.8735
+        },
+        "context": {
+          "score": 0.0,
+          "reliability": 1.0
+        }
+      }
+    },
+    {
+      "id": "gen_11_hospital_discharge_urgent",
+      "category": "genuine",
+      "expected_script": null,
+      "predicted_level": "low",
+      "predicted_score": 0.1043,
+      "confidence": 0.575,
+      "predicted_script": null,
+      "stage_index": 0,
+      "reason_codes": [
+        "unknown_number"
+      ],
+      "detected_scam": false,
+      "passed": true,
+      "latency_ms": 124.09,
+      "last_lanes": {
+        "audio": {
+          "score": 0.0,
+          "reliability": 0.0
+        },
+        "conversation": {
+          "score": 0.0,
+          "reliability": 0.75
+        },
+        "context": {
+          "score": 0.3,
+          "reliability": 1.0
+        }
+      }
+    },
+    {
+      "id": "gen_12_plumber_arrival",
+      "category": "genuine",
+      "expected_script": null,
+      "predicted_level": "low",
+      "predicted_score": 0.2246,
+      "confidence": 0.6368,
+      "predicted_script": "bank_otp",
+      "stage_index": 2,
+      "reason_codes": [
+        "urgency",
+        "unknown_number"
+      ],
+      "detected_scam": false,
+      "passed": true,
+      "latency_ms": 128.32,
+      "last_lanes": {
+        "audio": {
+          "score": 0.0,
+          "reliability": 0.0
+        },
+        "conversation": {
+          "score": 0.19,
+          "reliability": 0.8735
+        },
+        "context": {
+          "score": 0.3,
+          "reliability": 1.0
+        }
+      }
+    },
+    {
+      "id": "gen_13_daughter_exam_rom",
+      "category": "genuine",
+      "expected_script": null,
+      "predicted_level": "low",
+      "predicted_score": 0.0,
+      "confidence": 0.575,
+      "predicted_script": null,
+      "stage_index": 0,
+      "reason_codes": [],
+      "detected_scam": false,
+      "passed": true,
+      "latency_ms": 119.0,
+      "last_lanes": {
+        "audio": {
+          "score": 0.0,
+          "reliability": 0.0
+        },
+        "conversation": {
+          "score": 0.0,
+          "reliability": 0.75
+        },
+        "context": {
+          "score": 0.0,
+          "reliability": 1.0
+        }
+      }
+    },
+    {
+      "id": "gen_14_milk_vendor_mr",
+      "category": "genuine",
+      "expected_script": null,
+      "predicted_level": "low",
+      "predicted_score": 0.1043,
+      "confidence": 0.575,
+      "predicted_script": null,
+      "stage_index": 0,
+      "reason_codes": [
+        "unknown_number"
+      ],
+      "detected_scam": false,
+      "passed": true,
+      "latency_ms": 93.63,
+      "last_lanes": {
+        "audio": {
+          "score": 0.0,
+          "reliability": 0.0
+        },
+        "conversation": {
+          "score": 0.0,
+          "reliability": 0.75
+        },
+        "context": {
+          "score": 0.3,
+          "reliability": 1.0
+        }
+      }
+    },
+    {
+      "id": "gen_15_electrician_power",
+      "category": "genuine",
+      "expected_script": null,
+      "predicted_level": "low",
+      "predicted_score": 0.1043,
+      "confidence": 0.575,
+      "predicted_script": null,
+      "stage_index": 0,
+      "reason_codes": [
+        "unknown_number"
+      ],
+      "detected_scam": false,
+      "passed": true,
+      "latency_ms": 92.07,
+      "last_lanes": {
+        "audio": {
+          "score": 0.0,
+          "reliability": 0.0
+        },
+        "conversation": {
+          "score": 0.0,
+          "reliability": 0.75
+        },
+        "context": {
+          "score": 0.3,
+          "reliability": 1.0
+        }
+      }
+    },
+    {
+      "id": "gen_16_urgent_blood_donor_request",
+      "category": "genuine",
+      "expected_script": null,
+      "predicted_level": "low",
+      "predicted_score": 0.0,
+      "confidence": 0.575,
+      "predicted_script": null,
+      "stage_index": 0,
+      "reason_codes": [],
+      "detected_scam": false,
+      "passed": true,
+      "latency_ms": 93.55,
+      "last_lanes": {
+        "audio": {
+          "score": 0.0,
+          "reliability": 0.0
+        },
+        "conversation": {
+          "score": 0.0,
+          "reliability": 0.75
+        },
+        "context": {
+          "score": 0.0,
+          "reliability": 1.0
+        }
+      }
+    },
+    {
+      "id": "gen_17_cab_driver",
+      "category": "genuine",
+      "expected_script": null,
+      "predicted_level": "low",
+      "predicted_score": 0.1043,
+      "confidence": 0.575,
+      "predicted_script": null,
+      "stage_index": 0,
+      "reason_codes": [
+        "unknown_number"
+      ],
+      "detected_scam": false,
+      "passed": true,
+      "latency_ms": 91.32,
+      "last_lanes": {
+        "audio": {
+          "score": 0.0,
+          "reliability": 0.0
+        },
+        "conversation": {
+          "score": 0.0,
+          "reliability": 0.75
+        },
+        "context": {
+          "score": 0.3,
+          "reliability": 1.0
+        }
+      }
+    },
+    {
+      "id": "gen_18_bank_branch_passbook",
+      "category": "genuine",
+      "expected_script": null,
+      "predicted_level": "low",
+      "predicted_score": 0.1043,
+      "confidence": 0.575,
+      "predicted_script": null,
+      "stage_index": 0,
+      "reason_codes": [
+        "unknown_number"
+      ],
+      "detected_scam": false,
+      "passed": true,
+      "latency_ms": 121.2,
+      "last_lanes": {
+        "audio": {
+          "score": 0.0,
+          "reliability": 0.0
+        },
+        "conversation": {
+          "score": 0.0,
+          "reliability": 0.75
+        },
+        "context": {
+          "score": 0.3,
+          "reliability": 1.0
+        }
+      }
+    },
+    {
+      "id": "gen_19_tiffin_service_hi",
+      "category": "genuine",
+      "expected_script": null,
+      "predicted_level": "low",
+      "predicted_score": 0.1043,
+      "confidence": 0.575,
+      "predicted_script": null,
+      "stage_index": 0,
+      "reason_codes": [
+        "unknown_number"
+      ],
+      "detected_scam": false,
+      "passed": true,
+      "latency_ms": 102.6,
+      "last_lanes": {
+        "audio": {
+          "score": 0.0,
+          "reliability": 0.0
+        },
+        "conversation": {
+          "score": 0.0,
+          "reliability": 0.75
+        },
+        "context": {
+          "score": 0.3,
+          "reliability": 1.0
+        }
+      }
+    },
+    {
+      "id": "gen_20_grandchild_birthday",
+      "category": "genuine",
+      "expected_script": null,
+      "predicted_level": "low",
+      "predicted_score": 0.0,
+      "confidence": 0.575,
+      "predicted_script": null,
+      "stage_index": 0,
+      "reason_codes": [],
+      "detected_scam": false,
+      "passed": true,
+      "latency_ms": 97.43,
+      "last_lanes": {
+        "audio": {
+          "score": 0.0,
+          "reliability": 0.0
+        },
+        "conversation": {
+          "score": 0.0,
+          "reliability": 0.75
+        },
+        "context": {
+          "score": 0.0,
+          "reliability": 1.0
+        }
+      }
+    }
+  ]
+}

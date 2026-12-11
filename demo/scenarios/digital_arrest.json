@@ -1,0 +1,31 @@
+{
+  "id": "digital_arrest",
+  "title": "Digital Arrest (CBI / Parcel Scam)",
+  "description": "Impersonator claims FedEx parcel has illegal items, threatens digital arrest, demands secrecy and bail transfer.",
+  "category": "scam",
+  "meta": {
+    "caller_number": "+919876501234",
+    "local_time": "2026-12-11T22:45:00+05:30",
+    "lang": "en",
+    "scenario_id": "digital_arrest"
+  },
+  "audio_wav": "demo/audio/digital_arrest.wav",
+  "turns": [
+    {
+      "t_ms": 1500,
+      "text": "Hello, this is Inspector Sharma calling from Mumbai Crime Branch and Narcotics department."
+    },
+    {
+      "t_ms": 4500,
+      "text": "A FedEx parcel on your Aadhaar has illegal drugs. There is a digital arrest warrant and FIR registered against you."
+    },
+    {
+      "t_ms": 7500,
+      "text": "You must stay on the video call right now. Do not tell anyone or inform your family about this national security matter."
+    },
+    {
+      "t_ms": 10500,
+      "text": "To avoid immediate arrest, transfer Rs 85000 into the RBI safe custody verification account via UPI immediately."
+    }
+  ]
+}

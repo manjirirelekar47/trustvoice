@@ -4,39 +4,59 @@
 
 :root {
   color-scheme: light;
-  --tv-navy: #0C2D57;
-  --tv-teal: #00A99D;
+  --tv-navy: #0B2D55;
+  --tv-teal: #00A6A6;
   --tv-light-teal: #DFF7F4;
-  --tv-cream: #FFF7EC;
-  --tv-green: #1E7A4B;
+  --tv-cream: #FFF7EE;
+  --tv-warm-border: #E7DEC8;
+  --tv-green: #15803D;
   --tv-amber: #F59E0B;
-  --tv-red: #E53935;
-  --tv-border: #E5E7EB;
+  --tv-red: #DC2626;
+  --tv-border: #E2E8F0;
 }
 
-body {
-  background-color: #FFF7EC;
-  color: #0C2D57;
-  font-family: 'Manrope', 'Noto Sans Devanagari', system-ui, -apple-system, sans-serif;
+@layer base {
+  html {
+    font-family: 'Manrope', 'Noto Sans Devanagari', system-ui, -apple-system, sans-serif;
+    background-color: #FFF7EE;
+    color: #0B2D55;
+  }
+
+  body {
+    background-color: #FFF7EE;
+    color: #0B2D55;
+  }
 }
 
-/* Elder Mode: 20px+ base typography, high contrast, simplified 52px+ tap targets */
+/* Elder Mode: 20px root font scaling, 2px card borders, high-contrast text, 56px+ touch targets */
 html.elder-mode {
   font-size: 20px;
 }
 
 html.elder-mode body {
-  background-color: #FFFDF8;
-  color: #081E3C;
+  background-color: #FFFDF9;
+  color: #061A33;
+}
+
+html.elder-mode .tv-card,
+html.elder-mode section.rounded-2xl,
+html.elder-mode section.rounded-3xl {
+  border-width: 2px;
+  border-style: solid;
+  border-color: #CBD5E1;
+}
+
+html.elder-mode .text-slate-600,
+html.elder-mode .text-slate-500,
+html.elder-mode .text-slate-700 {
+  color: #334155;
 }
 
 html.elder-mode button,
 html.elder-mode a,
 html.elder-mode input,
-html.elder-mode select {
-  min-height: 52px;
-}
-
-html.elder-mode .tv-card {
-  border-width: 2px;
+html.elder-mode select,
+html.elder-mode [role='switch'],
+html.elder-mode [role='button'] {
+  min-height: 56px;
 }
