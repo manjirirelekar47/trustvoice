@@ -28,7 +28,7 @@
   }
 }
 
-/* Elder Mode: 20px+ root font scaling, stronger contrast, and 52px+ touch targets */
+/* Elder Mode: 20px root font scaling, 2px card borders, high-contrast text, 56px+ touch targets */
 html.elder-mode {
   font-size: 20px;
 }
@@ -38,17 +38,18 @@ html.elder-mode body {
   color: #061A33;
 }
 
-html.elder-mode .border-tv-border,
-html.elder-mode .border-slate-200,
-html.elder-mode .border-slate-300,
-html.elder-mode [class*='border-[#E7DEC8]'],
-html.elder-mode [class*='border-[#EDE4D3]'] {
-  border-color: #64748B;
+html.elder-mode .tv-card,
+html.elder-mode section.rounded-2xl,
+html.elder-mode section.rounded-3xl {
+  border-width: 2px;
+  border-style: solid;
+  border-color: #CBD5E1;
 }
 
 html.elder-mode .text-slate-600,
-html.elder-mode .text-slate-500 {
-  color: #1E293B;
+html.elder-mode .text-slate-500,
+html.elder-mode .text-slate-700 {
+  color: #334155;
 }
 
 html.elder-mode button,
@@ -57,9 +58,5 @@ html.elder-mode input,
 html.elder-mode select,
 html.elder-mode [role='switch'],
 html.elder-mode [role='button'] {
-  min-height: 52px;
-}
-
-html.elder-mode .tv-card {
-  border-width: 2px;
+  min-height: 56px;
 }
