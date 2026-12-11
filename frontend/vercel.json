@@ -1,6 +1,6 @@
-{
+﻿{
   "rewrites": [
-    { "source": "/api/(.*)", "destination": "https://trustvoice-api.onrender.com/api/$1" },
+    { "source": "/api/(.*)", "destination": "https://trustvoice-3ak4.onrender.com/api/" },
     { "source": "/(.*)", "destination": "/index.html" }
   ]
 }
