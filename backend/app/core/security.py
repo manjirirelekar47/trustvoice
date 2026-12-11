@@ -4,6 +4,7 @@ from __future__ import annotations
 
 import hashlib
 import hmac
+import re
 import secrets
 import time
 from typing import Literal
@@ -19,7 +20,41 @@ _SCRYPT_R = 8
 _SCRYPT_P = 1
 _SCRYPT_DKLEN = 32
 _CALLBACK_PREFIX = "cb:"
-_TELEGRAM_CALLBACK_MAX_BYTES = 64
+_E164_RE = re.compile(r"^\+[1-9]\d{7,14}$")
+_IN_10_RE = re.compile(r"^[6-9]\d{9}$")
+_IN_12_RE = re.compile(r"^91[6-9]\d{9}$")
+
+
+def normalize_phone_number(raw: str | None) -> str | None:
+    """Normalize a mobile number to E.164 (defaults 10-digit Indian mobiles to +91); None if invalid."""
+    if not raw:
+        return None
+    cleaned = re.sub(r"[\s\-().]+", "", raw.strip())
+    if not cleaned:
+        return None
+    if cleaned.startswith("00"):
+        cleaned = "+" + cleaned[2:]
+    if _E164_RE.match(cleaned):
+        return cleaned
+    digits = cleaned.lstrip("+")
+    if not digits.isdigit():
+        return None
+    if _IN_10_RE.match(digits):
+        return f"+91{digits}"
+    if _IN_12_RE.match(digits):
+        return f"+{digits}"
+    if 8 <= len(digits) <= 15 and cleaned.startswith("+"):
+        return f"+{digits}"
+    return None
+
+
+def mask_phone_number(phone: str | None) -> str | None:
+    """Mask middle digits of a phone number for safe UI/log display."""
+    if not phone:
+        return None
+    if len(phone) <= 6:
+        return "*" * len(phone)
+    return f"{phone[:3]}{'*' * (len(phone) - 7)}{phone[-4:]}"
 
 
 def _normalize_codeword(word: str) -> str:
@@ -122,11 +157,8 @@ def verify_family_codeword(
 
 
 def format_callback_data(token: str) -> str:
-    """Format `cb:<token>` callback data and enforce Telegram's 64-byte ceiling."""
-    data = f"{_CALLBACK_PREFIX}{token}"
-    if len(data.encode("utf-8")) > _TELEGRAM_CALLBACK_MAX_BYTES:
-        raise ValueError("Callback data exceeds Telegram 64-byte limit.")
-    return data
+    """Format `cb:<token>` callback data for local simulator actions."""
+    return f"{_CALLBACK_PREFIX}{token}"
 
 
 def create_callback_token(
@@ -134,14 +166,13 @@ def create_callback_token(
     *,
     hold_id: str,
     contact_id: str,
-    action: Literal["yes", "no"],
+    action: Literal["yes", "no", "link"],
     ttl_seconds: int,
     now: int | None = None,
 ) -> str:
-    """Create a single-use `secrets.token_urlsafe(12)` callback token in `core_callbacks`."""
+    """Create a single-use `secrets.token_urlsafe(16)` verification token in `core_callbacks`."""
     current_ts = int(time.time()) if now is None else now
-    token = secrets.token_urlsafe(12)
-    format_callback_data(token)
+    token = secrets.token_urlsafe(16)
     row = CoreCallback(
         token=token,
         hold_id=hold_id,
@@ -198,7 +229,7 @@ def create_invite(
     ttl_seconds: int = 86400,
     now: int | None = None,
 ) -> CoreInvite:
-    """Generate a single-use Telegram invite code for `contact_id`."""
+    """Generate a single-use invite code for `contact_id`."""
     current_ts = int(time.time()) if now is None else now
     invite = CoreInvite(
         invite_code=secrets.token_urlsafe(12),
@@ -217,10 +248,13 @@ def consume_invite(
     session: Session,
     *,
     invite_code: str,
-    telegram_chat_id: str,
+    phone_number: str,
     now: int | None = None,
 ) -> CoreContact | None:
-    """Atomically redeem a single-use invite and bind `telegram_chat_id` to the contact."""
+    """Atomically redeem a single-use invite and bind `phone_number` to the contact."""
+    normalized = normalize_phone_number(phone_number)
+    if normalized is None:
+        return None
     code = invite_code.strip()
     if not code:
         return None
@@ -251,7 +285,7 @@ def consume_invite(
         session.commit()
         return None
 
-    contact.telegram_chat_id = str(telegram_chat_id)
+    contact.phone_number = normalized
     session.add(contact)
     session.commit()
     session.refresh(contact)

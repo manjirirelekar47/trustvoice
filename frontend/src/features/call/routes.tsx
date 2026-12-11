@@ -1,5 +1,7 @@
 import type { FeatureRoute } from '../../shared';
 import { CirclePage } from './CirclePage';
+import { CircleVerifyLinkPage } from './CircleVerifyLinkPage';
+import { FamilySimPage } from './FamilySimPage';
 import { HomePage } from './HomePage';
 import { LiveCallPage } from './LiveCallPage';
 import { QuickCheckPage } from './QuickCheckPage';
@@ -40,5 +42,19 @@ export const routes: FeatureRoute[] = [
     ns: 'call',
     order: 5,
     element: <CirclePage />,
+  },
+  {
+    path: '/circle-verify/:token',
+    labelKey: 'verify.title',
+    ns: 'call',
+    order: 98,
+    element: <CircleVerifyLinkPage />,
+  },
+  {
+    path: '/family',
+    labelKey: 'verify.simLabel',
+    ns: 'call',
+    order: 99,
+    element: <FamilySimPage />,
   },
 ];

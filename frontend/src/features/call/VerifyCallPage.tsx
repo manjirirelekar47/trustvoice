@@ -1,19 +1,9 @@
 import { useEffect, useState } from 'react';
 import { useTranslation } from 'react-i18next';
-import { useNavigate } from 'react-router-dom';
-import { apiClient, useElderMode } from '../../shared';
+import { Link, useNavigate } from 'react-router-dom';
+import { useElderMode } from '../../shared';
 import { useCallStore } from './callStore';
 import { liveSessionManager } from './liveSessionManager';
-
-interface FamilyPendingPrompt {
-  hold_id: string;
-  contact_id: string;
-  contact_name: string;
-  text: string;
-  yes_token: string | null;
-  no_token: string | null;
-  expires_at: number;
-}
 
 export function VerifyCallPage() {
   const { t } = useTranslation('call');
@@ -33,7 +23,6 @@ export function VerifyCallPage() {
 
   const [attempt, setAttempt] = useState('');
   const [submittingCode, setSubmittingCode] = useState(false);
-  const [pendingPrompts, setPendingPrompts] = useState<FamilyPendingPrompt[]>([]);
   const [secondsLeft, setSecondsLeft] = useState(20);
   const [verifyError, setVerifyError] = useState<string | null>(null);
 
@@ -41,38 +30,13 @@ export function VerifyCallPage() {
     id: 'default',
     name: holdState.contactCurrent || 'Rohan',
     relation: 'Family',
-    handle: 'Local simulator',
+    handle: 'Mobile SMS',
     verified: true,
   };
 
   useEffect(() => {
     void syncCircleFromBackend();
   }, [syncCircleFromBackend]);
-
-  // Poll pending Trusted Circle tokens when hold is awaiting_circle
-  useEffect(() => {
-    let active = true;
-    const loadPending = async () => {
-      try {
-        const list = await apiClient.get<FamilyPendingPrompt[]>('/api/core/family/pending');
-        if (active) setPendingPrompts(list);
-      } catch {
-        // ignore
-      }
-    };
-    if (holdState.status === 'awaiting_circle') {
-      void loadPending();
-      const pollId = window.setInterval(() => void loadPending(), 1500);
-      return () => {
-        active = false;
-        window.clearInterval(pollId);
-      };
-    }
-    setPendingPrompts([]);
-    return () => {
-      active = false;
-    };
-  }, [holdState.status]);
 
   // Countdown from backend deadlineTs when awaiting_circle
   useEffect(() => {
@@ -110,24 +74,6 @@ export function VerifyCallPage() {
     }
   };
 
-  const handleFamilySimReply = async (action: 'yes' | 'no') => {
-    setVerifyError(null);
-    const prompt = pendingPrompts[0];
-    if (!prompt) {
-      setVerifyError('Waiting for backend Trusted Circle prompt token...');
-      return;
-    }
-    const token = action === 'yes' ? prompt.yes_token : prompt.no_token;
-    if (!token) return;
-    try {
-      await apiClient.post('/api/core/family/reply', { token });
-      const updated = await apiClient.get<FamilyPendingPrompt[]>('/api/core/family/pending');
-      setPendingPrompts(updated);
-    } catch (err) {
-      setVerifyError(err instanceof Error ? err.message : 'Failed to deliver Trusted Circle reply');
-    }
-  };
-
   const bodyCls = elderMode ? 'text-base leading-relaxed' : 'text-sm';
   const metaCls = elderMode ? 'text-base' : 'text-xs';
 
@@ -147,7 +93,9 @@ export function VerifyCallPage() {
     return null;
   })();
 
-  const activeContactName = holdState.contactCurrent || pendingPrompts[0]?.contact_name || primaryContact.name;
+  const activeContactName = holdState.contactCurrent || primaryContact.name;
+  const smsFailures = systemModes.filter((m) => m.fallback === 'sms_delivery_failed');
+  const isDemoSimulatorActive = systemModes.some((m) => m.fallback === 'local_simulator');
   const isScamConfirmed =
     holdState.status === 'confirmed_scam' ||
     holdState.status === 'held_no_reply' ||
@@ -201,6 +149,20 @@ export function VerifyCallPage() {
       {verifyError && (
         <div className="rounded-xl border border-[#E53935]/40 bg-[#FEE2E2] px-4 py-2.5 text-sm font-semibold text-[#991B1B]">
           {verifyError}
+        </div>
+      )}
+
+      {/* Explicit SMS Delivery Failure Banner (never hidden or faked) */}
+      {smsFailures.length > 0 && (
+        <div
+          data-testid="sms-delivery-error-banner"
+          className="rounded-2xl border border-[#E53935]/50 bg-[#FEE2E2] p-4 text-[#991B1B]"
+        >
+          <div className={`font-extrabold ${bodyCls}`}>SMS Verification Delivery Failed</div>
+          <p className={`${metaCls} mt-1`}>{smsFailures[smsFailures.length - 1].reason}</p>
+          <p className={`${metaCls} mt-1 font-semibold`}>
+            Safety Hold remains active. The call will not be released automatically.
+          </p>
         </div>
       )}
 
@@ -264,7 +226,7 @@ export function VerifyCallPage() {
         ) : null}
       </section>
 
-      {/* Step 2: Check with Trusted Circle (Real Backend HoldManager + /api/core/family/*) */}
+      {/* Step 2: Trusted Circle SMS Verification */}
       <section className="tv-card space-y-3 rounded-3xl border border-[#E5E7EB] bg-white p-5 shadow-sm">
         <div className="flex flex-wrap items-center justify-between gap-2">
           <div className="flex items-center gap-3">
@@ -279,7 +241,7 @@ export function VerifyCallPage() {
             </div>
           </div>
           <span className={`rounded-full bg-[#DFF7F4] px-3 py-1 font-semibold text-[#0C2D57] ${metaCls}`}>
-            {systemModes.some((m) => m.fallback === 'local_simulator') ? t('verify.simLabel') : 'Trusted Circle'}
+            {isDemoSimulatorActive ? t('verify.simLabel') : 'SMS Verification'}
           </span>
         </div>
 
@@ -291,7 +253,7 @@ export function VerifyCallPage() {
 
         {holdState.status === 'codeword' && (
           <p className={`${metaCls} text-[#0C2D57]/70`}>
-            Complete Step 1 above first. If the code word fails or risk is Critical, Trusted Circle alerts trigger automatically.
+            Complete Step 1 above first. If the code word fails or risk is Critical, an SMS verification link is sent automatically.
           </p>
         )}
 
@@ -311,29 +273,16 @@ export function VerifyCallPage() {
                 style={{ width: `${Math.max(10, Math.min(100, (secondsLeft / 20) * 100))}%` }}
               />
             </div>
-            <p className={`${metaCls} text-[#0C2D57]/70`}>{t('verify.waitingReply')}</p>
-            {pendingPrompts.length > 0 && (
-              <div className="grid gap-2 sm:grid-cols-2">
-                <button
-                  type="button"
-                  data-testid="family-approve-btn"
-                  onClick={() => void handleFamilySimReply('yes')}
-                  className={`rounded-xl bg-[#1E7A4B] px-4 py-2.5 font-bold text-white hover:bg-[#16603B] ${
-                    elderMode ? 'text-base min-h-[48px]' : 'text-sm'
-                  }`}
-                >
-                  {t('verify.simApproveBtn')}
-                </button>
-                <button
-                  type="button"
-                  data-testid="family-deny-btn"
-                  onClick={() => void handleFamilySimReply('no')}
-                  className={`rounded-xl bg-[#E53935] px-4 py-2.5 font-bold text-white hover:bg-[#C62828] ${
-                    elderMode ? 'text-base min-h-[48px]' : 'text-sm'
-                  }`}
-                >
-                  {t('verify.simDenyBtn')}
-                </button>
+            <p className={`${metaCls} text-[#0C2D57]/70`}>
+              {t('verify.waitingReply')} (Contact #{holdState.escalationIdx + 1})
+            </p>
+            {isDemoSimulatorActive && (
+              <div className="rounded-xl border border-amber-300 bg-amber-50 px-3 py-2 text-xs font-medium text-amber-900">
+                Demo Mode active: open the separate{' '}
+                <Link to="/family" target="_blank" rel="noreferrer" className="font-bold underline">
+                  Family Simulator (/family)
+                </Link>{' '}
+                to respond as the trusted contact.
               </div>
             )}
           </div>

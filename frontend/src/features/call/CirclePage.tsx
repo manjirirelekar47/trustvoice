@@ -1,33 +1,62 @@
 import { useEffect, useState } from 'react';
 import { useTranslation } from 'react-i18next';
-import { useElderMode } from '../../shared';
+import { apiClient, useElderMode } from '../../shared';
 import { useCallStore } from './callStore';
+
+interface SmsStatusInfo {
+  transport_mode: string;
+  provider: string;
+  configured: boolean;
+  demo_mode: boolean;
+}
 
 export function CirclePage() {
   const { t } = useTranslation('call');
   const { elderMode } = useElderMode();
-  const { contacts, codewordConfigured, syncCircleFromBackend, addContact, removeContact, updateContactReply, saveCodeword } = useCallStore();
-
-  useEffect(() => {
-    void syncCircleFromBackend();
-  }, [syncCircleFromBackend]);
+  const {
+    contacts,
+    codewordConfigured,
+    syncCircleFromBackend,
+    addContact,
+    removeContact,
+    saveCodeword,
+  } = useCallStore();
 
   const [name, setName] = useState('');
   const [relation, setRelation] = useState('');
-  const [handle, setHandle] = useState('');
+  const [phoneNumber, setPhoneNumber] = useState('');
+  const [contactError, setContactError] = useState<string | null>(null);
   const [newCodeword, setNewCodeword] = useState('');
   const [codeSaved, setCodeSaved] = useState(false);
+  const [smsStatus, setSmsStatus] = useState<SmsStatusInfo | null>(null);
+
+  useEffect(() => {
+    void syncCircleFromBackend();
+    void (async () => {
+      try {
+        const st = await apiClient.get<SmsStatusInfo>('/api/core/sms/status');
+        setSmsStatus(st);
+      } catch {
+        // ignore
+      }
+    })();
+  }, [syncCircleFromBackend]);
 
   const handleAddContact = async () => {
-    if (!name.trim() || !handle.trim()) return;
-    await addContact({
-      name: name.trim(),
-      relation: relation.trim() || 'Family',
-      handle: handle.trim(),
-    });
-    setName('');
-    setRelation('');
-    setHandle('');
+    if (!name.trim() || !phoneNumber.trim()) return;
+    setContactError(null);
+    try {
+      await addContact({
+        name: name.trim(),
+        relation: relation.trim() || 'Family',
+        handle: phoneNumber.trim(),
+      });
+      setName('');
+      setRelation('');
+      setPhoneNumber('');
+    } catch (err) {
+      setContactError(err instanceof Error ? err.message : 'Invalid mobile number');
+    }
   };
 
   const handleSaveCode = async () => {
@@ -38,15 +67,16 @@ export function CirclePage() {
     window.setTimeout(() => setCodeSaved(false), 3000);
   };
 
-  const handlePing = (id: string) => {
-    updateContactReply(id, 'waiting');
-    window.setTimeout(() => {
-      updateContactReply(id, 'yes');
-    }, 1200);
-  };
-
   const bodyCls = elderMode ? 'text-base leading-relaxed' : 'text-sm';
   const metaCls = elderMode ? 'text-base' : 'text-xs';
+
+  const statusPillText = smsStatus
+    ? smsStatus.configured
+      ? `SMS Ready (${smsStatus.provider})`
+      : smsStatus.demo_mode
+        ? t('circle.localNote')
+        : `SMS Provider Unconfigured (${smsStatus.provider})`
+    : t('circle.localNote');
 
   return (
     <div className="mx-auto max-w-3xl space-y-5">
@@ -56,7 +86,7 @@ export function CirclePage() {
             {t('circle.title')}
           </h1>
           <span className={`rounded-full bg-[#DFF7F4] px-3 py-1 font-semibold text-[#0C2D57] ${metaCls}`}>
-            {t('circle.localNote')}
+            {statusPillText}
           </span>
         </div>
         <p className={`${bodyCls} text-[#0C2D57]/80`}>{t('circle.subtitle')}</p>
@@ -83,8 +113,14 @@ export function CirclePage() {
                     <span className={`font-bold text-[#0C2D57] ${elderMode ? 'text-lg' : 'text-base'}`}>
                       {c.name}
                     </span>
-                    <span className={`rounded-full bg-[#E8F6EE] px-2.5 py-0.5 font-bold text-[#1E7A4B] ${metaCls}`}>
-                      {t('circle.verifiedPill')}
+                    <span
+                      className={`rounded-full px-2.5 py-0.5 font-bold ${
+                        c.verified
+                          ? 'bg-[#E8F6EE] text-[#1E7A4B]'
+                          : 'bg-amber-100 text-amber-900'
+                      } ${metaCls}`}
+                    >
+                      {c.verified ? t('circle.verifiedPill') : 'No SMS number'}
                     </span>
                   </div>
                   <div className={`${metaCls} text-[#0C2D57]/75`}>
@@ -93,38 +129,17 @@ export function CirclePage() {
                 </div>
               </div>
 
-              <div className="flex flex-wrap items-center gap-2">
-                {c.lastReply === 'waiting' ? (
-                  <span className={`rounded-xl bg-[#FEF3C7] px-3 py-2 font-semibold text-[#92400E] ${metaCls}`}>
-                    {t('circle.pingWaiting')}
-                  </span>
-                ) : c.lastReply === 'yes' ? (
-                  <span className={`rounded-xl bg-[#E8F6EE] px-3 py-2 font-bold text-[#1E7A4B] ${metaCls}`}>
-                    ✓ {t('circle.pingConfirmed')}
-                  </span>
-                ) : null}
-
+              {contacts.length > 1 ? (
                 <button
                   type="button"
-                  onClick={() => handlePing(c.id)}
-                  className={`rounded-xl bg-[#00A99D] px-3.5 py-2 font-bold text-white hover:bg-[#008F84] ${
-                    elderMode ? 'text-base min-h-[48px]' : 'text-xs sm:text-sm'
+                  onClick={() => void removeContact(c.id)}
+                  className={`rounded-xl border border-[#E5E7EB] bg-white px-3 py-2 font-semibold text-[#E53935] hover:bg-red-50 ${
+                    elderMode ? 'text-base min-h-[48px]' : 'text-xs'
                   }`}
                 >
-                  {t('circle.pingBtn')}
+                  {t('circle.removeBtn')}
                 </button>
-                {contacts.length > 1 ? (
-                  <button
-                    type="button"
-                    onClick={() => void removeContact(c.id)}
-                    className={`rounded-xl border border-[#E5E7EB] bg-white px-3 py-2 font-semibold text-[#E53935] hover:bg-red-50 ${
-                      elderMode ? 'text-base min-h-[48px]' : 'text-xs'
-                    }`}
-                  >
-                    {t('circle.removeBtn')}
-                  </button>
-                ) : null}
-              </div>
+              ) : null}
             </div>
           ))}
         </div>
@@ -138,6 +153,7 @@ export function CirclePage() {
         <div className="grid gap-3 sm:grid-cols-3">
           <input
             type="text"
+            data-testid="contact-name-input"
             value={name}
             onChange={(e) => setName(e.target.value)}
             placeholder={t('circle.namePlaceholder')}
@@ -147,6 +163,7 @@ export function CirclePage() {
           />
           <input
             type="text"
+            data-testid="contact-relation-input"
             value={relation}
             onChange={(e) => setRelation(e.target.value)}
             placeholder={t('circle.relationPlaceholder')}
@@ -155,17 +172,24 @@ export function CirclePage() {
             }`}
           />
           <input
-            type="text"
-            value={handle}
-            onChange={(e) => setHandle(e.target.value)}
+            type="tel"
+            data-testid="contact-phone-input"
+            value={phoneNumber}
+            onChange={(e) => setPhoneNumber(e.target.value)}
             placeholder={t('circle.phonePlaceholder')}
             className={`rounded-xl border border-[#E5E7EB] bg-[#FFFDF8] px-3.5 py-2.5 font-medium text-[#0C2D57] ${
               elderMode ? 'text-base min-h-[52px]' : 'text-sm'
             }`}
           />
         </div>
+        {contactError && (
+          <div className="rounded-xl border border-[#E53935]/40 bg-[#FEE2E2] px-3.5 py-2 text-sm font-semibold text-[#991B1B]">
+            {contactError}
+          </div>
+        )}
         <button
           type="button"
+          data-testid="add-contact-btn"
           onClick={() => void handleAddContact()}
           className={`rounded-xl bg-[#00A99D] px-5 py-2.5 font-bold text-white hover:bg-[#008F84] ${
             elderMode ? 'text-base min-h-[52px]' : 'text-sm'

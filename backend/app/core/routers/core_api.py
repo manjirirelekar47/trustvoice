@@ -1,17 +1,23 @@
-"""Core REST API endpoints (`/api/core/*`) owned by MR."""
+"""Core REST API endpoints (`/api/core/*`) with SMS Trusted Circle registration."""
 
 from __future__ import annotations
 
-import os
 from typing import Annotated
 
-from fastapi import APIRouter, Depends, HTTPException, Request, status
+from fastapi import APIRouter, Depends, HTTPException, status
 from pydantic import BaseModel, Field
 from sqlalchemy import delete
 from sqlmodel import Session, select
 
 from app.core.models import CoreCodeword, CoreContact, CoreHold, CoreInvite
-from app.core.security import create_invite, set_family_codeword
+from app.core.security import (
+    create_invite,
+    mask_phone_number,
+    normalize_phone_number,
+    set_family_codeword,
+)
+from app.core.transports.sms_transport import SMSTransport
+from app.shared.config import settings
 from app.shared.db import get_session
 
 router = APIRouter(prefix="/api/core", tags=["core"])
@@ -19,12 +25,12 @@ SessionDep = Annotated[Session, Depends(get_session)]
 
 
 class ContactCreate(BaseModel):
-    """Payload to create a Trusted Circle contact."""
+    """Payload to create a Trusted Circle contact with a mobile number for SMS."""
 
     name: str = Field(min_length=1, max_length=80)
     relation: str | None = Field(default=None, max_length=60)
+    phone_number: str = Field(min_length=8, max_length=24)
     priority: int = Field(default=0, ge=0, le=100)
-    telegram_chat_id: str | None = Field(default=None, max_length=64)
     active: bool = True
 
 
@@ -33,8 +39,8 @@ class ContactUpdate(BaseModel):
 
     name: str | None = Field(default=None, min_length=1, max_length=80)
     relation: str | None = Field(default=None, max_length=60)
+    phone_number: str | None = Field(default=None, max_length=24)
     priority: int | None = Field(default=None, ge=0, le=100)
-    telegram_chat_id: str | None = Field(default=None, max_length=64)
     active: bool | None = None
 
 
@@ -44,19 +50,29 @@ class ContactRead(BaseModel):
     id: str
     name: str
     relation: str | None
+    phone_number: str | None
+    phone_masked: str | None
     priority: int
     active: bool
-    telegram_linked: bool
+    sms_ready: bool
     created_at: int
 
 
 class InviteResponse(BaseModel):
-    """Single-use Telegram deep-link invite response."""
+    """Single-use SMS verification enrollment code response."""
 
     invite_code: str
     contact_id: str
-    telegram_link: str
     expires_at: int
+
+
+class SmsStatusResponse(BaseModel):
+    """Non-sensitive SMS transport configuration status."""
+
+    transport_mode: str
+    provider: str
+    configured: bool
+    demo_mode: bool
 
 
 class CodewordSetRequest(BaseModel):
@@ -73,24 +89,30 @@ class CodewordStatusResponse(BaseModel):
 
 
 def _to_contact_read(contact: CoreContact) -> ContactRead:
+    phone = contact.phone_number
     return ContactRead(
         id=contact.id,
         name=contact.name,
         relation=contact.relation,
+        phone_number=phone,
+        phone_masked=mask_phone_number(phone),
         priority=contact.priority,
         active=contact.active,
-        telegram_linked=bool(contact.telegram_chat_id),
+        sms_ready=bool(phone),
         created_at=contact.created_at,
     )
 
 
-def _resolve_bot_username(request: Request) -> str:
-    ptb = getattr(request.app.state, "ptb", None)
-    bot = getattr(ptb, "bot", None) if ptb is not None else None
-    username = getattr(bot, "username", None) if bot is not None else None
-    if username:
-        return str(username)
-    return os.environ.get("TELEGRAM_BOT_USERNAME", "TrustVoiceBot").lstrip("@") or "TrustVoiceBot"
+@router.get("/sms/status", response_model=SmsStatusResponse)
+def get_sms_status() -> SmsStatusResponse:
+    """Report active SMS provider and whether env credentials are present (never returns secrets)."""
+    sms = SMSTransport()
+    return SmsStatusResponse(
+        transport_mode=settings.TV_TRANSPORT,
+        provider=sms.provider,
+        configured=sms.is_configured(),
+        demo_mode=settings.TV_DEMO,
+    )
 
 
 @router.get("/contacts", response_model=list[ContactRead])
@@ -103,12 +125,19 @@ def list_contacts(session: SessionDep) -> list[ContactRead]:
 
 @router.post("/contacts", response_model=ContactRead, status_code=status.HTTP_201_CREATED)
 def create_contact(payload: ContactCreate, session: SessionDep) -> ContactRead:
-    """Create a new Trusted Circle contact."""
+    """Create a new Trusted Circle contact with a validated mobile number."""
+    normalized = normalize_phone_number(payload.phone_number)
+    if normalized is None:
+        raise HTTPException(
+            status_code=status.HTTP_422_UNPROCESSABLE_ENTITY,
+            detail="Invalid mobile number. Use E.164 (e.g. +919876543210) or a 10-digit Indian mobile number.",
+        )
+
     contact = CoreContact(
         name=payload.name.strip(),
         relation=payload.relation.strip() if payload.relation else None,
+        phone_number=normalized,
         priority=payload.priority,
-        telegram_chat_id=payload.telegram_chat_id,
         active=payload.active,
     )
     session.add(contact)
@@ -128,10 +157,19 @@ def update_contact(contact_id: str, payload: ContactUpdate, session: SessionDep)
         contact.name = payload.name.strip()
     if payload.relation is not None:
         contact.relation = payload.relation.strip() or None
+    if payload.phone_number is not None:
+        if payload.phone_number.strip() == "":
+            contact.phone_number = None
+        else:
+            normalized = normalize_phone_number(payload.phone_number)
+            if normalized is None:
+                raise HTTPException(
+                    status_code=status.HTTP_422_UNPROCESSABLE_ENTITY,
+                    detail="Invalid mobile number.",
+                )
+            contact.phone_number = normalized
     if payload.priority is not None:
         contact.priority = payload.priority
-    if payload.telegram_chat_id is not None:
-        contact.telegram_chat_id = payload.telegram_chat_id or None
     if payload.active is not None:
         contact.active = payload.active
 
@@ -157,20 +195,17 @@ def delete_contact(contact_id: str, session: SessionDep) -> dict[str, bool | str
 @router.post("/contacts/{contact_id}/invite", response_model=InviteResponse)
 def generate_contact_invite(
     contact_id: str,
-    request: Request,
     session: SessionDep,
 ) -> InviteResponse:
-    """Generate a single-use Telegram `t.me/<bot>?start=<invite_code>` link."""
+    """Generate a single-use enrollment invite code for `contact_id`."""
     contact = session.get(CoreContact, contact_id)
     if contact is None:
         raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail="Contact not found")
 
     invite = create_invite(session, contact_id=contact_id)
-    bot_username = _resolve_bot_username(request)
     return InviteResponse(
         invite_code=invite.invite_code,
         contact_id=contact_id,
-        telegram_link=f"https://t.me/{bot_username}?start={invite.invite_code}",
         expires_at=invite.expires_at,
     )
 

@@ -40,9 +40,16 @@ def collect_vertical_models() -> None:
 
 
 def init_db() -> None:
-    """Discover all vertical models and create missing SQLite tables."""
+    """Discover all vertical models, create missing SQLite tables, and migrate SMS columns."""
     collect_vertical_models()
     SQLModel.metadata.create_all(engine)
+    with engine.begin() as conn:
+        cols = {
+            row[1]
+            for row in conn.exec_driver_sql("PRAGMA table_info(core_contacts)").fetchall()
+        }
+        if cols and "phone_number" not in cols:
+            conn.exec_driver_sql("ALTER TABLE core_contacts ADD COLUMN phone_number TEXT")
 
 
 def get_session() -> Generator[Session, None, None]:

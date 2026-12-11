@@ -19,10 +19,18 @@ class Settings(BaseSettings):
     )
 
     TV_RISK_ENGINE: Literal["mock", "real"] = "mock"
-    TV_TRANSPORT: Literal["telegram", "local", "auto"] = "auto"
+    TV_TRANSPORT: Literal["sms", "local", "auto"] = "auto"
+    TV_SMS_PROVIDER: Literal["twilio", "fast2sms", "msg91", "webhook"] = "twilio"
+    TV_PUBLIC_BASE_URL: str = "http://localhost:8000"
     TV_MODE: Literal["live", "scenario"] = "live"
     TV_DEMO: bool = False
-    TELEGRAM_BOT_TOKEN: str = ""
+    TWILIO_ACCOUNT_SID: str = ""
+    TWILIO_AUTH_TOKEN: str = ""
+    TWILIO_FROM_NUMBER: str = ""
+    SMS_API_KEY: str = ""
+    SMS_SENDER_ID: str = "TRSTVC"
+    SMS_TEMPLATE_ID: str = ""
+    SMS_WEBHOOK_URL: str = ""
     SQLITE_PATH: str = "trustvoice.db"
 
     @field_validator("TV_DEMO", mode="before")

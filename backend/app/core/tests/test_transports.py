@@ -1,27 +1,28 @@
-"""Tests for TelegramTransport, LocalTransport, AutoTransport, and /api/core/family/*."""
+"""Tests for SMSTransport, LocalTransport, AutoTransport, SMS verify link endpoints, and /api/core/family/*."""
 
 from __future__ import annotations
 
 import asyncio
+import json
+import time
 from collections.abc import Generator
-from types import SimpleNamespace
-from unittest.mock import AsyncMock
 
+import httpx
 import pytest
 from fastapi.testclient import TestClient
 from sqlalchemy import event
-from sqlmodel import Session, SQLModel, create_engine
+from sqlmodel import Session, SQLModel, create_engine, select
 
 import app.core.models  # noqa: F401
 from app.core.mocks.mock_risk_engine import NoOpAuditLog
-from app.core.models import CoreContact
+from app.core.models import CoreCallback, CoreContact, CoreHold
 from app.core.orchestration.hold_manager import HoldManager
-from app.core.security import create_invite
 from app.core.transports.auto_transport import AutoTransport
 from app.core.transports.local_transport import LocalTransport
 from app.core.transports.registry import set_active_hold_manager
-from app.core.transports.telegram_transport import PROMPT_TEXT, TelegramTransport
+from app.core.transports.sms_transport import PROMPT_TEXT, SMSTransport
 from app.main import app
+from app.shared.config import settings
 from app.shared.db import get_session
 from app.shared.event_bus import EventBus
 from app.shared.interfaces import Contact
@@ -48,13 +49,22 @@ def session_factory(tmp_path) -> Generator:
 
 
 @pytest.mark.anyio
-async def test_local_transport_and_family_sim_reply_flow(session_factory) -> None:
+async def test_local_transport_and_family_sim_reply_flow(
+    session_factory, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    monkeypatch.setattr(settings, "TV_DEMO", True)
     bus = EventBus()
     audit = NoOpAuditLog()
     local = LocalTransport(session_factory=session_factory, ttl_seconds=60)
 
     with session_factory() as db:
-        contact = CoreContact(id="c-fam-1", name="Aarav", relation="Son", priority=0)
+        contact = CoreContact(
+            id="c-fam-1",
+            name="Aarav",
+            relation="Son",
+            priority=0,
+            phone_number="+919876543210",
+        )
         db.add(contact)
         db.commit()
 
@@ -80,7 +90,7 @@ async def test_local_transport_and_family_sim_reply_flow(session_factory) -> Non
                 hold_id="hold-fam",
                 session_id="sess-fam",
                 risk_level="high",
-                contacts=[Contact(id="c-fam-1", name="Aarav", priority=0)],
+                contacts=[Contact(id="c-fam-1", name="Aarav", phone_number="+919876543210", priority=0)],
             )
             assert (await q.get())["status"] == "codeword"
 
@@ -123,140 +133,59 @@ async def test_local_transport_and_family_sim_reply_flow(session_factory) -> Non
         await manager.close()
 
 
-@pytest.mark.anyio
-async def test_auto_transport_failover_on_telegram_error_and_timeout(session_factory) -> None:
-    bus = EventBus()
-    local = LocalTransport(session_factory=session_factory, ttl_seconds=60)
+def test_family_sim_blocked_outside_demo_mode(session_factory, monkeypatch: pytest.MonkeyPatch) -> None:
+    monkeypatch.setattr(settings, "TV_DEMO", False)
 
-    class FailingTelegram(TelegramTransport):
-        async def send_prompt(self, hold_id: str, contact: Contact, text_key: str) -> None:
-            raise ConnectionError("Telegram unreachable")
-
-    class HangingTelegram(TelegramTransport):
-        async def send_prompt(self, hold_id: str, contact: Contact, text_key: str) -> None:
-            await asyncio.sleep(5.0)
-
-    # Default timeout must be 3.0s
-    default_auto = AutoTransport(local=local, bus=bus, mode="auto", session_factory=session_factory)
-    assert default_auto._telegram_timeout_s == 3.0
-
-    # 1. Immediate error failover
-    auto_err = AutoTransport(
-        telegram=FailingTelegram(token="dummy", session_factory=session_factory),
-        local=local,
-        bus=bus,
-        mode="auto",
-        telegram_timeout_s=0.05,
-        session_factory=session_factory,
-    )
-    async with bus.subscription("hold-auto-1") as q:
-        await auto_err.send_prompt(
-            "hold-auto-1",
-            Contact(id="c1", name="Aarav", telegram_chat_id="12345", priority=0),
-            "circle.prompt",
-        )
-        mode_evt = await q.get()
-        assert mode_evt == {
-            "type": "system.mode",
-            "fallback": "local_simulator",
-            "reason": "telegram_offline",
-        }
-
-    # 2. Timeout failover
-    auto_slow = AutoTransport(
-        telegram=HangingTelegram(token="dummy", session_factory=session_factory),
-        local=local,
-        bus=bus,
-        mode="auto",
-        telegram_timeout_s=0.05,
-        session_factory=session_factory,
-    )
-    async with bus.subscription("hold-auto-2") as q2:
-        await auto_slow.send_prompt(
-            "hold-auto-2",
-            Contact(id="c2", name="Meera", telegram_chat_id="67890", priority=1),
-            "circle.prompt",
-        )
-        mode_evt2 = await q2.get()
-        assert mode_evt2["fallback"] == "local_simulator"
-        assert mode_evt2["reason"] == "telegram_offline"
-
-    # Both failed-over holds must have pending tokens in LocalTransport DB
     def _override_session():
         with session_factory() as db:
             yield db
 
     app.dependency_overrides[get_session] = _override_session
     try:
-        pending = TestClient(app).get("/api/core/family/pending").json()
-        hold_ids = {p["hold_id"] for p in pending}
-        assert {"hold-auto-1", "hold-auto-2"}.issubset(hold_ids)
+        client = TestClient(app)
+        assert client.get("/api/core/family/pending").status_code == 403
+        assert client.post("/api/core/family/reply", json={"token": "cb:anything"}).status_code == 403
     finally:
         app.dependency_overrides.clear()
 
 
 @pytest.mark.anyio
-async def test_telegram_transport_start_invite_send_and_callback(
-    session_factory, monkeypatch: pytest.MonkeyPatch
-) -> None:
-    # Verify start() / stop() lifecycle uses initialize/start/updater.start_polling, never run_polling
-    mock_updater = SimpleNamespace(
-        start_polling=AsyncMock(),
-        stop=AsyncMock(),
+async def test_sms_transport_twilio_dispatch_and_verify_link_flow(session_factory) -> None:
+    dispatched: list[dict[str, str]] = []
+
+    def _handler(request: httpx.Request) -> httpx.Response:
+        body = request.content.decode("utf-8")
+        dispatched.append({"url": str(request.url), "body": body})
+        return httpx.Response(201, json={"sid": "SM123456"})
+
+    mock_http = httpx.AsyncClient(transport=httpx.MockTransport(_handler))
+    sms = SMSTransport(
+        provider="twilio",
+        public_base_url="https://trustvoice.example",
+        session_factory=session_factory,
+        ttl_seconds=60,
+        http_client=mock_http,
+        twilio_account_sid="AC_TEST",
+        twilio_auth_token="AUTH_TEST",
+        twilio_from_number="+14155550100",
     )
-    mock_bot = SimpleNamespace(send_message=AsyncMock())
-    mock_app = SimpleNamespace(
-        bot=mock_bot,
-        updater=mock_updater,
-        add_handler=lambda _h: None,
-        initialize=AsyncMock(),
-        start=AsyncMock(),
-        stop=AsyncMock(),
-        shutdown=AsyncMock(),
-        run_polling=lambda **_kw: (_ for _ in ()).throw(AssertionError("run_polling must never be called")),
-    )
 
-    class _FakeBuilder:
-        def token(self, _tok: str):
-            return self
-
-        def build(self):
-            return mock_app
-
-    import telegram.ext
-
-    monkeypatch.setattr(telegram.ext.Application, "builder", staticmethod(lambda: _FakeBuilder()))
+    with session_factory() as db:
+        db.add(
+            CoreContact(
+                id="c-sms-1",
+                name="Rohan",
+                relation="Brother",
+                priority=0,
+                phone_number="+919876543210",
+            )
+        )
+        db.commit()
 
     bus = EventBus()
     audit = NoOpAuditLog()
-    tg = TelegramTransport(token="123:ABC", session_factory=session_factory, ttl_seconds=60)
-    await tg.start()
-    mock_app.initialize.assert_awaited_once()
-    mock_app.start.assert_awaited_once()
-    mock_updater.start_polling.assert_awaited_once_with(drop_pending_updates=True)
-
-    # /start <invite_code> binds chat_id
-    with session_factory() as db:
-        c = CoreContact(id="c-tg-1", name="Rohan", relation="Brother", priority=0)
-        db.add(c)
-        db.commit()
-        inv = create_invite(db, contact_id="c-tg-1", ttl_seconds=300)
-
-    reply_msg = AsyncMock()
-    start_update = SimpleNamespace(
-        message=SimpleNamespace(text=f"/start {inv.invite_code}", reply_text=reply_msg),
-        effective_chat=SimpleNamespace(id=555123),
-    )
-    await tg.on_start(start_update, SimpleNamespace(args=[inv.invite_code]))
-    reply_msg.assert_awaited_once()
-
-    with session_factory() as db:
-        bound = db.get(CoreContact, "c-tg-1")
-        assert bound is not None and bound.telegram_chat_id == "555123"
-
-    # send_prompt + callback forwarding to HoldManager
     manager = HoldManager(
-        tg,
+        sms,
         bus,
         audit,
         session_factory=session_factory,
@@ -265,46 +194,308 @@ async def test_telegram_transport_start_invite_send_and_callback(
         cooling_off_s=0.05,
     )
     set_active_hold_manager(manager)
+
+    def _override_session():
+        with session_factory() as db:
+            yield db
+
+    app.dependency_overrides[get_session] = _override_session
     try:
-        async with bus.subscription("sess-tg") as q:
+        async with bus.subscription("sess-sms") as q:
             await manager.start_hold(
-                hold_id="hold-tg",
-                session_id="sess-tg",
+                hold_id="hold-sms",
+                session_id="sess-sms",
                 risk_level="high",
-                contacts=[Contact(id="c-tg-1", name="Rohan", telegram_chat_id="555123", priority=0)],
+                contacts=[Contact(id="c-sms-1", name="Rohan", phone_number="+919876543210", priority=0)],
             )
             assert (await q.get())["status"] == "codeword"
 
-            await manager.submit_codeword("hold-tg", answer_text="wrong")
+            await manager.submit_codeword("hold-sms", answer_text="wrong")
             assert (await q.get())["status"] == "awaiting_circle"
 
-            mock_bot.send_message.assert_awaited_once()
-            call_kwargs = mock_bot.send_message.call_args.kwargs
-            assert call_kwargs["chat_id"] == "555123"
-            assert call_kwargs["text"] == PROMPT_TEXT
-            buttons = call_kwargs["reply_markup"].inline_keyboard[0]
-            assert [b.text for b in buttons] == ["Yes, it's me", "Not me"]
-            no_cb_data = buttons[1].callback_data
-            assert no_cb_data.startswith("cb:") and len(no_cb_data.encode("utf-8")) <= 64
+            assert len(dispatched) == 1
+            assert "AC_TEST/Messages.json" in dispatched[0]["url"]
+            assert "%2B919876543210" in dispatched[0]["body"]
 
-            # Press [Not me]
-            cb_answer = AsyncMock()
-            cb_edit = AsyncMock()
-            cb_update = SimpleNamespace(
-                callback_query=SimpleNamespace(
-                    data=no_cb_data,
-                    answer=cb_answer,
-                    edit_message_reply_markup=cb_edit,
-                )
+            with session_factory() as db:
+                callbacks = list(db.exec(select(CoreCallback).where(CoreCallback.hold_id == "hold-sms")).all())
+                assert len(callbacks) == 1
+                tok = callbacks[0].token
+                assert callbacks[0].action == "link"
+                assert f"%2Fcircle-verify%2F{tok}" in dispatched[0]["body"]
+
+            client = TestClient(app)
+
+            # 1. GET link metadata twice -> does not consume token
+            meta1 = client.get(f"/api/core/circle-verify/{tok}")
+            meta2 = client.get(f"/api/core/circle-verify/{tok}")
+            assert meta1.status_code == 200
+            assert meta2.status_code == 200
+            assert meta1.json()["valid"] is True
+            assert meta1.json()["state"] == "valid"
+            assert meta1.json()["contact_name"] == "Rohan"
+
+            # 2. Missing explicit confirmation must fail with 400 and preserve token
+            unconfirmed = client.post(
+                f"/api/core/circle-verify/{tok}/respond",
+                json={"action": "no", "confirmed": False},
             )
-            await tg.on_cb(cb_update, SimpleNamespace())
-            cb_answer.assert_awaited_once()
+            assert unconfirmed.status_code == 400
+            assert client.get(f"/api/core/circle-verify/{tok}").json()["state"] == "valid"
+
+            # 3. Confirm "No, it's not me" -> confirms scam + cooling off
+            confirmed = client.post(
+                f"/api/core/circle-verify/{tok}/respond",
+                json={"action": "no", "confirmed": True},
+            )
+            assert confirmed.status_code == 200
+            body = confirmed.json()
+            assert body["accepted"] is True
+            assert body["action"] == "no"
+            assert body["contact_id"] == "c-sms-1"
+            assert body["hold_status"] == "cooling_off"
+
             assert (await q.get())["status"] == "confirmed_scam"
             assert (await q.get())["status"] == "cooling_off"
+
+            # 4. Replay after use must fail (409) and GET reports state=used
+            assert (
+                client.post(
+                    f"/api/core/circle-verify/{tok}/respond",
+                    json={"action": "yes", "confirmed": True},
+                ).status_code
+                == 409
+            )
+            assert client.get(f"/api/core/circle-verify/{tok}").json()["state"] == "used"
     finally:
         set_active_hold_manager(None)
+        app.dependency_overrides.clear()
         await manager.close()
-        await tg.stop()
-        mock_updater.stop.assert_awaited_once()
-        mock_app.stop.assert_awaited_once()
-        mock_app.shutdown.assert_awaited_once()
+        await mock_http.aclose()
+
+
+@pytest.mark.anyio
+async def test_sms_transport_india_gateways_webhook_and_failure_invalidation(session_factory) -> None:
+    calls: list[dict[str, object]] = []
+
+    def _handler(request: httpx.Request) -> httpx.Response:
+        calls.append({"url": str(request.url), "json": json.loads(request.content.decode("utf-8"))})
+        if "fail-webhook" in str(request.url):
+            return httpx.Response(502, text="Gateway down")
+        return httpx.Response(200, json={"return": True})
+
+    mock_http = httpx.AsyncClient(transport=httpx.MockTransport(_handler))
+
+    with session_factory() as db:
+        db.add(CoreContact(id="c-gw-1", name="Meera", relation="Daughter", priority=0, phone_number="+919812345678"))
+        db.commit()
+
+    # Fast2SMS
+    fast2 = SMSTransport(
+        provider="fast2sms",
+        public_base_url="https://app.trustvoice.in",
+        session_factory=session_factory,
+        http_client=mock_http,
+        sms_api_key="FAST_KEY",
+    )
+    await fast2.send_prompt(
+        "hold-f2s",
+        Contact(id="c-gw-1", name="Meera", phone_number="+919812345678", priority=0),
+        "circle.prompt",
+    )
+    assert "fast2sms.com" in str(calls[-1]["url"])
+    assert calls[-1]["json"]["numbers"] == "9812345678"
+
+    # Webhook failure invalidates generated token and raises
+    failing_wh = SMSTransport(
+        provider="webhook",
+        public_base_url="https://app.trustvoice.in",
+        session_factory=session_factory,
+        http_client=mock_http,
+        sms_webhook_url="https://sms.example/fail-webhook",
+    )
+    with pytest.raises(RuntimeError, match="502"):
+        await failing_wh.send_prompt(
+            "hold-fail-tok",
+            Contact(id="c-gw-1", name="Meera", phone_number="+919812345678", priority=0),
+            "circle.prompt",
+        )
+    with session_factory() as db:
+        rows = list(db.exec(select(CoreCallback).where(CoreCallback.hold_id == "hold-fail-tok")).all())
+        assert len(rows) == 1
+        assert rows[0].used == 1
+
+    await mock_http.aclose()
+
+
+@pytest.mark.anyio
+async def test_auto_transport_sms_failure_never_fakes_delivery_or_releases_hold(
+    session_factory, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    monkeypatch.setattr(settings, "TV_DEMO", False)
+    bus = EventBus()
+    local = LocalTransport(session_factory=session_factory, ttl_seconds=60)
+
+    def _failing_handler(_request: httpx.Request) -> httpx.Response:
+        return httpx.Response(500, text="Twilio outage")
+
+    mock_http = httpx.AsyncClient(transport=httpx.MockTransport(_failing_handler))
+    failing_sms = SMSTransport(
+        provider="twilio",
+        public_base_url="https://app.trustvoice.in",
+        session_factory=session_factory,
+        http_client=mock_http,
+        twilio_account_sid="AC_TEST",
+        twilio_auth_token="AUTH",
+        twilio_from_number="+14155550100",
+    )
+
+    auto_sms = AutoTransport(
+        sms=failing_sms,
+        local=local,
+        bus=bus,
+        mode="sms",
+        sms_timeout_s=1.0,
+        session_factory=session_factory,
+    )
+
+    manager = HoldManager(
+        auto_sms,
+        bus,
+        NoOpAuditLog(),
+        session_factory=session_factory,
+        verify_codeword_fn=lambda _a: "mismatch",
+        circle_timeout_s=5.0,
+        cooling_off_s=5.0,
+    )
+    try:
+        async with bus.subscription("sess-sms-fail") as q:
+            await manager.start_hold(
+                hold_id="hold-sms-fail",
+                session_id="sess-sms-fail",
+                risk_level="high",
+                contacts=[Contact(id="c1", name="Aarav", phone_number="+919876543210", priority=0)],
+            )
+            assert (await q.get())["status"] == "codeword"
+
+            await manager.submit_codeword("hold-sms-fail", answer_text="wrong")
+            ev1 = await q.get()
+            ev2 = await q.get()
+            events = [ev1, ev2]
+            mode_evts = [e for e in events if e.get("type") == "system.mode"]
+            hold_evts = [e for e in events if e.get("status")]
+            assert mode_evts and mode_evts[0]["fallback"] == "sms_delivery_failed"
+            assert hold_evts and hold_evts[0]["status"] == "awaiting_circle"
+            # Hold remains active, NOT released and NO local simulator token created
+            with session_factory() as db:
+                hold = db.get(CoreHold, "hold-sms-fail")
+                assert hold is not None and hold.status == "awaiting_circle" and not hold.closed
+                cbs = list(db.exec(select(CoreCallback).where(CoreCallback.hold_id == "hold-sms-fail")).all())
+                assert len(cbs) == 1
+                assert cbs[0].action == "link"
+                assert cbs[0].used == 1
+    finally:
+        await manager.close()
+        await mock_http.aclose()
+
+
+@pytest.mark.anyio
+async def test_sms_verify_expired_and_superseded_contact_blocked(session_factory) -> None:
+    def _ok_handler(_request: httpx.Request) -> httpx.Response:
+        return httpx.Response(201, json={"sid": "SM_OK"})
+
+    mock_http = httpx.AsyncClient(transport=httpx.MockTransport(_ok_handler))
+    sms = SMSTransport(
+        provider="twilio",
+        public_base_url="https://app.trustvoice.in",
+        session_factory=session_factory,
+        ttl_seconds=60,
+        http_client=mock_http,
+        twilio_account_sid="AC_TEST",
+        twilio_auth_token="AUTH",
+        twilio_from_number="+14155550100",
+    )
+
+    with session_factory() as db:
+        db.add(CoreContact(id="c-1", name="Aarav", relation="Son", priority=0, phone_number="+919876543210"))
+        db.add(CoreContact(id="c-2", name="Meera", relation="Daughter", priority=1, phone_number="+919823011224"))
+        db.commit()
+
+    bus = EventBus()
+    manager = HoldManager(
+        sms,
+        bus,
+        NoOpAuditLog(),
+        session_factory=session_factory,
+        verify_codeword_fn=lambda _a: "mismatch",
+        circle_timeout_s=0.15,
+        cooling_off_s=0.05,
+    )
+    set_active_hold_manager(manager)
+
+    def _override_session():
+        with session_factory() as db:
+            yield db
+
+    app.dependency_overrides[get_session] = _override_session
+    try:
+        await manager.start_hold(
+            hold_id="hold-esc",
+            session_id="sess-esc",
+            risk_level="high",
+            contacts=[
+                Contact(id="c-1", name="Aarav", phone_number="+919876543210", priority=0),
+                Contact(id="c-2", name="Meera", phone_number="+919823011224", priority=1),
+            ],
+        )
+        await manager.submit_codeword("hold-esc", answer_text="wrong")
+
+        # Wait past first contact timeout (0.15s) so HoldManager escalates to c-2
+        await asyncio.sleep(0.25)
+        with session_factory() as db:
+            hold = db.get(CoreHold, "hold-esc")
+            assert hold is not None
+            assert hold.escalation_idx == 1
+
+        with session_factory() as db:
+            rows = list(db.exec(select(CoreCallback).where(CoreCallback.hold_id == "hold-esc")).all())
+            by_contact = {r.contact_id: r for r in rows}
+            tok_c1 = by_contact["c-1"].token
+            tok_c2 = by_contact["c-2"].token
+
+        client = TestClient(app)
+        # c-1's link is superseded once escalation moved to c-2
+        c1_status = client.get(f"/api/core/circle-verify/{tok_c1}").json()
+        assert c1_status["valid"] is False
+        assert c1_status["state"] == "superseded"
+        assert (
+            client.post(
+                f"/api/core/circle-verify/{tok_c1}/respond",
+                json={"action": "yes", "confirmed": True},
+            ).status_code
+            == 409
+        )
+
+        # Explicitly expire c-2's token in DB and verify 409 + state=expired
+        with session_factory() as db:
+            row2 = db.get(CoreCallback, tok_c2)
+            assert row2 is not None
+            row2.expires_at = int(time.time()) - 5
+            db.add(row2)
+            db.commit()
+
+        c2_status = client.get(f"/api/core/circle-verify/{tok_c2}").json()
+        assert c2_status["valid"] is False
+        assert c2_status["state"] == "expired"
+        assert (
+            client.post(
+                f"/api/core/circle-verify/{tok_c2}/respond",
+                json={"action": "yes", "confirmed": True},
+            ).status_code
+            == 409
+        )
+    finally:
+        set_active_hold_manager(None)
+        app.dependency_overrides.clear()
+        await manager.close()
+        await mock_http.aclose()

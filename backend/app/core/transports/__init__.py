@@ -1,1 +1,1 @@
-"""Trusted Circle transports package (MR: Telegram & Local simulator)."""
+"""Trusted Circle transports package (SMS & demo Local simulator)."""
