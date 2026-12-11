@@ -150,18 +150,18 @@ def test_single_use_invite_consumes_once(db_session: Session) -> None:
     linked = consume_invite(
         db_session,
         invite_code=invite.invite_code,
-        telegram_chat_id="99887766",
+        phone_number="9876543210",
         now=now + 10,
     )
     assert linked is not None
-    assert linked.telegram_chat_id == "99887766"
+    assert linked.phone_number == "+919876543210"
 
     # Second use must fail
     assert (
         consume_invite(
             db_session,
             invite_code=invite.invite_code,
-            telegram_chat_id="11111111",
+            phone_number="+919811111111",
             now=now + 15,
         )
         is None
@@ -265,12 +265,20 @@ def test_core_api_crud_invite_codeword_and_holds(db_session: Session) -> None:
         # Contacts CRUD
         create_resp = client.post(
             "/api/core/contacts",
-            json={"name": "Meera", "relation": "Daughter", "priority": 1},
+            json={"name": "Meera", "relation": "Daughter", "priority": 1, "phone_number": "9876543210"},
         )
         assert create_resp.status_code == 201
         contact = create_resp.json()
         cid = contact["id"]
-        assert contact["telegram_linked"] is False
+        assert contact["phone_number"] == "+919876543210"
+        assert contact["sms_ready"] is True
+
+        # Invalid mobile number rejected
+        bad_resp = client.post(
+            "/api/core/contacts",
+            json={"name": "Bad", "relation": "Friend", "priority": 2, "phone_number": "123"},
+        )
+        assert bad_resp.status_code == 422
 
         list_resp = client.get("/api/core/contacts")
         assert list_resp.status_code == 200
@@ -280,12 +288,12 @@ def test_core_api_crud_invite_codeword_and_holds(db_session: Session) -> None:
         assert patch_resp.status_code == 200
         assert patch_resp.json()["priority"] == 0
 
-        # Invite generation
+        # Invite generation (SMS verification link binding)
         inv_resp = client.post(f"/api/core/contacts/{cid}/invite")
         assert inv_resp.status_code == 200
         inv_data = inv_resp.json()
-        assert inv_data["telegram_link"].startswith("https://t.me/")
-        assert f"?start={inv_data['invite_code']}" in inv_data["telegram_link"]
+        assert inv_data["contact_id"] == cid
+        assert len(inv_data["invite_code"]) >= 10
 
         # Codeword setter never echoes plaintext
         assert client.get("/api/core/codeword/status").json()["configured"] is False

@@ -39,12 +39,21 @@ def ws_env(tmp_path, monkeypatch: pytest.MonkeyPatch) -> Generator:
 
     with sf() as db:
         set_family_codeword(db, "LotusRiver9")
-        db.add(CoreContact(id="c-ws-1", name="Aarav", relation="Son", priority=0))
+        db.add(
+            CoreContact(
+                id="c-ws-1",
+                name="Aarav",
+                relation="Son",
+                priority=0,
+                phone_number="+919876543210",
+            )
+        )
         db.commit()
 
     monkeypatch.setattr(settings, "TV_RISK_ENGINE", "mock")
     monkeypatch.setattr(settings, "TV_TRANSPORT", "auto")
     monkeypatch.setattr(settings, "TV_MODE", "live")
+    monkeypatch.setattr(settings, "TV_DEMO", True)
 
     bus = EventBus()
     runtime = build_gateway_runtime(
@@ -108,7 +117,7 @@ def test_ws_scenario_to_hold_mismatch_and_family_no_confirmed_scam(ws_env) -> No
             msg = ws.receive_json()
             if msg["type"] == "system.mode":
                 assert msg["fallback"] == "local_simulator"
-                assert msg["reason"] == "telegram_offline"
+                assert msg["reason"] == "sms_unconfigured_demo"
                 saw_fallback = True
             elif msg["type"] == "hold.state" and msg["status"] == "awaiting_circle":
                 saw_awaiting = True
@@ -228,3 +237,115 @@ def test_ws_live_binary_pcm16_frames_advance_mock_engine(ws_env) -> None:
                 break
         assert "caution" in levels
         assert "high" in levels
+
+
+def test_ws_sms_verify_link_releases_hold_in_real_time(tmp_path, monkeypatch: pytest.MonkeyPatch) -> None:
+    import httpx
+    from sqlmodel import select
+    from app.core.models import CoreCallback
+    from app.core.transports.sms_transport import SMSTransport
+
+    db_file = tmp_path / "test_ws_sms.db"
+    test_engine = create_engine(
+        f"sqlite:///{db_file.as_posix()}",
+        connect_args={"check_same_thread": False},
+    )
+    SQLModel.metadata.create_all(test_engine)
+    sf = lambda: Session(test_engine)
+
+    with sf() as db:
+        set_family_codeword(db, "LotusRiver9")
+        db.add(
+            CoreContact(
+                id="c-sms-ws",
+                name="Aarav",
+                relation="Son",
+                priority=0,
+                phone_number="+919876543210",
+            )
+        )
+        db.commit()
+
+    monkeypatch.setattr(settings, "TV_RISK_ENGINE", "mock")
+    monkeypatch.setattr(settings, "TV_TRANSPORT", "sms")
+    monkeypatch.setattr(settings, "TV_SMS_PROVIDER", "twilio")
+    monkeypatch.setattr(settings, "TWILIO_ACCOUNT_SID", "AC_TEST")
+    monkeypatch.setattr(settings, "TWILIO_AUTH_TOKEN", "AUTH_TEST")
+    monkeypatch.setattr(settings, "TWILIO_FROM_NUMBER", "+14155550100")
+    monkeypatch.setattr(settings, "TV_DEMO", False)
+
+    sent_sms: list[str] = []
+
+    def _sms_handler(req: httpx.Request) -> httpx.Response:
+        sent_sms.append(req.content.decode("utf-8"))
+        return httpx.Response(201, json={"sid": "SM_WS"})
+
+    mock_http = httpx.AsyncClient(transport=httpx.MockTransport(_sms_handler))
+    bus = EventBus()
+    runtime = build_gateway_runtime(
+        bus=bus,
+        session_factory=sf,
+        circle_timeout_s=5.0,
+        cooling_off_s=0.05,
+        scenario_step_delay_s=0.01,
+    )
+    from app.core.transports.registry import get_active_sms_transport
+
+    active_sms = get_active_sms_transport()
+    assert active_sms is not None
+    active_sms._http_client = mock_http
+    set_gateway_runtime(runtime)
+
+    def _override_session():
+        with sf() as db:
+            yield db
+
+    app.dependency_overrides[get_session] = _override_session
+    try:
+        client = TestClient(app)
+        with client.websocket_connect("/ws/session/sess-sms-ws") as ws:
+            ws.send_json(
+                {
+                    "type": "session.start",
+                    "mode": "scenario",
+                    "lang": "en",
+                    "scenario_id": "digital_arrest",
+                }
+            )
+            for _ in range(15):
+                msg = ws.receive_json()
+                if msg["type"] == "hold.state" and msg["status"] == "codeword":
+                    break
+
+            ws.send_json({"type": "hold.codeword_attempt", "answer_text": "wrong"})
+            for _ in range(10):
+                msg = ws.receive_json()
+                if msg["type"] == "hold.state" and msg["status"] == "awaiting_circle":
+                    break
+
+            assert len(sent_sms) == 1
+            with sf() as db:
+                cb = list(db.exec(select(CoreCallback)).all())[0]
+                tok = cb.token
+
+            # Family simulator must be 403 when TV_DEMO=False
+            assert client.get("/api/core/family/pending").status_code == 403
+
+            resp = client.post(
+                f"/api/core/circle-verify/{tok}/respond",
+                json={"action": "yes", "confirmed": True},
+            )
+            assert resp.status_code == 200
+            assert resp.json()["hold_status"] == "released"
+
+            released = False
+            for _ in range(5):
+                msg = ws.receive_json()
+                if msg["type"] == "hold.state" and msg["status"] == "released":
+                    released = True
+                    break
+            assert released is True
+    finally:
+        set_gateway_runtime(None)
+        app.dependency_overrides.clear()
+        test_engine.dispose()

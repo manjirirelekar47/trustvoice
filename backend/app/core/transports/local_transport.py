@@ -7,7 +7,7 @@ from collections.abc import Callable
 from sqlmodel import Session
 
 from app.core.security import create_callback_token
-from app.core.transports.telegram_transport import PROMPT_TEXT
+from app.core.transports.sms_transport import PROMPT_TEXT
 from app.shared.config import settings
 from app.shared.db import engine
 from app.shared.interfaces import Contact

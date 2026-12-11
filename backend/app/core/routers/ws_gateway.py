@@ -22,9 +22,9 @@ from app.core.transports.auto_transport import AutoTransport
 from app.core.transports.local_transport import LocalTransport
 from app.core.transports.registry import (
     set_active_hold_manager,
-    set_active_telegram_transport,
+    set_active_sms_transport,
 )
-from app.core.transports.telegram_transport import TelegramTransport
+from app.core.transports.sms_transport import SMSTransport
 from app.shared.config import settings
 from app.shared.event_bus import EventBus, event_bus
 from app.shared.interfaces import (
@@ -73,7 +73,7 @@ class GatewayRuntime:
                         id=row.id,
                         name=row.name,
                         relation=row.relation,
-                        telegram_chat_id=row.telegram_chat_id,
+                        phone_number=row.phone_number,
                         priority=row.priority,
                     )
                     for row in rows
@@ -133,8 +133,8 @@ def _ensure_demo_circle_seeded(sf: Callable[[], Session]) -> None:
         with sf() as db:
             has_contact = db.exec(select(CoreContact).limit(1)).first() is not None
             if not has_contact:
-                db.add(CoreContact(id="c-demo-rohan", name="Rohan", relation="Son", priority=0))
-                db.add(CoreContact(id="c-demo-priya", name="Priya", relation="Daughter", priority=1))
+                db.add(CoreContact(id="c-demo-rohan", name="Rohan", relation="Son", phone_number="+919876543210", priority=0))
+                db.add(CoreContact(id="c-demo-priya", name="Priya", relation="Daughter", phone_number="+919823011224", priority=1))
                 db.commit()
             has_cw = db.get(CoreCodeword, "default") is not None
             if not has_cw:
@@ -147,7 +147,6 @@ def build_gateway_runtime(
     *,
     bus: EventBus = event_bus,
     session_factory: Callable[[], Session] | None = None,
-    ptb_app: Any | None = None,
     risk_engine: RiskEngine | None = None,
     audit_log: AuditLog | None = None,
     circle_timeout_s: float | None = None,
@@ -163,10 +162,10 @@ def build_gateway_runtime(
             risk_engine = MockRiskEngine(bus=bus, scenario_step_delay_s=scenario_step_delay_s)
         else:
             risk_engine = _resolve_risk_engine(bus, resolved_audit=resolved_audit)
-    telegram = TelegramTransport(session_factory=sf, bot_app=ptb_app)
+    sms = SMSTransport(session_factory=sf)
     local = LocalTransport(session_factory=sf)
     transport = AutoTransport(
-        telegram=telegram,
+        sms=sms,
         local=local,
         bus=bus,
         mode=settings.TV_TRANSPORT,
@@ -192,7 +191,7 @@ def build_gateway_runtime(
         cooling_off_s=cooling_off_s,
     )
     set_active_hold_manager(hold_manager)
-    set_active_telegram_transport(telegram)
+    set_active_sms_transport(sms)
     return GatewayRuntime(
         risk_engine=risk_engine,
         audit_log=resolved_audit,
@@ -202,11 +201,11 @@ def build_gateway_runtime(
     )
 
 
-def get_gateway_runtime(ptb_app: Any | None = None) -> GatewayRuntime:
+def get_gateway_runtime() -> GatewayRuntime:
     """Return the singleton `GatewayRuntime`, initializing it lazily on first WS connection."""
     global _runtime
     if _runtime is None:
-        _runtime = build_gateway_runtime(ptb_app=ptb_app)
+        _runtime = build_gateway_runtime()
     return _runtime
 
 
@@ -251,8 +250,7 @@ async def _forward_bus_events(
 async def session_websocket(websocket: WebSocket, session_id: str) -> None:
     """Bidirectional WebSocket gateway for call audio, Quick Check, Safety Hold, and events."""
     await websocket.accept()
-    ptb_app = getattr(websocket.app.state, "ptb", None)
-    runtime = get_gateway_runtime(ptb_app=ptb_app)
+    runtime = get_gateway_runtime()
 
     session_started = False
     session_ended = False

@@ -20,60 +20,11 @@ from app.shared.db import init_db
 logger = logging.getLogger("trustvoice.main")
 
 
-async def _default_on_start(update: Any, _context: Any) -> None:
-    """Fallback Telegram /start handler until MR wires core.transports."""
-    if getattr(update, "message", None):
-        await update.message.reply_text("TrustVoice Trusted Circle bot is connected.")
-
-
-async def _default_on_cb(update: Any, _context: Any) -> None:
-    """Fallback Telegram callback handler until MR wires core.transports."""
-    if getattr(update, "callback_query", None):
-        await update.callback_query.answer("Hold handler not configured yet.")
-
-
-def _resolve_telegram_handlers() -> tuple[Any, Any]:
-    """Load MR's Telegram handlers if implemented, otherwise use safe defaults."""
-    try:
-        mod = importlib.import_module("app.core.transports.telegram_bot")
-        return getattr(mod, "on_start", _default_on_start), getattr(mod, "on_cb", _default_on_cb)
-    except ImportError:
-        return _default_on_start, _default_on_cb
-
-
 @asynccontextmanager
-async def lifespan(app: FastAPI) -> AsyncIterator[None]:
-    """Initialize SQLite WAL DB and optionally start PTB polling in-process."""
+async def lifespan(_app: FastAPI) -> AsyncIterator[None]:
+    """Initialize SQLite WAL DB on startup."""
     init_db()
-    app.state.ptb = None
-
-    token = settings.TELEGRAM_BOT_TOKEN.strip()
-    if settings.TV_TRANSPORT != "local" and token:
-        try:
-            from telegram.ext import Application, CallbackQueryHandler, CommandHandler
-
-            on_start, on_cb = _resolve_telegram_handlers()
-            ptb = Application.builder().token(token).build()
-            ptb.add_handler(CommandHandler("start", on_start))
-            ptb.add_handler(CallbackQueryHandler(on_cb, pattern=r"^cb:"))
-            await ptb.initialize()
-            await ptb.start()
-            await ptb.updater.start_polling(drop_pending_updates=True)
-            app.state.ptb = ptb
-            logger.info("Telegram polling started inside FastAPI lifespan.")
-        except Exception as exc:
-            if settings.TV_TRANSPORT == "telegram":
-                raise
-            logger.warning("Telegram unavailable (%s); continuing with local transport.", exc)
-
-    try:
-        yield
-    finally:
-        ptb = getattr(app.state, "ptb", None)
-        if ptb is not None:
-            await ptb.updater.stop()
-            await ptb.stop()
-            await ptb.shutdown()
+    yield
 
 
 def discover_routers(app: FastAPI) -> list[str]:

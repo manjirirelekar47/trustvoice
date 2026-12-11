@@ -24,14 +24,14 @@ class CoreContact(SQLModel, table=True):
     id: str = Field(default_factory=_new_id, primary_key=True)
     name: str
     relation: str | None = None
-    telegram_chat_id: str | None = Field(default=None, index=True)
+    phone_number: str | None = Field(default=None, index=True)
     priority: int = Field(default=0, index=True)
     active: bool = Field(default=True)
     created_at: int = Field(default_factory=_now_ts)
 
 
 class CoreInvite(SQLModel, table=True):
-    """Single-use Telegram deep-link invite bound to a Trusted Circle contact."""
+    """Single-use SMS contact invite bound to a Trusted Circle contact."""
 
     __tablename__ = "core_invites"
 
@@ -54,7 +54,7 @@ class CoreCodeword(SQLModel, table=True):
 
 
 class CoreCallback(SQLModel, table=True):
-    """Single-use Telegram inline-button callback token (`cb:<token>`)."""
+    """Single-use verification link / local simulator callback token."""
 
     __tablename__ = "core_callbacks"
 

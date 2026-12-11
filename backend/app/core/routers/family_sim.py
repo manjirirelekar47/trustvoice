@@ -1,4 +1,4 @@
-"""Offline `/api/core/family/*` simulator router using single-use callback tokens (MR)."""
+"""Demo-only `/api/core/family/*` simulator router using single-use callback tokens."""
 
 from __future__ import annotations
 
@@ -13,15 +13,24 @@ from sqlmodel import Session, select
 from app.core.models import CoreCallback, CoreContact, CoreHold
 from app.core.security import consume_callback_token, format_callback_data
 from app.core.transports.registry import get_active_hold_manager
-from app.core.transports.telegram_transport import PROMPT_TEXT, _resolve_contact_idx
+from app.core.transports.sms_transport import PROMPT_TEXT, resolve_contact_idx
+from app.shared.config import settings
 from app.shared.db import get_session
 
 router = APIRouter(prefix="/api/core/family", tags=["core-family"])
 SessionDep = Annotated[Session, Depends(get_session)]
 
 
+def _require_demo_mode() -> None:
+    if not settings.TV_DEMO:
+        raise HTTPException(
+            status_code=status.HTTP_403_FORBIDDEN,
+            detail="Family Simulator is strictly available in demo mode (TV_DEMO=1).",
+        )
+
+
 class FamilyPendingPrompt(BaseModel):
-    """Pending Trusted Circle verification prompt rendered in `/family`."""
+    """Pending Trusted Circle verification prompt rendered in `/family` demo simulator."""
 
     hold_id: str
     contact_id: str
@@ -49,11 +58,16 @@ class FamilyReplyResponse(BaseModel):
 
 @router.get("/pending", response_model=list[FamilyPendingPrompt])
 def list_pending_prompts(session: SessionDep) -> list[FamilyPendingPrompt]:
-    """List active unconsumed Trusted Circle prompts for the offline simulator."""
+    """List active unconsumed Trusted Circle simulator prompts (demo mode only)."""
+    _require_demo_mode()
     now = int(time.time())
     callbacks = session.exec(
         select(CoreCallback)
-        .where(CoreCallback.used == 0, CoreCallback.expires_at > now)
+        .where(
+            CoreCallback.used == 0,
+            CoreCallback.expires_at > now,
+            CoreCallback.action.in_(["yes", "no"]),  # type: ignore[attr-defined]
+        )
         .order_by(CoreCallback.created_at)
     ).all()
 
@@ -89,7 +103,8 @@ async def submit_family_reply(
     payload: FamilyReplyRequest,
     session: SessionDep,
 ) -> FamilyReplyResponse:
-    """Atomically consume a single-use `cb:<token>` and forward to HoldManager."""
+    """Atomically consume a single-use `cb:<token>` and forward to HoldManager (demo mode only)."""
+    _require_demo_mode()
     consumed = consume_callback_token(session, payload.token)
     if consumed is None:
         raise HTTPException(
@@ -97,7 +112,6 @@ async def submit_family_reply(
             detail="Callback token expired, already used, or hold is closed",
         )
 
-    # Invalidate the sibling button token for the same (hold_id, contact_id) prompt
     session.exec(
         update(CoreCallback)
         .where(
@@ -119,7 +133,7 @@ async def submit_family_reply(
     manager = get_active_hold_manager()
     accepted = False
     if manager is not None:
-        expected_idx = _resolve_contact_idx(manager, consumed.hold_id, consumed.contact_id)
+        expected_idx = resolve_contact_idx(manager, consumed.hold_id, consumed.contact_id)
         accepted = await manager.submit_circle_reply(
             consumed.hold_id,
             reply=action,

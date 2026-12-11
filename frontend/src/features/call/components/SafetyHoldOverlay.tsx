@@ -38,8 +38,17 @@ export function SafetyHoldOverlay() {
   const [codewordInput, setCodewordInput] = useState('');
   const [showCodeword, setShowCodeword] = useState(false);
   const [contactsCount, setContactsCount] = useState<number | null>(null);
+  const [confirmedScamName, setConfirmedScamName] = useState<string | null>(null);
 
   const countdown = useCountdown(hold?.deadline_ts);
+
+  useEffect(() => {
+    if (!hold || hold.status === 'none' || hold.status === 'released') {
+      setConfirmedScamName(null);
+    } else if (hold.status === 'confirmed_scam') {
+      setConfirmedScamName(hold.contact_current || t('hold.defaultContact'));
+    }
+  }, [hold?.status, hold?.contact_current, t]);
 
   useEffect(() => {
     let cancelled = false;
@@ -115,9 +124,23 @@ export function SafetyHoldOverlay() {
           </div>
         </div>
 
+        {/* SMS Delivery Failure Banner — never fake delivery or release hold */}
+        {session.systemMode?.fallback === 'sms_delivery_failed' && (
+          <div
+            data-testid="sms-delivery-error-banner"
+            className="rounded-2xl border-2 border-tv-red/60 bg-[#FEF2F2] p-4 space-y-1"
+          >
+            <p className="text-sm font-extrabold text-tv-red">{t('hold.smsFailedTitle')}</p>
+            <p className="text-xs font-semibold text-tv-navy">{session.systemMode.reason}</p>
+          </div>
+        )}
+
         {/* Outcome Cards */}
         {status === 'released' && (
-          <div className="rounded-2xl border-2 border-tv-green/50 bg-[#EAF7EE] p-5 space-y-4">
+          <div
+            data-testid="hold-released-banner"
+            className="rounded-2xl border-2 border-tv-green/50 bg-[#EAF7EE] p-5 space-y-4"
+          >
             <div className="flex items-start gap-3">
               <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-tv-green text-white">
                 <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth={2.5} className="h-6 w-6" aria-hidden="true">
@@ -141,8 +164,11 @@ export function SafetyHoldOverlay() {
           </div>
         )}
 
-        {status === 'confirmed_scam' && (
-          <div className="rounded-2xl border-2 border-tv-red/50 bg-[#FEF2F2] p-5 space-y-4">
+        {(status === 'confirmed_scam' || (status === 'cooling_off' && confirmedScamName !== null)) && (
+          <div
+            data-testid="hold-confirmed-scam-banner"
+            className="rounded-2xl border-2 border-tv-red/50 bg-[#FEF2F2] p-5 space-y-4"
+          >
             <div className="flex items-start gap-3">
               <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-tv-red text-white">
                 <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth={2.5} className="h-6 w-6" aria-hidden="true">
@@ -151,7 +177,7 @@ export function SafetyHoldOverlay() {
               </span>
               <div>
                 <p className="text-lg font-extrabold text-tv-red">
-                  {t('hold.confirmedScamTitle', { name: contactName })}
+                  {t('hold.confirmedScamTitle', { name: confirmedScamName ?? contactName })}
                 </p>
                 <p className="text-sm font-medium text-tv-navy">{t('hold.confirmedScamSubtitle')}</p>
               </div>
@@ -178,7 +204,9 @@ export function SafetyHoldOverlay() {
           </div>
         )}
 
-        {(status === 'held_no_reply' || status === 'cooling_off' || status === 'handover') && (
+        {(status === 'held_no_reply' ||
+          (status === 'cooling_off' && confirmedScamName === null) ||
+          status === 'handover') && (
           <div className="rounded-2xl border-2 border-tv-amber/70 bg-[#FFFBEB] p-5 space-y-4">
             <div className="space-y-1">
               <p className="text-lg font-extrabold text-tv-navy">
@@ -236,6 +264,7 @@ export function SafetyHoldOverlay() {
                   <div className="flex items-center gap-2">
                     <div className="relative flex-1">
                       <input
+                        data-testid="codeword-input"
                         type={showCodeword ? 'text' : 'password'}
                         value={codewordInput}
                         onChange={(e) => setCodewordInput(e.target.value)}
@@ -257,6 +286,7 @@ export function SafetyHoldOverlay() {
                     </div>
                     <button
                       type="submit"
+                      data-testid="check-codeword-btn"
                       className="min-h-[48px] shrink-0 rounded-xl bg-tv-teal px-4 py-2.5 text-sm font-extrabold text-white hover:bg-tv-teal-dark"
                     >
                       {t('hold.checkBtn')}
@@ -266,6 +296,7 @@ export function SafetyHoldOverlay() {
 
                 <button
                   type="button"
+                  data-testid="refuse-codeword-btn"
                   onClick={handleRefused}
                   className="min-h-[52px] w-full rounded-xl border-2 border-[#FAD4CC] bg-white px-4 py-2.5 text-sm font-extrabold text-tv-red transition hover:bg-[#FFF1EE]"
                 >
@@ -302,29 +333,42 @@ export function SafetyHoldOverlay() {
                 </Link>
               </div>
             ) : status === 'awaiting_circle' ? (
-              <div className="flex items-center justify-between gap-3 rounded-xl border border-tv-border bg-tv-soft/60 p-3.5">
-                <div className="flex items-center gap-3">
-                  <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-tv-teal/15 text-base font-extrabold text-tv-teal">
-                    {contactName.slice(0, 1).toUpperCase()}
-                  </span>
-                  <div>
-                    <p className="text-sm font-extrabold text-tv-navy">
-                      {t('hold.askingContact', { name: contactName })}
-                    </p>
-                    <p className="text-xs font-medium text-slate-600">
-                      {t('hold.waitingReply')}
-                    </p>
+              <div
+                data-testid="awaiting-circle-panel"
+                className="space-y-3 rounded-xl border border-tv-border bg-tv-soft/60 p-3.5"
+              >
+                <div className="flex items-center justify-between gap-3">
+                  <div className="flex items-center gap-3">
+                    <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-tv-teal/15 text-base font-extrabold text-tv-teal">
+                      {contactName.slice(0, 1).toUpperCase()}
+                    </span>
+                    <div>
+                      <p className="text-sm font-extrabold text-tv-navy">
+                        {t('hold.askingContact', { name: contactName })}
+                      </p>
+                      <p className="text-xs font-medium text-slate-600">
+                        {t('hold.waitingReply')}
+                      </p>
+                    </div>
+                  </div>
+                  <div className="flex items-center gap-2">
+                    {countdown && (
+                      <span className="font-mono text-sm font-extrabold text-tv-navy">{countdown}</span>
+                    )}
+                    <span
+                      aria-hidden="true"
+                      className="h-5 w-5 rounded-full border-2 border-tv-teal border-t-transparent animate-spin"
+                    />
                   </div>
                 </div>
-                <div className="flex items-center gap-2">
-                  {countdown && (
-                    <span className="font-mono text-sm font-extrabold text-tv-navy">{countdown}</span>
-                  )}
-                  <span
-                    aria-hidden="true"
-                    className="h-5 w-5 rounded-full border-2 border-tv-teal border-t-transparent animate-spin"
-                  />
-                </div>
+                {session.systemMode?.fallback === 'local_simulator' && (
+                  <Link
+                    to="/family"
+                    className="inline-flex min-h-[40px] items-center rounded-lg border border-tv-amber/60 bg-amber-50 px-3 py-1.5 text-xs font-extrabold text-amber-900 hover:bg-amber-100"
+                  >
+                    {t('hold.openFamilySim')} &rarr;
+                  </Link>
+                )}
               </div>
             ) : (
               <p className="text-sm text-slate-600">{t('hold.step2Standby')}</p>

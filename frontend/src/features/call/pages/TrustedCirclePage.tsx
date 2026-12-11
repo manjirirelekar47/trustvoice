@@ -9,14 +9,16 @@ interface ContactDto {
   relation: string | null;
   priority: number;
   active: boolean;
-  telegram_linked: boolean;
+  phone_number: string | null;
+  phone_masked?: string | null;
+  sms_ready: boolean;
 }
 
-interface InviteDto {
-  invite_code: string;
-  contact_id: string;
-  telegram_link: string;
-  expires_at: number;
+interface SmsStatusDto {
+  provider: string;
+  configured: boolean;
+  transport_mode: string;
+  demo_mode: boolean;
 }
 
 interface CodewordStatusDto {
@@ -31,11 +33,11 @@ export function TrustedCirclePage() {
   const [loading, setLoading] = useState(true);
   const [name, setName] = useState('');
   const [relation, setRelation] = useState('');
+  const [phoneNumber, setPhoneNumber] = useState('');
   const [savingContact, setSavingContact] = useState(false);
   const [quickSetupMsg, setQuickSetupMsg] = useState(false);
-
-  const [inviteByContact, setInviteByContact] = useState<Record<string, InviteDto>>({});
-  const [copiedId, setCopiedId] = useState<string | null>(null);
+  const [contactError, setContactError] = useState<string | null>(null);
+  const [smsStatus, setSmsStatus] = useState<SmsStatusDto | null>(null);
 
   const [codewordConfigured, setCodewordConfigured] = useState(false);
   const [codewordInput, setCodewordInput] = useState('');
@@ -45,12 +47,14 @@ export function TrustedCirclePage() {
   const loadAll = useCallback(async () => {
     setLoading(true);
     try {
-      const [cList, cwStatus] = await Promise.all([
+      const [cList, cwStatus, sStatus] = await Promise.all([
         apiClient.get<ContactDto[]>('/api/core/contacts'),
         apiClient.get<CodewordStatusDto>('/api/core/codeword/status'),
+        apiClient.get<SmsStatusDto>('/api/core/sms/status').catch(() => null),
       ]);
       setContacts(cList);
       setCodewordConfigured(cwStatus.configured);
+      if (sStatus) setSmsStatus(sStatus);
     } finally {
       setLoading(false);
     }
@@ -62,17 +66,22 @@ export function TrustedCirclePage() {
 
   const handleAddContact = async (e: React.FormEvent) => {
     e.preventDefault();
-    if (!name.trim()) return;
+    if (!name.trim() || !phoneNumber.trim()) return;
     setSavingContact(true);
+    setContactError(null);
     try {
       await apiClient.post<ContactDto>('/api/core/contacts', {
         name: name.trim(),
         relation: relation.trim() || null,
         priority: contacts.length,
+        phone_number: phoneNumber.trim(),
       });
       setName('');
       setRelation('');
+      setPhoneNumber('');
       await loadAll();
+    } catch (err) {
+      setContactError(err instanceof Error ? err.message : 'Enter a valid mobile number (e.g. +919876543210).');
     } finally {
       setSavingContact(false);
     }
@@ -80,11 +89,13 @@ export function TrustedCirclePage() {
 
   const handleAddSampleMember = async () => {
     setSavingContact(true);
+    setContactError(null);
     try {
       await apiClient.post<ContactDto>('/api/core/contacts', {
         name: 'Rohan',
         relation: 'Son',
         priority: 0,
+        phone_number: '+919876543210',
       });
       if (!codewordConfigured) {
         await apiClient.post('/api/core/codeword', { codeword: 'mango-42' });
@@ -92,6 +103,8 @@ export function TrustedCirclePage() {
       }
       setQuickSetupMsg(true);
       await loadAll();
+    } catch (err) {
+      setContactError(err instanceof Error ? err.message : 'Unable to add sample member.');
     } finally {
       setSavingContact(false);
     }
@@ -122,23 +135,6 @@ export function TrustedCirclePage() {
     await loadAll();
   };
 
-  const handleGenerateInvite = async (contactId: string) => {
-    const inv = await apiClient.post<InviteDto>(
-      `/api/core/contacts/${encodeURIComponent(contactId)}/invite`,
-    );
-    setInviteByContact((prev) => ({ ...prev, [contactId]: inv }));
-  };
-
-  const handleCopyInvite = async (contactId: string, link: string) => {
-    try {
-      await navigator.clipboard.writeText(link);
-      setCopiedId(contactId);
-      window.setTimeout(() => setCopiedId((prev) => (prev === contactId ? null : prev)), 2500);
-    } catch {
-      // Clipboard may be unavailable in non-HTTPS contexts
-    }
-  };
-
   const handleSaveCodeword = async (e: React.FormEvent) => {
     e.preventDefault();
     if (codewordInput.trim().length < 2) return;
@@ -156,12 +152,14 @@ export function TrustedCirclePage() {
           <h1 className="text-2xl font-extrabold text-tv-navy">{t('circle.title')}</h1>
           <p className="text-sm font-medium text-slate-600">{t('circle.subtitle')}</p>
         </div>
-        <Link
-          to="/family"
-          className="inline-flex min-h-[44px] items-center rounded-xl border border-tv-border bg-tv-card px-4 py-2 text-sm font-bold text-tv-navy hover:bg-tv-soft"
-        >
-          {t('circle.openSimulator')} &rsaquo;
-        </Link>
+        {smsStatus?.demo_mode && (
+          <Link
+            to="/family"
+            className="inline-flex min-h-[44px] items-center rounded-xl border border-tv-border bg-tv-card px-4 py-2 text-sm font-bold text-tv-navy hover:bg-tv-soft"
+          >
+            {t('circle.openSimulator')} &rsaquo;
+          </Link>
+        )}
       </div>
 
       {/* Clear 3-Step Guide Banner */}
@@ -227,6 +225,18 @@ export function TrustedCirclePage() {
       <section className="tv-card rounded-2xl border border-tv-border bg-tv-card p-5 shadow-card space-y-4">
         <div className="flex flex-wrap items-center justify-between gap-2">
           <h2 className="text-lg font-extrabold text-tv-navy">{t('circle.contactsTitle')}</h2>
+          {smsStatus && (
+            <span
+              className={`rounded-full border px-3 py-1 text-xs font-bold ${
+                smsStatus.configured
+                  ? 'border-[#CBE5CB] bg-[#EAF4EA] text-tv-green'
+                  : 'border-tv-amber/60 bg-amber-50 text-amber-900'
+              }`}
+            >
+              SMS: {smsStatus.provider}
+              {smsStatus.configured ? ' (configured)' : smsStatus.demo_mode ? ' (demo simulator)' : ' (unconfigured)'}
+            </span>
+          )}
         </div>
 
         {!loading && contacts.length === 0 && (
@@ -249,26 +259,47 @@ export function TrustedCirclePage() {
           </div>
         )}
 
+        {contactError && (
+          <div
+            data-testid="circle-error-banner"
+            className="rounded-xl border border-tv-red/40 bg-[#FFF1EE] px-4 py-3 text-sm font-bold text-tv-red"
+          >
+            {contactError}
+          </div>
+        )}
+
         <form onSubmit={handleAddContact} className="grid grid-cols-1 gap-3 sm:grid-cols-12">
           <input
             type="text"
+            data-testid="contact-name-input"
             value={name}
             onChange={(e) => setName(e.target.value)}
             placeholder={t('circle.namePlaceholder')}
             required
-            className="min-h-[48px] rounded-xl border border-tv-border bg-white px-4 py-2 text-base text-tv-navy focus:border-tv-teal focus:outline-none sm:col-span-5"
+            className="min-h-[48px] rounded-xl border border-tv-border bg-white px-4 py-2 text-base text-tv-navy focus:border-tv-teal focus:outline-none sm:col-span-3"
           />
           <input
             type="text"
+            data-testid="contact-relation-input"
             value={relation}
             onChange={(e) => setRelation(e.target.value)}
             placeholder={t('circle.relationPlaceholder')}
+            className="min-h-[48px] rounded-xl border border-tv-border bg-white px-4 py-2 text-base text-tv-navy focus:border-tv-teal focus:outline-none sm:col-span-3"
+          />
+          <input
+            type="tel"
+            data-testid="contact-phone-input"
+            value={phoneNumber}
+            onChange={(e) => setPhoneNumber(e.target.value)}
+            placeholder={t('circle.phonePlaceholder')}
+            required
             className="min-h-[48px] rounded-xl border border-tv-border bg-white px-4 py-2 text-base text-tv-navy focus:border-tv-teal focus:outline-none sm:col-span-4"
           />
           <button
             type="submit"
-            disabled={savingContact || !name.trim()}
-            className="min-h-[48px] rounded-xl bg-tv-teal px-4 py-2 text-sm font-extrabold text-white transition hover:bg-tv-teal-dark disabled:opacity-50 sm:col-span-3"
+            data-testid="add-contact-btn"
+            disabled={savingContact || !name.trim() || !phoneNumber.trim()}
+            className="min-h-[48px] rounded-xl bg-tv-teal px-4 py-2 text-sm font-extrabold text-white transition hover:bg-tv-teal-dark disabled:opacity-50 sm:col-span-2"
           >
             + {t('sidebar.addMember')}
           </button>
@@ -282,88 +313,63 @@ export function TrustedCirclePage() {
           </p>
         ) : (
           <ul className="space-y-3">
-            {contacts.map((contact, idx) => {
-              const invite = inviteByContact[contact.id];
-              return (
-                <li
-                  key={contact.id}
-                  className="rounded-2xl border border-tv-border bg-white p-4 space-y-3"
-                >
-                  <div className="flex flex-wrap items-center justify-between gap-3">
-                    <div className="flex items-center gap-3">
-                      <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-tv-soft text-sm font-extrabold text-tv-navy">
-                        #{idx + 1}
-                      </span>
-                      <div>
-                        <p className="text-base font-extrabold text-tv-navy">
-                          {contact.name}
-                          {contact.relation ? ` (${contact.relation})` : ''}
-                        </p>
-                        <p
-                          className={`text-xs font-bold ${
-                            contact.telegram_linked ? 'text-tv-green' : 'text-amber-700'
-                          }`}
-                        >
-                          {contact.telegram_linked
-                            ? t('sidebar.onTelegram')
-                            : t('sidebar.invitePending')}
-                        </p>
-                      </div>
-                    </div>
-
-                    <div className="flex flex-wrap items-center gap-2">
-                      <button
-                        type="button"
-                        onClick={() => void handleGenerateInvite(contact.id)}
-                        className="min-h-[44px] rounded-xl border border-tv-teal bg-tv-teal/10 px-3.5 py-2 text-xs font-extrabold text-tv-teal hover:bg-tv-teal hover:text-white transition"
+            {contacts.map((contact, idx) => (
+              <li
+                key={contact.id}
+                className="rounded-2xl border border-tv-border bg-white p-4 space-y-3"
+              >
+                <div className="flex flex-wrap items-center justify-between gap-3">
+                  <div className="flex items-center gap-3">
+                    <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-tv-soft text-sm font-extrabold text-tv-navy">
+                      #{idx + 1}
+                    </span>
+                    <div>
+                      <p className="text-base font-extrabold text-tv-navy">
+                        {contact.name}
+                        {contact.relation ? ` (${contact.relation})` : ''}
+                      </p>
+                      <p
+                        className={`text-xs font-bold ${
+                          contact.sms_ready ? 'text-tv-green' : 'text-amber-700'
+                        }`}
                       >
-                        {t('circle.inviteTelegram')}
-                      </button>
-                      <button
-                        type="button"
-                        disabled={idx === 0}
-                        onClick={() => void handleMove(idx, -1)}
-                        aria-label={t('circle.moveUp')}
-                        className="min-h-[44px] rounded-xl border border-tv-border px-3 py-2 text-xs font-bold text-tv-navy disabled:opacity-40"
-                      >
-                        &uarr;
-                      </button>
-                      <button
-                        type="button"
-                        disabled={idx === contacts.length - 1}
-                        onClick={() => void handleMove(idx, 1)}
-                        aria-label={t('circle.moveDown')}
-                        className="min-h-[44px] rounded-xl border border-tv-border px-3 py-2 text-xs font-bold text-tv-navy disabled:opacity-40"
-                      >
-                        &darr;
-                      </button>
-                      <button
-                        type="button"
-                        onClick={() => void handleDelete(contact.id)}
-                        className="min-h-[44px] rounded-xl border border-[#FAD4CC] px-3 py-2 text-xs font-bold text-tv-red hover:bg-[#FFF1EE]"
-                      >
-                        {t('actions.remove')}
-                      </button>
+                        {contact.sms_ready
+                          ? `${t('sidebar.onSms')}${contact.phone_masked ? ` · ${contact.phone_masked}` : ''}`
+                          : t('sidebar.invitePending')}
+                      </p>
                     </div>
                   </div>
 
-                  {invite && (
-                    <div className="flex flex-col gap-2 rounded-xl border border-tv-border bg-tv-soft/60 p-3 sm:flex-row sm:items-center sm:justify-between">
-                      <code className="truncate text-xs font-mono text-tv-navy">
-                        {invite.telegram_link}
-                      </code>
-                      <button
-                        type="button"
-                        onClick={() => void handleCopyInvite(contact.id, invite.telegram_link)}
-                        className="min-h-[40px] shrink-0 rounded-lg bg-tv-navy px-3.5 py-1.5 text-xs font-bold text-white"
-                      >
-                        {copiedId === contact.id ? t('actions.copied') : t('actions.copyLink')}
-                      </button>
-                    </div>
-                  )}
-                </li>
-              );
-            })}
+                  <div className="flex flex-wrap items-center gap-2">
+                    <button
+                      type="button"
+                      disabled={idx === 0}
+                      onClick={() => void handleMove(idx, -1)}
+                      aria-label={t('circle.moveUp')}
+                      className="min-h-[44px] rounded-xl border border-tv-border px-3 py-2 text-xs font-bold text-tv-navy disabled:opacity-40"
+                    >
+                      &uarr;
+                    </button>
+                    <button
+                      type="button"
+                      disabled={idx === contacts.length - 1}
+                      onClick={() => void handleMove(idx, 1)}
+                      aria-label={t('circle.moveDown')}
+                      className="min-h-[44px] rounded-xl border border-tv-border px-3 py-2 text-xs font-bold text-tv-navy disabled:opacity-40"
+                    >
+                      &darr;
+                    </button>
+                    <button
+                      type="button"
+                      onClick={() => void handleDelete(contact.id)}
+                      className="min-h-[44px] rounded-xl border border-[#FAD4CC] px-3 py-2 text-xs font-bold text-tv-red hover:bg-[#FFF1EE]"
+                    >
+                      {t('actions.remove')}
+                    </button>
+                  </div>
+                </div>
+              </li>
+            ))}
           </ul>
         )}
       </section>

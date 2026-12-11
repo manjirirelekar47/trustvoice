@@ -714,9 +714,9 @@
         {
           "id": "a",
           "text": {
-            "en": "Critical holds require out-of-band confirmation from your Telegram Trusted Circle—a code word alone does not release Critical.",
-            "hi": "Critical होल्ड में टेलीग्राम ट्रस्टेड सर्कल की पुष्टि जरूरी है—केवल कोड वर्ड से Critical होल्ड नहीं खुलता।",
-            "mr": "Critical होल्डमध्ये टेलिग्राम ट्रस्टेड सर्कलची खात्री आवश्यक असते—फक्त कोड वर्डने Critical होल्ड सुटत नाही."
+            "en": "Critical holds require out-of-band confirmation from your SMS Trusted Circle—a code word alone does not release Critical.",
+            "hi": "Critical होल्ड में एसएमएस (SMS) ट्रस्टेड सर्कल की पुष्टि जरूरी है—केवल कोड वर्ड से Critical होल्ड नहीं खुलता।",
+            "mr": "Critical होल्डमध्ये एसएमएस (SMS) ट्रस्टेड सर्कलची खात्री आवश्यक असते—फक्त कोड वर्डने Critical होल्ड सुटत नाही."
           }
         },
         {

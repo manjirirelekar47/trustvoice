@@ -80,9 +80,11 @@ interface BackendContactRead {
   id: string;
   name: string;
   relation: string | null;
+  phone_number: string | null;
+  phone_masked: string | null;
   priority: number;
   active: boolean;
-  telegram_linked: boolean;
+  sms_ready: boolean;
   created_at: number;
 }
 
@@ -216,8 +218,8 @@ export const useCallStore = create<CallStoreState>((set, get) => ({
         id: r.id,
         name: r.name,
         relation: r.relation || 'Family',
-        handle: r.telegram_linked ? 'Telegram linked' : 'Local simulator',
-        verified: true,
+        handle: r.phone_masked || r.phone_number || 'No mobile number',
+        verified: r.sms_ready,
         lastReply: 'idle',
       }));
       try {
@@ -232,37 +234,29 @@ export const useCallStore = create<CallStoreState>((set, get) => ({
   },
 
   addContact: async (contact) => {
-    try {
-      const created = await apiClient.post<BackendContactRead>('/api/core/contacts', {
-        name: contact.name,
-        relation: contact.relation,
-        priority: get().contacts.length,
-      });
-      const entry: TrustedContact = {
-        id: created.id,
-        name: created.name,
-        relation: created.relation || contact.relation,
-        handle: contact.handle || 'Local simulator',
-        verified: true,
-        lastReply: 'idle',
-      };
-      set((state) => {
-        const next = [...state.contacts, entry];
-        try {
-          window.localStorage.setItem(CONTACTS_KEY, JSON.stringify(next));
-        } catch {
-          // ignore
-        }
-        return { contacts: next };
-      });
-    } catch {
-      set((state) => ({
-        contacts: [
-          ...state.contacts,
-          { ...contact, id: `c-${Date.now()}`, verified: true, lastReply: 'idle' },
-        ],
-      }));
-    }
+    const created = await apiClient.post<BackendContactRead>('/api/core/contacts', {
+      name: contact.name,
+      relation: contact.relation,
+      phone_number: contact.handle,
+      priority: get().contacts.length,
+    });
+    const entry: TrustedContact = {
+      id: created.id,
+      name: created.name,
+      relation: created.relation || contact.relation,
+      handle: created.phone_masked || created.phone_number || contact.handle,
+      verified: created.sms_ready,
+      lastReply: 'idle',
+    };
+    set((state) => {
+      const next = [...state.contacts, entry];
+      try {
+        window.localStorage.setItem(CONTACTS_KEY, JSON.stringify(next));
+      } catch {
+        // ignore
+      }
+      return { contacts: next };
+    });
   },
 
   removeContact: async (id) => {

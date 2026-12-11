@@ -18,21 +18,56 @@ export function FamilySimulatorPage() {
   const [prompts, setPrompts] = useState<PendingPrompt[]>([]);
   const [submitting, setSubmitting] = useState<string | null>(null);
   const [lastActionMsg, setLastActionMsg] = useState<string | null>(null);
+  const [demoAllowed, setDemoAllowed] = useState<boolean | null>(null);
 
   const fetchPending = useCallback(async () => {
     try {
       const items = await apiClient.get<PendingPrompt[]>('/api/core/family/pending');
       setPrompts(items);
     } catch {
-      // Keep current list on transient network error
+      // Keep current list on transient network or 403 error
     }
   }, []);
 
   useEffect(() => {
+    let active = true;
+    void (async () => {
+      try {
+        const health = await apiClient.get<{ demo?: boolean }>('/api/core/health');
+        if (active) setDemoAllowed(Boolean(health.demo));
+      } catch {
+        if (active) setDemoAllowed(false);
+      }
+    })();
+    return () => {
+      active = false;
+    };
+  }, []);
+
+  useEffect(() => {
+    if (demoAllowed !== true) return undefined;
     void fetchPending();
     const timer = window.setInterval(() => void fetchPending(), 2000);
     return () => window.clearInterval(timer);
-  }, [fetchPending]);
+  }, [demoAllowed, fetchPending]);
+
+  if (demoAllowed === false) {
+    return (
+      <div
+        data-testid="family-sim-disabled"
+        className="mx-auto max-w-xl rounded-2xl border border-tv-border bg-tv-card p-6 text-center shadow-card space-y-3"
+      >
+        <h1 className="text-xl font-extrabold text-tv-navy">{t('familySim.disabledTitle')}</h1>
+        <p className="text-sm text-slate-600">{t('familySim.disabledBody')}</p>
+        <Link
+          to="/circle"
+          className="inline-flex min-h-[44px] items-center rounded-xl bg-tv-teal px-4 py-2 text-sm font-bold text-white"
+        >
+          {t('familySim.manageCircle')}
+        </Link>
+      </div>
+    );
+  }
 
   const sendReply = async (token: string | null, label: 'yes' | 'no') => {
     if (!token) return;
@@ -87,6 +122,7 @@ export function FamilySimulatorPage() {
           {prompts.map((item) => (
             <section
               key={`${item.hold_id}-${item.contact_id}`}
+              data-testid="family-sim-prompt"
               className="rounded-2xl border border-tv-border bg-tv-card p-5 shadow-card space-y-4"
             >
               <div className="flex items-center justify-between gap-2">
@@ -105,6 +141,7 @@ export function FamilySimulatorPage() {
               <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
                 <button
                   type="button"
+                  data-testid="sim-yes-btn"
                   disabled={!item.yes_token || submitting !== null}
                   onClick={() => void sendReply(item.yes_token, 'yes')}
                   className="min-h-[56px] rounded-2xl bg-tv-green px-5 py-3.5 text-base font-extrabold text-white shadow-sm transition hover:bg-green-800 disabled:opacity-50"
@@ -113,6 +150,7 @@ export function FamilySimulatorPage() {
                 </button>
                 <button
                   type="button"
+                  data-testid="sim-no-btn"
                   disabled={!item.no_token || submitting !== null}
                   onClick={() => void sendReply(item.no_token, 'no')}
                   className="min-h-[56px] rounded-2xl bg-tv-red px-5 py-3.5 text-base font-extrabold text-white shadow-sm transition hover:bg-red-700 disabled:opacity-50"

@@ -167,7 +167,7 @@ UI display only — **never persisted or written to the audit log**.
 {
   "type": "system.mode",
   "fallback": "local_simulator",
-  "reason": "Telegram unreachable; switched to /family local simulator"
+  "reason": "SMS provider not configured in demo mode; switched to /family local simulator"
 }
 ```
 

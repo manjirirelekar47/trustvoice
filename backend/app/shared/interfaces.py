@@ -147,7 +147,7 @@ class Contact(BaseModel):
     id: str
     name: str
     relation: str | None = None
-    telegram_chat_id: str | None = None
+    phone_number: str | None = None
     priority: int = 0
 
 
@@ -177,6 +177,6 @@ class AuditLog(Protocol):
 
 @runtime_checkable
 class CircleTransport(Protocol):
-    """Trusted Circle notification transport owned by MR (Telegram or local)."""
+    """Trusted Circle notification transport owned by MR (SMS or local)."""
 
     async def send_prompt(self, hold_id: str, contact: Contact, text_key: str) -> None: ...

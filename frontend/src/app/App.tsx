@@ -48,7 +48,7 @@ const SHELL_COPY: Record<LangCode, ShellCopy> = {
     lab: 'Lab',
     circleFallbackTitle: 'Your Trusted Circle',
     circleFallbackBody:
-      'Family members linked on Telegram or the local simulator appear here to confirm suspicious calls.',
+      'Family members linked with SMS or the local simulator appear here to confirm suspicious calls.',
     helpFallbackTitle: 'Help & 1930 Cyber Helpline',
     helpFallbackBody:
       'If someone pressured you for an OTP, money transfer, or cash handover, pause immediately and call 1930.',
@@ -68,7 +68,7 @@ const SHELL_COPY: Record<LangCode, ShellCopy> = {
     lab: 'लैब',
     circleFallbackTitle: 'आपका विश्वसनीय परिवार सर्कल',
     circleFallbackBody:
-      'संदिग्ध कॉल की पुष्टि के लिए Telegram या लोकल सिम्युलेटर से जुड़े परिवार के सदस्य यहाँ दिखेंगे।',
+      'संदिग्ध कॉल की पुष्टि के लिए SMS या लोकल सिम्युलेटर से जुड़े परिवार के सदस्य यहाँ दिखेंगे।',
     helpFallbackTitle: 'मदद और 1930 साइबर हेल्पलाइन',
     helpFallbackBody:
       'यदि किसी ने OTP, पैसे या नकद के लिए दबाव डाला है, तो तुरंत रुकें और 1930 पर कॉल करें।',
@@ -88,7 +88,7 @@ const SHELL_COPY: Record<LangCode, ShellCopy> = {
     lab: 'लॅब',
     circleFallbackTitle: 'तुमचे विश्वासू कुटुंब सर्कल',
     circleFallbackBody:
-      'संशयित कॉलची खात्री करण्यासाठी Telegram किंवा लोकल सिम्युलेटरद्वारे जोडलेले कुटुंबीय येथे दिसतील.',
+      'संशयित कॉलची खात्री करण्यासाठी SMS किंवा लोकल सिम्युलेटरद्वारे जोडलेले कुटुंबीय येथे दिसतील.',
     helpFallbackTitle: 'मदत आणि 1930 सायबर हेल्पलाइन',
     helpFallbackBody:
       'कोणीही OTP, पैसे किंवा रोख रकमेसाठी घाई करत असल्यास ताबडतोब थांबा आणि 1930 वर कॉल करा.',

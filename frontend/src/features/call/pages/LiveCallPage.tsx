@@ -12,7 +12,9 @@ interface ContactDto {
   relation: string | null;
   priority: number;
   active: boolean;
-  telegram_linked: boolean;
+  phone_number?: string | null;
+  phone_masked?: string | null;
+  sms_ready: boolean;
 }
 
 interface HoldDto {
@@ -93,11 +95,11 @@ function TrustedCircleCard({
                     </p>
                     <p
                       className={`text-xs font-semibold ${
-                        contact.telegram_linked ? 'text-[#15803D]' : 'text-amber-700'
+                        contact.sms_ready ? 'text-[#15803D]' : 'text-amber-700'
                       }`}
                     >
-                      {contact.telegram_linked
-                        ? t('sidebar.onTelegram')
+                      {contact.sms_ready
+                        ? `${t('sidebar.onSms')}${contact.phone_masked ? ` · ${contact.phone_masked}` : ''}`
                         : t('sidebar.invitePending')}
                     </p>
                   </div>
