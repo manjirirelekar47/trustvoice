@@ -1,0 +1,805 @@
+{
+  "version": "1.0.0",
+  "questions": [
+    {
+      "id": "q01",
+      "category": "digital_arrest",
+      "cues": ["authority", "arrest_threat", "secrecy"],
+      "prompt": {
+        "en": "A video caller in a police uniform says your Aadhaar is linked to a parcel and you are under 'digital arrest'. They tell you not to inform your family. What is true?",
+        "hi": "पुलिस की वर्दी में वीडियो कॉल करने वाला कहता है कि आपका आधार एक पार्सल से जुड़ा है और आप 'डिजिटल अरेस्ट' में हैं, और परिवार को न बताने को कहता है। सच क्या है?",
+        "mr": "पोलीस गणवेशातील व्हिडिओ कॉलर सांगतो की तुमचे आधार एका पार्सलशी जोडलेले आहे आणि तुम्ही 'डिजिटल अरेस्ट'मध्ये आहात, तसेच कुटुंबाला सांगू नका म्हणतो. खरे काय आहे?"
+      },
+      "options": [
+        {
+          "id": "a",
+          "text": {
+            "en": "Indian law enforcement never conducts 'digital arrest' over video calls or demands secrecy from family.",
+            "hi": "भारतीय पुलिस कभी भी वीडियो कॉल पर 'डिजिटल अरेस्ट' नहीं करती और न ही परिवार से छिपाने को कहती है।",
+            "mr": "भारतीय पोलीस कधीही व्हिडिओ कॉलवर 'डिजिटल अरेस्ट' करत नाहीत किंवा कुटुंबापासून लपवायला सांगत नाहीत."
+          }
+        },
+        {
+          "id": "b",
+          "text": {
+            "en": "You must stay on the video call until you pay a clearance fee.",
+            "hi": "क्लीयरेंस शुल्क देने तक आपको वीडियो कॉल पर बने रहना होगा।",
+            "mr": "क्लिअरन्स फी भरेपर्यंत तुम्हाला व्हिडिओ कॉलवर राहावे लागेल."
+          }
+        },
+        {
+          "id": "c",
+          "text": {
+            "en": "If the caller shows an ID badge on screen, the warrant is genuine.",
+            "hi": "यदि कॉलर स्क्रीन पर आईडी बैज दिखाता है, तो वारंट असली है।",
+            "mr": "कॉलरने स्क्रीनवर आयडी बॅज दाखवला तर वॉरंट खरे असते."
+          }
+        },
+        {
+          "id": "d",
+          "text": {
+            "en": "You should share your bank balance to prove innocence.",
+            "hi": "निर्दोष साबित करने के लिए आपको अपना बैंक बैलेंस बताना चाहिए।",
+            "mr": "निर्दोष सिद्ध करण्यासाठी तुम्ही तुमचा बँक बॅलन्स सांगावा."
+          }
+        }
+      ],
+      "correct_option": "a",
+      "explanation": {
+        "en": "Claiming authority, threatening arrest, and demanding secrecy are classic Digital Arrest scam cues. Hang up and verify with family or call 1930.",
+        "hi": "अधिकार का दावा, गिरफ्तारी की धमकी और गोपनीयता की मांग डिजिटल अरेस्ट घोटाले के संकेत हैं। कॉल काटें और परिवार या 1930 से जांच करें।",
+        "mr": "अधिकाराचा दावा, अटकेची धमकी आणि गुप्तता ठेवण्याची मागणी ही डिजिटल अरेस्ट फसवणुकीची लक्षणे आहेत. कॉल बंद करून कुटुंब किंवा 1930 वर खात्री करा."
+      }
+    },
+    {
+      "id": "q02",
+      "category": "family_emergency",
+      "cues": ["family_claim", "urgency", "money"],
+      "prompt": {
+        "en": "You hear what sounds exactly like your son's voice from an unknown number begging for ₹45,000 immediately for a hospital bill. What should you do first?",
+        "hi": "किसी अनजान नंबर से बिल्कुल आपके बेटे जैसी आवाज़ में अस्पताल के बिल के लिए तुरंत ₹45,000 मांगे जाते हैं। सबसे पहले क्या करें?",
+        "mr": "अनोळखी नंबरवरून अगदी तुमच्या मुलासारख्या आवाजात हॉस्पिटलच्या बिलासाठी तात्काळ ₹45,000 मागितले जातात. सर्वप्रथम काय करावे?"
+      },
+      "options": [
+        {
+          "id": "a",
+          "text": {
+            "en": "Send half the money right away to be safe.",
+            "hi": "सुरक्षा के लिए तुरंत आधे पैसे भेज दें।",
+            "mr": "सुरक्षिततेसाठी ताबडतोब अर्धे पैसे पाठवा."
+          }
+        },
+        {
+          "id": "b",
+          "text": {
+            "en": "Ask for the family code word and call your son's saved number or Trusted Circle.",
+            "hi": "पारिवारिक कोड वर्ड पूछें और बेटे के सेव किए गए नंबर या ट्रस्टेड सर्कल पर कॉल करें।",
+            "mr": "कौटुंबिक कोड वर्ड विचारा आणि मुलाच्या सेव्ह केलेल्या नंबरवर किंवा ट्रस्टेड सर्कलला कॉल करा."
+          }
+        },
+        {
+          "id": "c",
+          "text": {
+            "en": "Trust the voice because AI cannot copy regional accents.",
+            "hi": "आवाज़ पर भरोसा करें क्योंकि AI क्षेत्रीय लहजा नहीं पकड़ सकता।",
+            "mr": "आवाजावर विश्वास ठेवा कारण AI स्थानिक उच्चार करू शकत नाही."
+          }
+        },
+        {
+          "id": "d",
+          "text": {
+            "en": "Share your UPI PIN so they can pull the money directly.",
+            "hi": "अपना UPI पिन साझा करें ताकि वे सीधे पैसे निकाल सकें।",
+            "mr": "तुमचा UPI पिन शेअर करा जेणेकरून ते थेट पैसे घेऊ शकतील."
+          }
+        }
+      ],
+      "correct_option": "b",
+      "explanation": {
+        "en": "AI voice cloning only needs a few seconds of audio. Always verify the person—not just the voice—using your family code word and saved number.",
+        "hi": "AI वॉइस क्लोनिंग के लिए कुछ सेकंड की आवाज़ ही काफी है। हमेशा कोड वर्ड और सेव नंबर से व्यक्ति की पुष्टि करें।",
+        "mr": "AI व्हॉइस क्लोनिंगसाठी काही सेकंदांचा आवाज पुरेसा असतो. नेहमी कोड वर्ड आणि सेव्ह केलेल्या नंबरवरून व्यक्तीची खात्री करा."
+      }
+    },
+    {
+      "id": "q03",
+      "category": "bank_otp",
+      "cues": ["authority", "urgency", "otp"],
+      "prompt": {
+        "en": "An SMS says your bank KYC will expire in 30 minutes and a caller asks for the 6-digit OTP to 'keep your account active'. What is the right action?",
+        "hi": "एक SMS कहता है कि आपका बैंक KYC 30 मिनट में बंद हो जाएगा और कॉलर खाता चालू रखने के लिए 6 अंकों का OTP मांगता है। सही कदम क्या है?",
+        "mr": "एका SMS मध्ये तुमचे बँक KYC 30 मिनिटांत बंद होईल असे लिहिले आहे आणि कॉलर खाते चालू ठेवण्यासाठी 6 अंकी OTP मागतो. योग्य पाऊल कोणते?"
+      },
+      "options": [
+        {
+          "id": "a",
+          "text": {
+            "en": "Never share an OTP or PIN—hang up and check your official banking app or branch.",
+            "hi": "कभी भी OTP या पिन साझा न करें—कॉल काटें और आधिकारिक बैंकिंग ऐप या शाखा से जांचें।",
+            "mr": "कधीही OTP किंवा PIN शेअर करू नका—कॉल कट करून अधिकृत बँक अ‍ॅप किंवा शाखेत तपासा."
+          }
+        },
+        {
+          "id": "b",
+          "text": {
+            "en": "Read the OTP backwards so it is safer.",
+            "hi": "सुरक्षा के लिए OTP उल्टा पढ़कर बताएं।",
+            "mr": "सुरक्षेसाठी OTP उलट क्रमाने सांगा."
+          }
+        },
+        {
+          "id": "c",
+          "text": {
+            "en": "Share only the first 3 digits of the OTP.",
+            "hi": "OTP के केवल पहले 3 अंक बताएं।",
+            "mr": "OTP चे फक्त पहिले 3 अंक सांगा."
+          }
+        },
+        {
+          "id": "d",
+          "text": {
+            "en": "Click the link in the SMS to verify your PIN.",
+            "hi": "पिन सत्यापित करने के लिए SMS में दिए लिंक पर क्लिक करें।",
+            "mr": "PIN पडताळण्यासाठी SMS मधील लिंकवर क्लिक करा."
+          }
+        }
+      ],
+      "correct_option": "a",
+      "explanation": {
+        "en": "Banks never ask for your OTP or PIN over a phone call or SMS link. An OTP request combined with urgency is a High-risk scam pattern.",
+        "hi": "बैंक कभी भी कॉल या SMS लिंक पर OTP या पिन नहीं मांगते। जल्दबाज़ी के साथ OTP मांगना उच्च जोखिम वाला घोटाला है।",
+        "mr": "बँका कधीही कॉल किंवा SMS लिंकद्वारे OTP किंवा PIN मागत नाहीत. घाईसोबत OTP मागणे हा उच्च धोक्याचा सापळा आहे."
+      }
+    },
+    {
+      "id": "q04",
+      "category": "courier_cash",
+      "cues": ["authority", "urgency", "cash_courier"],
+      "prompt": {
+        "en": "Someone claiming to be from a courier & customs desk asks you to hand over ₹25,000 in cash to a 'verification rider' outside your gate. Why is this dangerous?",
+        "hi": "कूरियर और कस्टम अधिकारी बनकर कोई व्यक्ति गेट के बाहर 'वेरिफिकेशन राइडर' को ₹25,000 नकद देने को कहता है। यह खतरनाक क्यों है?",
+        "mr": "कुरियर आणि कस्टम अधिकारी असल्याचे सांगून कोणीतरी गेटबाहेर 'व्हेरिफिकेशन रायडर'कडे ₹25,000 रोख देण्यास सांगतो. हे धोकादायक का आहे?"
+      },
+      "options": [
+        {
+          "id": "a",
+          "text": {
+            "en": "Cash handovers leave no digital banking trail and bypass UPI payment-screen warnings.",
+            "hi": "नकद लेन-देन का कोई डिजिटल रिकॉर्ड नहीं रहता और यह UPI पेमेंट चेतावनियों को दरकिनार कर देता है।",
+            "mr": "रोख व्यवहाराचा डिजिटल पुरावा राहत नाही आणि UPI पेमेंट स्क्रीनवरील इशारेही टाळले जातात."
+          }
+        },
+        {
+          "id": "b",
+          "text": {
+            "en": "Courier riders always collect customs duty in cash at home.",
+            "hi": "कूरियर राइडर हमेशा घर पर नकद कस्टम शुल्क लेते हैं।",
+            "mr": "कुरियर रायडर नेहमी घरी येऊन रोख कस्टम शुल्क घेतात."
+          }
+        },
+        {
+          "id": "c",
+          "text": {
+            "en": "Paying cash is safer than UPI because you cannot be hacked.",
+            "hi": "नकद देना UPI से सुरक्षित है क्योंकि हैकिंग नहीं हो सकती।",
+            "mr": "रोख देणे UPI पेक्षा सुरक्षित आहे कारण हॅकिंग होत नाही."
+          }
+        },
+        {
+          "id": "d",
+          "text": {
+            "en": "Only UPI payments can be scams.",
+            "hi": "केवल UPI भुगतान ही घोटाला हो सकते हैं।",
+            "mr": "फक्त UPI पेमेंटमध्येच फसवणूक होते."
+          }
+        }
+      ],
+      "correct_option": "a",
+      "explanation": {
+        "en": "Scammers increasingly ask for cash or gold courier handovers because payment-app delays do not stop offline cash loss.",
+        "hi": "जालसाज़ अब नकद या सामान कूरियर से मांगते हैं क्योंकि पेमेंट ऐप की सुरक्षा ऑफ़लाइन नकद नुकसान को नहीं रोकती।",
+        "mr": "फसवणूक करणारे आता रोख किंवा वस्तू कुरियरने मागतात कारण पेमेंट अ‍ॅपचे संरक्षण ऑफलाइन रोख नुकसान थांबवू शकत नाही."
+      }
+    },
+    {
+      "id": "q05",
+      "category": "general",
+      "cues": ["stay_on_line", "secrecy"],
+      "prompt": {
+        "en": "Why do scammers insist: 'Do not disconnect this call and do not speak to anyone else'?",
+        "hi": "जालसाज़ यह ज़िद क्यों करते हैं: 'कॉल मत काटना और किसी से बात मत करना'?",
+        "mr": "फसवणूक करणारे असा आग्रह का धरतात: 'हा कॉल ठेवू नका आणि कोणाशीही बोलू नका'?"
+      },
+      "options": [
+        {
+          "id": "a",
+          "text": {
+            "en": "To isolate you from family or friends who would immediately spot the scam.",
+            "hi": "ताकि आप परिवार या दोस्तों से अलग रहें जो तुरंत घोटाला पहचान सकते हैं।",
+            "mr": "तुम्हाला कुटुंबापासून किंवा मित्रांपासून वेगळे ठेवण्यासाठी, जे ही फसवणूक लगेच ओळखू शकतात."
+          }
+        },
+        {
+          "id": "b",
+          "text": {
+            "en": "Because telecom towers drop calls if you mute.",
+            "hi": "क्योंकि म्यूट करने पर कॉल कट जाती है।",
+            "mr": "म्यूट केल्यास कॉल कट होतो म्हणून."
+          }
+        },
+        {
+          "id": "c",
+          "text": {
+            "en": "It is a mandatory RBI privacy rule.",
+            "hi": "यह RBI का अनिवार्य गोपनीयता नियम है।",
+            "mr": "हा RBI चा अनिवार्य गोपनीयता नियम आहे."
+          }
+        },
+        {
+          "id": "d",
+          "text": {
+            "en": "To save your mobile battery.",
+            "hi": "आपके फोन की बैटरी बचाने के लिए।",
+            "mr": "तुमच्या फोनची बॅटरी वाचवण्यासाठी."
+          }
+        }
+      ],
+      "correct_option": "a",
+      "explanation": {
+        "en": "Stage 3 of a scam script is Isolation & Secrecy—keeping you on the line prevents you from checking with your Trusted Circle.",
+        "hi": "स्कैम स्क्रिप्ट का तीसरा चरण अलगाव और गोपनीयता है—कॉल पर रोके रखना आपको अपनों से जांच करने से रोकता है।",
+        "mr": "फसवणुकीचा तिसरा टप्पा म्हणजे एकटे पाडणे व गुप्तता—कॉलवर अडकवून ठेवल्याने तुम्ही कुटुंबाशी खात्री करू शकत नाही."
+      }
+    },
+    {
+      "id": "q06",
+      "category": "general",
+      "cues": ["family_claim", "urgency"],
+      "prompt": {
+        "en": "In TrustVoice, if a caller passes the voice detector check (Low audio risk) but asks for an OTP and secrecy, what happens?",
+        "hi": "TrustVoice में यदि कॉलर आवाज़ जांच पास कर ले (कम ऑडियो जोखिम) लेकिन OTP और गोपनीयता मांगे, तो क्या होता है?",
+        "mr": "TrustVoice मध्ये कॉलरने आवाजाची तपासणी पार केली (कमी ऑडिओ धोका) पण OTP आणि गुप्तता मागितली, तर काय होते?"
+      },
+      "options": [
+        {
+          "id": "a",
+          "text": {
+            "en": "Conversation guardrails still raise the risk to High and trigger Safety Hold.",
+            "hi": "बातचीत के नियम अभी भी जोखिम को High करते हैं और सेफ्टी होल्ड शुरू करते हैं।",
+            "mr": "संभाषणाचे नियम तरीही धोका High करतात आणि सेफ्टी होल्ड सुरू करतात."
+          }
+        },
+        {
+          "id": "b",
+          "text": {
+            "en": "The call is marked completely Safe.",
+            "hi": "कॉल को पूरी तरह सुरक्षित मान लिया जाता है।",
+            "mr": "कॉल पूर्णपणे सुरक्षित मानला जातो."
+          }
+        },
+        {
+          "id": "c",
+          "text": {
+            "en": "TrustVoice automatically sends the OTP.",
+            "hi": "TrustVoice अपने आप OTP भेज देता है।",
+            "mr": "TrustVoice आपोआप OTP पाठवते."
+          }
+        },
+        {
+          "id": "d",
+          "text": {
+            "en": "Audio alone overrides all other evidence.",
+            "hi": "केवल आवाज़ अन्य सभी सबूतों पर हावी हो जाती है।",
+            "mr": "फक्त आवाज इतर सर्व पुराव्यांवर मात करते."
+          }
+        }
+      ],
+      "correct_option": "a",
+      "explanation": {
+        "en": "Voice detectors can be fooled by speakerphone noise or human impersonators, so deterministic guardrails protect you whenever OTP/money + secrecy appear.",
+        "hi": "स्पीकरफोन शोर से वॉइस डिटेक्टर भ्रमित हो सकता है, इसलिए OTP/पैसा + गोपनीयता दिखते ही गार्डरेल सक्रिय हो जाते हैं।",
+        "mr": "स्पीकरफोनच्या आवाजामुळे व्हॉइस डिटेक्टर फसू शकतो, म्हणून OTP/पैसे + गुप्तता दिसताच संरक्षण नियम लगेच सक्रिय होतात."
+      }
+    },
+    {
+      "id": "q07",
+      "category": "general",
+      "cues": ["urgency"],
+      "prompt": {
+        "en": "A doctor calls from a hospital number saying your relative needs urgent admission, with no OTP, no secrecy, and no money ask. Why should urgency alone NOT be treated as Critical?",
+        "hi": "एक डॉक्टर अस्पताल से कॉल कर बताता है कि रिश्तेदार को तुरंत भर्ती करना है—कोई OTP, गोपनीयता या पैसे की मांग नहीं है। केवल जल्दबाज़ी को Critical क्यों नहीं माना जाता?",
+        "mr": "डॉक्टर हॉस्पिटलमधून नातेवाईकाला तातडीने दाखल करायचे आहे असे सांगतात—कोणताही OTP, गुप्तता किंवा पैशांची मागणी नाही. फक्त घाईला Critical का मानले जात नाही?"
+      },
+      "options": [
+        {
+          "id": "a",
+          "text": {
+            "en": "Genuine emergencies are urgent too; capping urgency alone at Caution avoids false alarms while still nudging careful verification.",
+            "hi": "असली आपात स्थिति भी जरूरी होती है; केवल जल्दबाज़ी को Caution तक सीमित रखने से गलत अलार्म बचते हैं।",
+            "mr": "खऱ्या आणीबाणीतही घाई असते; फक्त घाईला Caution वर मर्यादित ठेवल्याने खोटे अलार्म टळतात आणि सावधगिरी राहते."
+          }
+        },
+        {
+          "id": "b",
+          "text": {
+            "en": "Because hospital calls can never be scams.",
+            "hi": "क्योंकि अस्पताल की कॉल कभी घोटाला नहीं हो सकती।",
+            "mr": "कारण हॉस्पिटलचे कॉल कधीही फसवे नसतात."
+          }
+        },
+        {
+          "id": "c",
+          "text": {
+            "en": "Because scammers never sound urgent.",
+            "hi": "क्योंकि जालसाज़ कभी जल्दबाज़ी नहीं दिखाते।",
+            "mr": "कारण फसवणूक करणारे कधी घाई करत नाहीत."
+          }
+        },
+        {
+          "id": "d",
+          "text": {
+            "en": "Because Caution means the call is 100% safe.",
+            "hi": "क्योंकि Caution का मतलब 100% सुरक्षित है।",
+            "mr": "कारण Caution म्हणजे 100% सुरक्षित."
+          }
+        }
+      ],
+      "correct_option": "a",
+      "explanation": {
+        "en": "TrustVoice caps urgency-only calls at Caution so real medical emergencies aren't blocked, while still reminding you to verify calmly.",
+        "hi": "TrustVoice केवल जल्दबाज़ी वाली कॉल को Caution पर रखता है ताकि असली आपात कॉल ब्लॉक न हों।",
+        "mr": "TrustVoice फक्त घाई असलेल्या कॉलला Caution पातळीवर ठेवते जेणेकरून खऱ्या आणीबाणीचे कॉल अडवले जाऊ नयेत."
+      }
+    },
+    {
+      "id": "q08",
+      "category": "general",
+      "cues": ["family_claim"],
+      "prompt": {
+        "en": "What makes a good family code word for verifying callers?",
+        "hi": "कॉलर की पहचान जांचने के लिए एक अच्छा पारिवारिक कोड वर्ड कैसा होना चाहिए?",
+        "mr": "कॉलरची ओळख तपासण्यासाठी चांगला कौटुंबिक कोड वर्ड कसा असावा?"
+      },
+      "options": [
+        {
+          "id": "a",
+          "text": {
+            "en": "A memorable private phrase shared offline in person—never your birthday, pet name posted online, or banking PIN.",
+            "hi": "आमने-सामने तय किया गया निजी शब्द—कभी जन्मतिथि, सोशल मीडिया वाला नाम या बैंक पिन नहीं।",
+            "mr": "प्रत्यक्ष भेटून ठरवलेला खाजगी शब्द—कधीही वाढदिवस, सोशल मीडियावरचा पाळीव प्राण्याचा नाव किंवा बँक PIN नसावा."
+          }
+        },
+        {
+          "id": "b",
+          "text": {
+            "en": "Your ATM PIN so everyone remembers it.",
+            "hi": "आपका ATM पिन ताकि सबको याद रहे।",
+            "mr": "तुमचा ATM PIN जेणेकरून सगळ्यांना लक्षात राहील."
+          }
+        },
+        {
+          "id": "c",
+          "text": {
+            "en": "Your mother's maiden name posted on Facebook.",
+            "hi": "फेसबुक पर लिखा नाम।",
+            "mr": "फेसबुकवर लिहिलेले नाव."
+          }
+        },
+        {
+          "id": "d",
+          "text": {
+            "en": "Sharing the code word openly in public group chats.",
+            "hi": "सार्वजनिक ग्रुप चैट में कोड वर्ड लिखना।",
+            "mr": "सार्वजनिक ग्रुप चॅटमध्ये कोड वर्ड शेअर करणे."
+          }
+        }
+      ],
+      "correct_option": "a",
+      "explanation": {
+        "en": "A private offline phrase cannot be scraped from social media or cloned by AI audio models.",
+        "hi": "ऑफ़लाइन तय किया गया निजी शब्द न तो सोशल मीडिया से मिल सकता है और न AI क्लोन कर सकता है।",
+        "mr": "ऑफलाइन ठरवलेला खाजगी शब्द सोशल मीडियावरून मिळू शकत नाही किंवा AI ला क्लोन करता येत नाही."
+      }
+    },
+    {
+      "id": "q09",
+      "category": "general",
+      "cues": ["money", "otp"],
+      "prompt": {
+        "en": "What is the Golden-Hour rule if money has already been transferred to a scammer?",
+        "hi": "यदि पैसे पहले ही जालसाज़ को भेजे जा चुके हैं, तो गोल्डन-आवर नियम क्या है?",
+        "mr": "जर पैसे आधीच फसवणूक करणाऱ्याला पाठवले गेले असतील, तर गोल्डन-आवर नियम काय आहे?"
+      },
+      "options": [
+        {
+          "id": "a",
+          "text": {
+            "en": "Call 1930 and file on cybercrime.gov.in immediately with transaction IDs so banks can freeze the receiving account.",
+            "hi": "तुरंत 1930 पर कॉल करें और लेन-देन आईडी के साथ cybercrime.gov.in पर रिपोर्ट करें ताकि बैंक खाता फ्रीज़ कर सकें।",
+            "mr": "तात्काळ 1930 वर कॉल करा आणि व्यवहार आयडीसह cybercrime.gov.in वर तक्रार नोंदवा जेणेकरून बँक खाते गोठवू शकेल."
+          }
+        },
+        {
+          "id": "b",
+          "text": {
+            "en": "Wait 7 days to see if the caller refunds it.",
+            "hi": "7 दिन इंतज़ार करें कि शायद कॉलर पैसे लौटा दे।",
+            "mr": "कॉलर पैसे परत करतो का हे पाहण्यासाठी 7 दिवस थांबा."
+          }
+        },
+        {
+          "id": "c",
+          "text": {
+            "en": "Delete all call logs and SMS messages to stay safe.",
+            "hi": "सुरक्षा के लिए सभी कॉल लॉग और SMS हटा दें।",
+            "mr": "सुरक्षेसाठी सर्व कॉल लॉग आणि SMS डिलीट करा."
+          }
+        },
+        {
+          "id": "d",
+          "text": {
+            "en": "Pay a second fee to unlock your refund.",
+            "hi": "रिफंड अनलॉक करने के लिए दूसरी फीस भरें।",
+            "mr": "परतावा मिळवण्यासाठी दुसरी फी भरा."
+          }
+        }
+      ],
+      "correct_option": "a",
+      "explanation": {
+        "en": "Reporting to 1930 within the first hour gives cyber police the best chance to put a hold/lien on stolen funds before cash-out.",
+        "hi": "पहले घंटे में 1930 पर सूचना देने से साइबर पुलिस को पैसे निकाले जाने से पहले होल्ड लगाने का सबसे अच्छा अवसर मिलता है।",
+        "mr": "पहिल्या तासात 1930 वर तक्रार दिल्यास सायबर पोलिसांना पैसे काढण्यापूर्वीच रक्कम गोठवण्याची सर्वोत्तम संधी मिळते."
+      }
+    },
+    {
+      "id": "q10",
+      "category": "digital_arrest",
+      "cues": ["authority", "arrest_threat"],
+      "prompt": {
+        "en": "Under Indian law, impersonating a police/CBI officer or bank staff over phone/video call to cheat someone falls under which sections?",
+        "hi": "भारतीय कानून के तहत फोन या वीडियो कॉल पर पुलिस/CBI अधिकारी या बैंक कर्मी बनकर धोखा देना किन धाराओं में आता है?",
+        "mr": "भारतीय कायद्यानुसार फोन किंवा व्हिडिओ कॉलवर पोलीस/CBI अधिकारी किंवा बँक कर्मचारी असल्याचे भासवून फसवणूक करणे कोणत्या कलमांखाली येते?"
+      },
+      "options": [
+        {
+          "id": "a",
+          "text": {
+            "en": "IT Act Section 66D (cheating by personation using computer resource) and BNS Section 319 (cheating by personation).",
+            "hi": "IT अधिनियम धारा 66D और भारतीय न्याय संहिता (BNS) धारा 319।",
+            "mr": "IT कायदा कलम 66D आणि भारतीय न्याय संहिता (BNS) कलम 319."
+          }
+        },
+        {
+          "id": "b",
+          "text": {
+            "en": "It is only a civil billing dispute.",
+            "hi": "यह केवल एक सामान्य बिल विवाद है।",
+            "mr": "हा फक्त एक सामान्य बिलाचा वाद आहे."
+          }
+        },
+        {
+          "id": "c",
+          "text": {
+            "en": "Motor Vehicles Act Section 138.",
+            "hi": "मोटर वाहन अधिनियम धारा 138।",
+            "mr": "मोटार वाहन कायदा कलम 138."
+          }
+        },
+        {
+          "id": "d",
+          "text": {
+            "en": "No law covers impersonation on calls.",
+            "hi": "कॉल पर भेष बदलने के लिए कोई कानून नहीं है।",
+            "mr": "कॉलवर तोतयागिरीसाठी कोणताही कायदा नाही."
+          }
+        }
+      ],
+      "correct_option": "a",
+      "explanation": {
+        "en": "IT Act Sec 66D carries up to 3 years imprisonment and ₹1 lakh fine; BNS Sec 319 carries up to 5 years imprisonment, fine, or both.",
+        "hi": "IT अधिनियम 66D में 3 वर्ष तक की कैद और ₹1 लाख जुर्माना है; BNS 319 में 5 वर्ष तक की कैद, जुर्माना या दोनों हैं।",
+        "mr": "IT कायदा कलम 66D अंतर्गत 3 वर्षांपर्यंत तुरुंगवास व ₹1 लाख दंड आणि BNS कलम 319 अंतर्गत 5 वर्षांपर्यंत तुरुंगवास किंवा दंड किंवा दोन्ही शिक्षा आहेत."
+      }
+    },
+    {
+      "id": "q11",
+      "category": "bank_otp",
+      "cues": ["otp", "secrecy"],
+      "prompt": {
+        "en": "If someone fraudulently uses your password, digital signature, or unique ID credential without permission, which IT Act section applies?",
+        "hi": "यदि कोई बिना अनुमति आपका पासवर्ड, डिजिटल सिग्नेचर या विशिष्ट पहचान का दुरुपयोग करता है, तो IT अधिनियम की कौन-सी धारा लागू होती है?",
+        "mr": "जर कोणी परवानगीशिवाय तुमचा पासवर्ड, डिजिटल स्वाक्षरी किंवा ओळखीचा तपशील फसवणुकीने वापरला, तर IT कायद्याचे कोणते कलम लागू होते?"
+      },
+      "options": [
+        {
+          "id": "a",
+          "text": {
+            "en": "IT Act Section 66C (Identity Theft) — up to 3 years imprisonment and up to ₹1 lakh fine.",
+            "hi": "IT अधिनियम धारा 66C (पहचान की चोरी) — 3 वर्ष तक की कैद और ₹1 लाख तक का जुर्माना।",
+            "mr": "IT कायदा कलम 66C (ओळख चोरी) — 3 वर्षांपर्यंत तुरुंगवास व ₹1 लाखांपर्यंत दंड."
+          }
+        },
+        {
+          "id": "b",
+          "text": {
+            "en": "It is not punishable unless cash is withdrawn.",
+            "hi": "जब तक नकद न निकले, कोई सजा नहीं है।",
+            "mr": "रोख काढल्याशिवाय कोणतीही शिक्षा नाही."
+          }
+        },
+        {
+          "id": "c",
+          "text": {
+            "en": "Only telecom companies can report it.",
+            "hi": "केवल टेलीकॉम कंपनियां ही रिपोर्ट कर सकती हैं।",
+            "mr": "फक्त टेलिकॉम कंपन्या तक्रार करू शकतात."
+          }
+        },
+        {
+          "id": "d",
+          "text": {
+            "en": "Copyright Act Section 14.",
+            "hi": "कॉपीराइट अधिनियम धारा 14।",
+            "mr": "कॉपीराइट कायदा कलम 14."
+          }
+        }
+      ],
+      "correct_option": "a",
+      "explanation": {
+        "en": "Section 66C of the IT Act, 2000 specifically punishes identity theft involving passwords, electronic signatures, or unique IDs.",
+        "hi": "IT अधिनियम, 2000 की धारा 66C पासवर्ड, इलेक्ट्रॉनिक सिग्नेचर या विशिष्ट पहचान की चोरी को दंडनीय बनाती है।",
+        "mr": "माहिती तंत्रज्ञान कायदा 2000 चे कलम 66C पासवर्ड, इलेक्ट्रॉनिक स्वाक्षरी किंवा ओळख चोरीसाठी शिक्षा ठरवते."
+      }
+    },
+    {
+      "id": "q12",
+      "category": "general",
+      "cues": ["authority"],
+      "prompt": {
+        "en": "Where can you report suspicious fraud calls, SMS, or WhatsApp messages even if you did NOT lose money?",
+        "hi": "यदि आपके पैसे नहीं भी गए हैं, तो संदिग्ध धोखाधड़ी कॉल, SMS या व्हाट्सऐप संदेश की रिपोर्ट कहाँ कर सकते हैं?",
+        "mr": "तुमचे पैसे गेले नसले तरीही संशयास्पद फसव्या कॉल, SMS किंवा व्हॉट्सअ‍ॅप मेसेजची तक्रार कुठे करता येते?"
+      },
+      "options": [
+        {
+          "id": "a",
+          "text": {
+            "en": "Chakshu facility on DoT's Sanchar Saathi portal (sancharsaathi.gov.in) or cybercrime.gov.in.",
+            "hi": "संचार साथी पोर्टल (sancharsaathi.gov.in) पर चक्षु सुविधा या cybercrime.gov.in पर।",
+            "mr": "संचार साथी पोर्टलवरील (sancharsaathi.gov.in) चक्षु सुविधेवर किंवा cybercrime.gov.in वर."
+          }
+        },
+        {
+          "id": "b",
+          "text": {
+            "en": "Reply 'STOP' to the scammer's number.",
+            "hi": "जालसाज़ के नंबर पर 'STOP' लिखकर भेजें।",
+            "mr": "फसवणूक करणाऱ्याच्या नंबरवर 'STOP' पाठवा."
+          }
+        },
+        {
+          "id": "c",
+          "text": {
+            "en": "Forward the scam link to family groups.",
+            "hi": "स्कैम लिंक परिवार के ग्रुप में फॉरवर्ड करें।",
+            "mr": "फसवणुकीची लिंक कुटुंबाच्या ग्रुपवर फॉरवर्ड करा."
+          }
+        },
+        {
+          "id": "d",
+          "text": {
+            "en": "Nowhere—reporting is only after money is lost.",
+            "hi": "कहीं नहीं—रिपोर्ट केवल पैसे खोने के बाद ही होती है।",
+            "mr": "कुठेही नाही—पैसे गेल्यानंतरच तक्रार करता येते."
+          }
+        }
+      ],
+      "correct_option": "a",
+      "explanation": {
+        "en": "Reporting attempted fraud on Sanchar Saathi (Chakshu) helps DoT block scammer numbers before they target others.",
+        "hi": "संचार साथी (चक्षु) पर प्रयास की रिपोर्ट करने से दूरसंचार विभाग दूसरों को शिकार बनने से पहले नंबर ब्लॉक कर सकता है।",
+        "mr": "संचार साथी (चक्षु) वर प्रयत्न केलेल्या फसवणुकीची तक्रार दिल्यास इतर लोक बळी पडण्यापूर्वीच ते नंबर ब्लॉक होतात."
+      }
+    },
+    {
+      "id": "q13",
+      "category": "family_emergency",
+      "cues": ["family_claim", "secrecy"],
+      "prompt": {
+        "en": "When TrustVoice shows 'Low (limited evidence)' instead of 'Safe', what does that mean?",
+        "hi": "जब TrustVoice 'Safe' की जगह 'Low (limited evidence)' दिखाता है, तो इसका क्या मतलब है?",
+        "mr": "जेव्हा TrustVoice 'Safe' ऐवजी 'Low (limited evidence)' दाखवते, तेव्हा त्याचा अर्थ काय असतो?"
+      },
+      "options": [
+        {
+          "id": "a",
+          "text": {
+            "en": "Insufficient evidence was observed (e.g., short audio or missing spoof check), so you should still stay alert and verify.",
+            "hi": "पर्याप्त सबूत नहीं मिले हैं (जैसे छोटा ऑडियो), इसलिए फिर भी सतर्क रहें और पुष्टि करें।",
+            "mr": "पुरेसा पुरावा मिळालेला नाही (उदा. कमी ऑडिओ), त्यामुळे तरीही सतर्क राहा आणि ओळख तपासा."
+          }
+        },
+        {
+          "id": "b",
+          "text": {
+            "en": "The caller is guaranteed to be your relative.",
+            "hi": "कॉलर का आपका रिश्तेदार होना पक्का है।",
+            "mr": "कॉलर तुमचा नातेवाईकच असल्याची खात्री आहे."
+          }
+        },
+        {
+          "id": "c",
+          "text": {
+            "en": "You can skip the family code word.",
+            "hi": "आप पारिवारिक कोड वर्ड छोड़ सकते हैं।",
+            "mr": "तुम्ही कौटुंबिक कोड वर्ड टाळू शकता."
+          }
+        },
+        {
+          "id": "d",
+          "text": {
+            "en": "The microphone is broken.",
+            "hi": "माइक्रोफ़ोन खराब है।",
+            "mr": "मायक्रोफोन खराब आहे."
+          }
+        }
+      ],
+      "correct_option": "a",
+      "explanation": {
+        "en": "Low never means Safe. TrustVoice is a witness, not a judge—weak evidence lowers confidence instead of giving false reassurance.",
+        "hi": "Low का मतलब कभी Safe नहीं होता। कम सबूत होने पर भरोसा कम दिखता है, झूठा आश्वासन नहीं।",
+        "mr": "Low चा अर्थ कधीही Safe असा होत नाही. पुरावा कमी असल्यास अ‍ॅप खोटा दिलासा देत नाही तर सावध राहण्यास सांगते."
+      }
+    },
+    {
+      "id": "q14",
+      "category": "courier_cash",
+      "cues": ["cash_courier", "stay_on_line"],
+      "prompt": {
+        "en": "A caller claims to be from FedEx/Customs, says a parcel in your name has illegal items, and tells you to put cash in an envelope for a pickup agent. What is your safest move?",
+        "hi": "कॉलर FedEx/कस्टम से होने का दावा कर कहता है कि आपके नाम के पार्सल में अवैध सामान है और पिकअप एजेंट के लिए लिफाफे में नकद रखने को कहता है। सबसे सुरक्षित कदम क्या है?",
+        "mr": "कॉलर FedEx/कस्टम मधून असल्याचे सांगून तुमच्या नावाच्या पार्सलमध्ये बेकायदेशीर वस्तू आहेत म्हणतो आणि पिकअप एजंटसाठी पाकिटात रोख ठेवायला सांगतो. सर्वात सुरक्षित पाऊल कोणते?"
+      },
+      "options": [
+        {
+          "id": "a",
+          "text": {
+            "en": "End the call, verify with your Trusted Circle, and never hand cash or valuables to an unverified courier.",
+            "hi": "कॉल काटें, अपने ट्रस्टेड सर्कल से बात करें और कभी भी अपरिचित कूरियर को नकद या कीमती सामान न दें।",
+            "mr": "कॉल बंद करा, तुमच्या ट्रस्टेड सर्कलशी बोला आणि अनोळखी कुरियरकडे कधीही रोख किंवा मौल्यवान वस्तू देऊ नका."
+          }
+        },
+        {
+          "id": "b",
+          "text": {
+            "en": "Put half the cash in the envelope to settle quickly.",
+            "hi": "मामला जल्दी निपटाने के लिए आधा नकद लिफाफे में रखें।",
+            "mr": "प्रकरण लवकर मिटवण्यासाठी अर्धी रोख पाकिटात ठेवा."
+          }
+        },
+        {
+          "id": "c",
+          "text": {
+            "en": "Stay on the call while walking to the ATM.",
+            "hi": "ATM जाते समय कॉल पर बने रहें।",
+            "mr": "ATM कडे जाताना कॉल चालू ठेवा."
+          }
+        },
+        {
+          "id": "d",
+          "text": {
+            "en": "Send your Aadhaar photo on WhatsApp to the pickup agent.",
+            "hi": "पिकअप एजेंट को व्हाट्सऐप पर आधार की फोटो भेजें।",
+            "mr": "पिकअप एजंटला व्हॉट्सअ‍ॅपवर आधारचा फोटो पाठवा."
+          }
+        }
+      ],
+      "correct_option": "a",
+      "explanation": {
+        "en": "Official customs or courier agencies never settle criminal allegations with doorstep cash pickups.",
+        "hi": "असली कस्टम या कूरियर एजेंसियां कभी घर से नकद लेकर कानूनी मामले नहीं निपटातीं।",
+        "mr": "खऱ्या कस्टम किंवा कुरियर संस्था कधीही घरातून रोख रक्कम घेऊन कायदेशीर प्रकरणे मिटवत नाहीत."
+      }
+    },
+    {
+      "id": "q15",
+      "category": "general",
+      "cues": ["family_claim", "money"],
+      "prompt": {
+        "en": "On a Critical Safety Hold, what happens even if someone guesses or enters the code word?",
+        "hi": "Critical सेफ्टी होल्ड में, यदि कोई कोड वर्ड डाल भी दे तो क्या होता है?",
+        "mr": "Critical सेफ्टी होल्डमध्ये कोणी कोड वर्ड टाकला तरीही काय होते?"
+      },
+      "options": [
+        {
+          "id": "a",
+          "text": {
+            "en": "Critical holds require out-of-band confirmation from your Telegram Trusted Circle—a code word alone does not release Critical.",
+            "hi": "Critical होल्ड में टेलीग्राम ट्रस्टेड सर्कल की पुष्टि जरूरी है—केवल कोड वर्ड से Critical होल्ड नहीं खुलता।",
+            "mr": "Critical होल्डमध्ये टेलिग्राम ट्रस्टेड सर्कलची खात्री आवश्यक असते—फक्त कोड वर्डने Critical होल्ड सुटत नाही."
+          }
+        },
+        {
+          "id": "b",
+          "text": {
+            "en": "The call releases immediately into a payment screen.",
+            "hi": "कॉल तुरंत पेमेंट स्क्रीन पर चला जाता है।",
+            "mr": "कॉल लगेच पेमेंट स्क्रीनवर जातो."
+          }
+        },
+        {
+          "id": "c",
+          "text": {
+            "en": "If the Trusted Circle times out, the hold releases automatically.",
+            "hi": "यदि ट्रस्टेड सर्कल जवाब न दे, तो होल्ड अपने आप हट जाता है।",
+            "mr": "ट्रस्टेड सर्कलने उत्तर न दिल्यास होल्ड आपोआप निघून जातो."
+          }
+        },
+        {
+          "id": "d",
+          "text": {
+            "en": "An AI model decides whether to allow the money transfer.",
+            "hi": "AI मॉडल तय करता है कि पैसे भेजने की अनुमति देनी है या नहीं।",
+            "mr": "पैसे पाठवण्याची परवानगी द्यायची का हे AI मॉडेल ठरवते."
+          }
+        }
+      ],
+      "correct_option": "a",
+      "explanation": {
+        "en": "Deterministic guardrails prevent releasing Critical holds without Trusted Circle approval, and a timeout never releases a hold.",
+        "hi": "निर्धारित गार्डरेल Critical होल्ड को ट्रस्टेड सर्कल की मंजूरी के बिना नहीं छोड़ते, और टाइमआउट कभी होल्ड नहीं खोलता।",
+        "mr": "सुरक्षा नियमांनुसार ट्रस्टेड सर्कलच्या संमतीशिवाय Critical होल्ड सुटत नाही आणि टाइमआउटमुळे कधीही होल्ड सुटत नाही."
+      }
+    },
+    {
+      "id": "q16",
+      "category": "bank_otp",
+      "cues": ["authority", "otp", "stay_on_line"],
+      "prompt": {
+        "en": "A caller says 'I am from your bank fraud desk. To cancel a ₹49,999 transaction, read out the verification code you just received.' What is actually happening?",
+        "hi": "कॉलर कहता है 'मैं आपके बैंक फ्रॉड डेस्क से बोल रहा हूं। ₹49,999 का लेनदेन रद्द करने के लिए अभी आया कोड बताएं।' असल में क्या हो रहा है?",
+        "mr": "कॉलर म्हणतो 'मी तुमच्या बँकेच्या फ्रॉड डेस्कवरून बोलतोय. ₹49,999 चा व्यवहार रद्द करण्यासाठी आत्ताच आलेला कोड सांगा.' प्रत्यक्षात काय होत आहे?"
+      },
+      "options": [
+        {
+          "id": "a",
+          "text": {
+            "en": "The code is actually an approval OTP to authorize the ₹49,999 debit—never read it out.",
+            "hi": "वह कोड वास्तव में ₹49,999 कटवाने की मंजूरी का OTP है—उसे कभी न बताएं।",
+            "mr": "तो कोड प्रत्यक्षात ₹49,999 कापून घेण्याची परवानगी देणारा OTP आहे—तो कधीही सांगू नका."
+          }
+        },
+        {
+          "id": "b",
+          "text": {
+            "en": "Reading out an OTP cancels a transaction.",
+            "hi": "OTP बताने से लेनदेन रद्द हो जाता है।",
+            "mr": "OTP सांगितल्याने व्यवहार रद्द होतो."
+          }
+        },
+        {
+          "id": "c",
+          "text": {
+            "en": "Banks call customers to reverse transactions using SMS OTPs.",
+            "hi": "बैंक SMS OTP लेकर लेनदेन वापस करते हैं।",
+            "mr": "बँका SMS OTP घेऊन व्यवहार रद्द करतात."
+          }
+        },
+        {
+          "id": "d",
+          "text": {
+            "en": "It is safe if you only read it while the caller stays on the line.",
+            "hi": "कॉलर लाइन पर रहे तो बताना सुरक्षित है।",
+            "mr": "कॉलर लाइनवर असताना सांगणे सुरक्षित आहे."
+          }
+        }
+      ],
+      "correct_option": "a",
+      "explanation": {
+        "en": "Cancellation OTPs are a classic deception. Every payment OTP authorizes money leaving your account.",
+        "hi": "कैंसिलेशन OTP एक आम धोखा है। हर पेमेंट OTP आपके खाते से पैसे निकालने की अनुमति देता है।",
+        "mr": "'रद्द करण्याचा OTP' हा एक नेहमीचा सापळा आहे. प्रत्येक पेमेंट OTP खात्यातून पैसे जाण्याची परवानगी देतो."
+      }
+    }
+  ]
+}

@@ -1,0 +1,178 @@
+{
+  "version": "1.0.0",
+  "laws": [
+    {
+      "id": "it_66c",
+      "act": {
+        "en": "Information Technology Act, 2000 (Act No. 21 of 2000)",
+        "hi": "सूचना प्रौद्योगिकी अधिनियम, 2000 (अधिनियम सं. 21 ऑफ 2000)",
+        "mr": "माहिती तंत्रज्ञान कायदा, 2000 (अधिनियम क्र. 21, 2000)"
+      },
+      "section": "Section 66C",
+      "title": {
+        "en": "Punishment for identity theft",
+        "hi": "पहचान की चोरी के लिए दंड",
+        "mr": "ओळख चोरीसाठी शिक्षा"
+      },
+      "punishment_summary": {
+        "en": "Imprisonment up to 3 years and fine up to ₹1,00,000",
+        "hi": "3 वर्ष तक कारावास और ₹1,00,000 तक जुर्माना",
+        "mr": "3 वर्षांपर्यंत तुरुंगवास आणि ₹1,00,000 पर्यंत दंड"
+      },
+      "statutory_text": "Whoever, fraudulently or dishonestly make use of the electronic signature, password or any other unique identification feature of any other person, shall be punished with imprisonment of either description for a term which may extend to three years and shall also be liable to fine which may extend to rupees one lakh.",
+      "plain_summary": {
+        "en": "Covers unauthorized use of your OTP, banking password, PIN, Aadhaar/unique ID, or electronic signature.",
+        "hi": "आपके OTP, बैंकिंग पासवर्ड, पिन, आधार/विशिष्ट पहचान या इलेक्ट्रॉनिक हस्ताक्षर के अनधिकृत उपयोग पर लागू होता है।",
+        "mr": "तुमचा OTP, बँकिंग पासवर्ड, PIN, आधार/विशिष्ट ओळख किंवा इलेक्ट्रॉनिक स्वाक्षरीच्या अनधिकृत वापरावर लागू होते."
+      },
+      "source_label": "India Code (indiacode.nic.in) — Information Technology Act, 2000, Section 66C",
+      "source_url": "https://www.indiacode.nic.in/"
+    },
+    {
+      "id": "it_66d",
+      "act": {
+        "en": "Information Technology Act, 2000 (Act No. 21 of 2000)",
+        "hi": "सूचना प्रौद्योगिकी अधिनियम, 2000 (अधिनियम सं. 21 ऑफ 2000)",
+        "mr": "माहिती तंत्रज्ञान कायदा, 2000 (अधिनियम क्र. 21, 2000)"
+      },
+      "section": "Section 66D",
+      "title": {
+        "en": "Punishment for cheating by personation by using computer resource",
+        "hi": "कंप्यूटर संसाधन का उपयोग कर प्रतिरूपण द्वारा छल के लिए दंड",
+        "mr": "संगणक साधनाचा वापर करून तोतयागिरीने फसवणूक केल्याबद्दल शिक्षा"
+      },
+      "punishment_summary": {
+        "en": "Imprisonment up to 3 years and fine up to ₹1,00,000",
+        "hi": "3 वर्ष तक कारावास और ₹1,00,000 तक जुर्माना",
+        "mr": "3 वर्षांपर्यंत तुरुंगवास आणि ₹1,00,000 पर्यंत दंड"
+      },
+      "statutory_text": "Whoever, by means of any communication device or computer resource cheats by personation, shall be punished with imprisonment of either description for a term which may extend to three years and shall also be liable to fine which may extend to one lakh rupees.",
+      "plain_summary": {
+        "en": "Applies to scammers using phone calls, video calls, AI voice clones, or SMS to pretend to be police, bank staff, or family.",
+        "hi": "उन जालसाज़ों पर लागू होता है जो फोन, वीडियो कॉल, AI वॉइस क्लोन या SMS से पुलिस, बैंक या परिवार बनकर धोखा देते हैं।",
+        "mr": "फोन कॉल, व्हिडिओ कॉल, AI व्हॉइस क्लोन किंवा SMS द्वारे पोलीस, बँक अधिकारी किंवा कुटुंबीय असल्याचे भासवणाऱ्यांवर लागू होते."
+      },
+      "source_label": "India Code (indiacode.nic.in) — Information Technology Act, 2000, Section 66D",
+      "source_url": "https://www.indiacode.nic.in/"
+    },
+    {
+      "id": "bns_319",
+      "act": {
+        "en": "Bharatiya Nyaya Sanhita, 2023 (Act No. 45 of 2023)",
+        "hi": "भारतीय न्याय संहिता, 2023 (अधिनियम सं. 45 ऑफ 2023)",
+        "mr": "भारतीय न्याय संहिता, 2023 (अधिनियम क्र. 45, 2023)"
+      },
+      "section": "Section 319",
+      "title": {
+        "en": "Cheating by personation",
+        "hi": "प्रतिरूपण द्वारा छल",
+        "mr": "तोतयागिरीद्वारे फसवणूक"
+      },
+      "punishment_summary": {
+        "en": "Imprisonment up to 5 years, or fine, or both",
+        "hi": "5 वर्ष तक कारावास, या जुर्माना, या दोनों",
+        "mr": "5 वर्षांपर्यंत तुरुंगवास, किंवा दंड, किंवा दोन्ही"
+      },
+      "statutory_text": "319. (1) A person is said to \"cheat by personation\" if he cheats by pretending to be some other person, or by knowingly substituting one person for another, or representing that he or any other person is a person other than he or such other person really is. Explanation.—The offence is committed whether the individual personated is a real or imaginary person. (2) Whoever cheats by personation shall be punished with imprisonment of either description for a term which may extend to five years, or with fine, or with both.",
+      "plain_summary": {
+        "en": "Criminalises pretending to be a real relative or a fictional officer/courier agent to cheat a victim out of money, OTP, or cash.",
+        "hi": "असली रिश्तेदार या काल्पनिक अधिकारी/कूरियर एजेंट बनकर पैसे, OTP या नकद ठगने को अपराध मानता है।",
+        "mr": "खरे नातेवाईक किंवा काल्पनिक अधिकारी/कुरियर एजंट असल्याचे भासवून पैसे, OTP किंवा रोख उकळणे हा गुन्हा ठरवते."
+      },
+      "source_label": "India Code (indiacode.nic.in) — Bharatiya Nyaya Sanhita, 2023, Section 319",
+      "source_url": "https://www.indiacode.nic.in/"
+    }
+  ],
+  "guide_1930": {
+    "helpline": "1930",
+    "portal_url": "https://cybercrime.gov.in",
+    "chakshu_url": "https://sancharsaathi.gov.in",
+    "title": {
+      "en": "1930 Golden-Hour Reporting Guide",
+      "hi": "1930 गोल्डन-आवर रिपोर्टिंग गाइड",
+      "mr": "1930 गोल्डन-आवर तक्रार मार्गदर्शिका"
+    },
+    "intro": {
+      "en": "If you shared an OTP, transferred money, or handed over cash, act within the first 60 minutes (Golden Hour). Quick reporting lets cyber police place a hold on recipient accounts before funds are withdrawn.",
+      "hi": "यदि आपने OTP साझा किया, पैसे भेजे या नकद दिए हैं, तो पहले 60 मिनट (गोल्डन आवर) में कार्रवाई करें। तुरंत रिपोर्ट करने से साइबर पुलिस प्राप्तकर्ता खाते को फ्रीज़ कर सकती है।",
+      "mr": "जर तुम्ही OTP शेअर केला असेल, पैसे पाठवले असतील किंवा रोख दिली असेल, तर पहिल्या 60 मिनिटांत (गोल्डन अवर) कृती करा. तात्काळ तक्रार केल्यास सायबर पोलीस पैसे काढण्याआधी खाते गोठवू शकतात."
+    },
+    "steps": [
+      {
+        "step": 1,
+        "title": {
+          "en": "Stop all contact & freeze banking channels",
+          "hi": "कॉल तुरंत काटें और बैंक चैनल ब्लॉक करें",
+          "mr": "संपर्क तात्काळ थांबवा आणि बँक खाते सुरक्षित करा"
+        },
+        "detail": {
+          "en": "Hang up immediately. Call your bank's official fraud helpline to freeze netbanking, UPI, and cards.",
+          "hi": "तुरंत कॉल काटें। नेटबैंकिंग, UPI और कार्ड ब्लॉक करने के लिए अपने बैंक की आधिकारिक हेल्पलाइन पर कॉल करें।",
+          "mr": "तात्काळ कॉल बंद करा. नेटबँकिंग, UPI आणि कार्ड ब्लॉक करण्यासाठी तुमच्या बँकेच्या अधिकृत हेल्पलाइनवर कॉल करा."
+        }
+      },
+      {
+        "step": 2,
+        "title": {
+          "en": "Dial 1930 (National Cyber Crime Helpline)",
+          "hi": "1930 (राष्ट्रीय साइबर क्राइम हेल्पलाइन) डायल करें",
+          "mr": "1930 (राष्ट्रीय सायबर गुन्हे हेल्पलाइन) वर कॉल करा"
+        },
+        "detail": {
+          "en": "Call 1930 right away with the amount, date/time, UTR/transaction ID, and the recipient's UPI ID or account number.",
+          "hi": "राशि, तिथि/समय, UTR/ट्रांज़ैक्शन आईडी और प्राप्तकर्ता की UPI आईडी या खाता संख्या के साथ तुरंत 1930 पर कॉल करें।",
+          "mr": "रक्कम, तारीख/वेळ, UTR/व्यवहार आयडी आणि समोरच्याच्या UPI आयडी किंवा खाते क्रमांकासह लगेच 1930 वर कॉल करा."
+        }
+      },
+      {
+        "step": 3,
+        "title": {
+          "en": "File written complaint on cybercrime.gov.in",
+          "hi": "cybercrime.gov.in पर लिखित शिकायत दर्ज करें",
+          "mr": "cybercrime.gov.in वर लेखी तक्रार नोंदवा"
+        },
+        "detail": {
+          "en": "Upload screenshots of SMS/WhatsApp chats, payment receipts, caller numbers, and note your acknowledgement number.",
+          "hi": "SMS/व्हाट्सऐप चैट, भुगतान रसीद और कॉलर नंबर के स्क्रीनशॉट अपलोड करें और पावती संख्या सुरक्षित रखें।",
+          "mr": "SMS/व्हॉट्सअ‍ॅप चॅट, पेमेंट पावती आणि कॉलर नंबरचे स्क्रीनशॉट अपलोड करा आणि तक्रार क्रमांक जपून ठेवा."
+        }
+      },
+      {
+        "step": 4,
+        "title": {
+          "en": "Report the scam number on Sanchar Saathi (Chakshu)",
+          "hi": "संचार साथी (चक्षु) पर संदिग्ध नंबर की रिपोर्ट करें",
+          "mr": "संचार साथी (चक्षु) वर संशयास्पद नंबरची तक्रार द्या"
+        },
+        "detail": {
+          "en": "Visit sancharsaathi.gov.in to report suspected fraud calls/SMS so telecom authorities can disconnect the scammer line.",
+          "hi": "sancharsaathi.gov.in पर जाकर संदिग्ध कॉल/SMS की रिपोर्ट करें ताकि दूरसंचार विभाग वह नंबर बंद कर सके।",
+          "mr": "sancharsaathi.gov.in वर संशयास्पद कॉल/SMS नोंदवा जेणेकरून दूरसंचार विभाग तो नंबर बंद करू शकेल."
+        }
+      }
+    ],
+    "checklist": {
+      "en": [
+        "Transaction ID / UTR number and exact amount",
+        "Date and time of call and payment",
+        "Caller phone number(s) and screenshots (do NOT delete logs)",
+        "Your bank account / UPI handle and beneficiary UPI / account",
+        "TrustVoice session audit summary (codes & timestamps, no audio stored)"
+      ],
+      "hi": [
+        "ट्रांज़ैक्शन आईडी / UTR नंबर और सटीक राशि",
+        "कॉल और भुगतान की तारीख व समय",
+        "कॉलर का फोन नंबर और स्क्रीनशॉट (लॉग न मिटाएं)",
+        "आपका बैंक खाता / UPI और प्राप्तकर्ता का विवरण",
+        "TrustVoice सत्र ऑडिट सारांश (कोड और समय, ऑडियो सहेजा नहीं जाता)"
+      ],
+      "mr": [
+        "व्यवहार आयडी / UTR क्रमांक आणि नेमकी रक्कम",
+        "कॉल आणि पेमेंटची तारीख व वेळ",
+        "कॉलरचा फोन नंबर आणि स्क्रीनशॉट (लॉग डिलीट करू नका)",
+        "तुमचे बँक खाते / UPI आणि पैसे घेतलेल्याचा तपशील",
+        "TrustVoice सत्र ऑडिट सारांश (कोड आणि वेळा, ऑडिओ साठवला जात नाही)"
+      ]
+    }
+  }
+}

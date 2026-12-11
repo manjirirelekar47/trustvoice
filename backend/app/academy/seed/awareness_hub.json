@@ -1,0 +1,147 @@
+{
+  "version": "1.0.0",
+  "patterns": [
+    {
+      "id": "digital_arrest",
+      "cues": ["authority", "arrest_threat", "secrecy", "money"],
+      "title": {
+        "en": "Digital Arrest & Fake Police Video Calls",
+        "hi": "डिजिटल अरेस्ट और नकली पुलिस वीडियो कॉल",
+        "mr": "डिजिटल अरेस्ट आणि बनावट पोलीस व्हिडिओ कॉल"
+      },
+      "summary": {
+        "en": "Scammers pose as CBI, Customs, or Cyber Police over video calls, claim your Aadhaar/parcel is in trouble, isolate you from family, and demand a 'verification deposit'.",
+        "hi": "जालसाज़ वीडियो कॉल पर CBI, कस्टम या पुलिस बनकर आधार/पार्सल में अपराध का डर दिखाते हैं, परिवार से अलग करते हैं और 'वेरिफिकेशन राशि' मांगते हैं।",
+        "mr": "फसवणूक करणारे व्हिडिओ कॉलवर CBI, कस्टम किंवा पोलीस असल्याचे सांगून आधार/पार्सलची भीती दाखवतात, कुटुंबापासून वेगळे ठेवतात आणि 'पडताळणी रक्कम' मागतात."
+      },
+      "what_to_do": {
+        "en": "Real police never conduct arrests on video call or demand money to clear a case. Hang up, alert your Trusted Circle, and dial 1930.",
+        "hi": "असली पुलिस वीडियो कॉल पर गिरफ्तारी नहीं करती और न ही केस बंद करने को पैसे मांगती है। कॉल काटें, परिवार को बताएं और 1930 पर कॉल करें।",
+        "mr": "खरे पोलीस कधीही व्हिडिओ कॉलवर अटक करत नाहीत किंवा केस मिटवण्यासाठी पैसे मागत नाहीत. कॉल बंद करा, कुटुंबाला सांगा आणि 1930 वर कॉल करा."
+      }
+    },
+    {
+      "id": "family_emergency",
+      "cues": ["family_claim", "urgency", "secrecy", "money"],
+      "title": {
+        "en": "AI Voice Cloning & Family Emergency Scams",
+        "hi": "AI वॉइस क्लोनिंग और पारिवारिक आपातकाल घोटाला",
+        "mr": "AI व्हॉइस क्लोनिंग आणि कौटुंबिक आणीबाणी फसवणूक"
+      },
+      "summary": {
+        "en": "Only a few seconds of social media audio can clone a loved one's voice. Callers use an unknown number, cry about an accident/arrest, and demand immediate UPI transfer.",
+        "hi": "कुछ सेकंड के ऑडियो से अपनों की आवाज़ क्लोन हो सकती है। अनजान नंबर से दुर्घटना या गिरफ्तारी की बात कहकर तुरंत UPI ट्रांसफर मांगा जाता है।",
+        "mr": "काही सेकंदांच्या ऑडिओवरून आपल्या व्यक्तीचा आवाज क्लोन होऊ शकतो. अनोळखी नंबरवरून अपघात किंवा अटकेचे नाटक करून तातडीने UPI पैसे मागितले जातात."
+      },
+      "what_to_do": {
+        "en": "Verify the person, not just the voice! Ask for your offline family code word and call their saved number or Telegram Trusted Circle.",
+        "hi": "सिर्फ आवाज़ नहीं, व्यक्ति की पहचान जांचें! अपना पारिवारिक कोड वर्ड पूछें और उनके सेव नंबर या ट्रस्टेड सर्कल पर कॉल करें।",
+        "mr": "फक्त आवाज नाही, तर व्यक्तीची खात्री करा! तुमचा कौटुंबिक कोड वर्ड विचारा आणि त्यांच्या सेव्ह केलेल्या नंबरवर किंवा ट्रस्टेड सर्कलवर संपर्क साधा."
+      }
+    },
+    {
+      "id": "bank_otp",
+      "cues": ["authority", "urgency", "otp"],
+      "title": {
+        "en": "Bank KYC Expiry & OTP/PIN Deception",
+        "hi": "बैंक KYC समाप्ति और OTP/PIN धोखाधड़ी",
+        "mr": "बँक KYC मुदतवाढ आणि OTP/PIN फसवणूक"
+      },
+      "summary": {
+        "en": "Urgent calls or SMS warn that your bank account, SIM, or electricity will be cut within hours unless you share an OTP or click an unknown link.",
+        "hi": "तत्काल कॉल या SMS से चेतावनी दी जाती है कि OTP न देने या लिंक न खोलने पर बैंक खाता, सिम या बिजली बंद हो जाएगी।",
+        "mr": "तात्काळ कॉल किंवा SMS द्वारे धमकावले जाते की OTP न दिल्यास किंवा लिंक न उघडल्यास तुमचे बँक खाते, सिम किंवा वीज बंद होईल."
+      },
+      "what_to_do": {
+        "en": "Never share an OTP or PIN—even to 'cancel' a charge. Open your official bank app directly or visit your branch.",
+        "hi": "किसी लेनदेन को 'रद्द' करने के नाम पर भी OTP या पिन न बताएं। सीधे आधिकारिक बैंक ऐप खोलें या शाखा जाएं।",
+        "mr": "व्यवहार 'रद्द' करण्याच्या नावाखालीही कधीही OTP किंवा PIN देऊ नका. थेट अधिकृत बँक अ‍ॅप तपासा किंवा शाखेत जा."
+      }
+    },
+    {
+      "id": "courier_cash",
+      "cues": ["authority", "urgency", "cash_courier"],
+      "title": {
+        "en": "Courier / Customs & Cash Handover Frauds",
+        "hi": "कूरियर / कस्टम और नकद सुपुर्दगी घोटाला",
+        "mr": "कुरियर / कस्टम आणि रोख रक्कम फसवणूक"
+      },
+      "summary": {
+        "en": "Scammers bypass UPI warnings by sending a fake 'verification rider' to collect cash, gold, or parcels outside your home after threatening a customs seizure.",
+        "hi": "UPI चेतावनियों से बचने के लिए जालसाज़ कस्टम जब्ती का डर दिखाकर घर के बाहर नकद, सोना या पार्सल लेने नकली राइडर भेजते हैं।",
+        "mr": "UPI चे इशारे टाळण्यासाठी फसवणूक करणारे कस्टम जप्तीची भीती दाखवून घराबाहेर रोख, सोने किंवा पार्सल घेण्यासाठी बनावट रायडर पाठवतात."
+      },
+      "what_to_do": {
+        "en": "Never hand cash or valuables to any courier/agent for legal clearance. Pause, lock the door, and verify with family and 1930.",
+        "hi": "कानूनी क्लीयरेंस के नाम पर कभी किसी कूरियर/एजेंट को नकद या कीमती सामान न दें। रुकें और परिवार व 1930 से जांचें।",
+        "mr": "कायदेशीर क्लिअरन्सच्या नावाखाली कधीही कोणत्याही कुरियर/एजंटला रोख किंवा मौल्यवान वस्तू देऊ नका. थांबा आणि कुटुंब व 1930 कडून खात्री करा."
+      }
+    }
+  ],
+  "portals": [
+    {
+      "id": "helpline_1930",
+      "name": {
+        "en": "1930 National Cyber Crime Helpline",
+        "hi": "1930 राष्ट्रीय साइबर क्राइम हेल्पलाइन",
+        "mr": "1930 राष्ट्रीय सायबर गुन्हे हेल्पलाइन"
+      },
+      "url": "tel:1930",
+      "display_url": "Dial 1930 (24x7 Toll-Free)",
+      "description": {
+        "en": "Call immediately during the Golden Hour (first 60 minutes) to freeze stolen funds.",
+        "hi": "चुराए गए पैसे को फ्रीज़ करने के लिए पहले 60 मिनट (गोल्डन आवर) में तुरंत कॉल करें।",
+        "mr": "चोरीला गेलेली रक्कम गोठवण्यासाठी पहिल्या 60 मिनिटांत (गोल्डन अवर) लगेच कॉल करा."
+      },
+      "source": "Ministry of Home Affairs (I4C)"
+    },
+    {
+      "id": "cybercrime_portal",
+      "name": {
+        "en": "National Cyber Crime Reporting Portal",
+        "hi": "राष्ट्रीय साइबर क्राइम रिपोर्टिंग पोर्टल",
+        "mr": "राष्ट्रीय सायबर गुन्हे तक्रार पोर्टल"
+      },
+      "url": "https://cybercrime.gov.in",
+      "display_url": "https://cybercrime.gov.in",
+      "description": {
+        "en": "Official Government of India portal to file cyber fraud complaints and track case status.",
+        "hi": "साइबर धोखाधड़ी की शिकायत दर्ज करने और स्थिति ट्रैक करने का आधिकारिक भारत सरकार पोर्टल।",
+        "mr": "सायबर फसवणुकीची तक्रार नोंदवण्यासाठी आणि स्थिती तपासण्यासाठी भारत सरकारचे अधिकृत पोर्टल."
+      },
+      "source": "Ministry of Home Affairs, Government of India"
+    },
+    {
+      "id": "sanchar_saathi",
+      "name": {
+        "en": "Sanchar Saathi — Chakshu Fraud Reporting",
+        "hi": "संचार साथी — चक्षु धोखाधड़ी रिपोर्टिंग",
+        "mr": "संचार साथी — चक्षु फसवणूक तक्रार"
+      },
+      "url": "https://sancharsaathi.gov.in",
+      "display_url": "https://sancharsaathi.gov.in",
+      "description": {
+        "en": "Report suspected fraud calls, SMS, and WhatsApp impersonation messages even if no money was lost.",
+        "hi": "पैसे न जाने पर भी संदिग्ध धोखाधड़ी कॉल, SMS और व्हाट्सऐप संदेश की रिपोर्ट करें।",
+        "mr": "पैसे गेले नसले तरीही संशयास्पद फसव्या कॉल, SMS आणि व्हॉट्सअ‍ॅप मेसेजची तक्रार द्या."
+      },
+      "source": "Department of Telecommunications (DoT)"
+    },
+    {
+      "id": "india_code",
+      "name": {
+        "en": "India Code — Official Central Acts Portal",
+        "hi": "इंडिया कोड — आधिकारिक केंद्रीय अधिनियम पोर्टल",
+        "mr": "इंडिया कोड — अधिकृत केंद्रीय कायदे पोर्टल"
+      },
+      "url": "https://www.indiacode.nic.in/",
+      "display_url": "https://www.indiacode.nic.in/",
+      "description": {
+        "en": "Authoritative digital repository of Indian statutes including the IT Act, 2000 and BNS, 2023.",
+        "hi": "IT अधिनियम, 2000 और BNS, 2023 सहित भारतीय कानूनों का आधिकारिक डिजिटल संग्रह।",
+        "mr": "IT कायदा 2000 आणि BNS 2023 यांसह भारतीय कायद्यांचे अधिकृत डिजिटल भांडार."
+      },
+      "source": "Legislative Department, Ministry of Law and Justice"
+    }
+  ]
+}

@@ -1,5 +1,93 @@
 {
   "nav": "अकादमी",
   "title": "स्कैम ड्रिल अकादमी",
-  "subtitle": "कदम उठाने से पहले रुकने का अभ्यास करें: ड्रिल्स, जागरूकता केंद्र, आपके अधिकार और 1930 हेल्पलाइन गाइड।"
+  "subtitle": "कदम उठाने से पहले रुकने का अभ्यास करें: ड्रिल्स, जागरूकता केंद्र, आपके अधिकार और 1930 हेल्पलाइन गाइड।",
+  "tabs": {
+    "drills": "स्कैम ड्रिल्स",
+    "quiz": "सुरक्षा क्विज़",
+    "hub": "जागरूकता केंद्र",
+    "rights": "अधिकार व 1930"
+  },
+  "overview": {
+    "safetyScore": "सुरक्षा स्कोर",
+    "pauseRate": "रुकने की दर",
+    "avgVerify": "औसत जांच समय",
+    "safeStreak": "सुरक्षित क्रम",
+    "difficulty": "कठिनाई स्तर",
+    "startRecommended": "सुझाया गया ड्रिल शुरू करें",
+    "resetProgress": "अभ्यास इतिहास रीसेट करें",
+    "noData": "अभी नहीं",
+    "runsCount": "{{count}} ड्रिल अभ्यास",
+    "levelLabel": "स्तर {{level}}"
+  },
+  "drills": {
+    "heading": "इंटरैक्टिव स्कैम ड्रिल्स (2 कॉल, 2 SMS)",
+    "recommendedBadge": "स्मार्ट सुझाव",
+    "channelCall": "कॉल सिमुलेशन",
+    "channelSms": "SMS सिमुलेशन",
+    "startDrill": "ड्रिल शुरू करें",
+    "runningTimer": "जांच का समय",
+    "readAloud": "सुनें",
+    "stopAudio": "रोकें",
+    "stepFlagsTitle": "1. आपने कौन-से खतरे के संकेत पहचाने?",
+    "stepFlagsHint": "इस कॉल या संदेश में मौजूद सभी चेतावनी संकेत चुनें।",
+    "stepActionTitle": "2. अपना कदम चुनें",
+    "submitAction": "निर्णय सबमिट करें",
+    "backToList": "सभी ड्रिल्स",
+    "runNext": "सुझाया गया अगला ड्रिल चलाएं",
+    "adaptiveBannerMissed": "अनुकूलित सुझाव: छूटे हुए संकेतों पर केंद्रित",
+    "adaptiveBannerEscalated": "अनुकूलित सुझाव: 2+ सुरक्षित अभ्यास पूरे — स्तर {{level}} पर बढ़ाया गया",
+    "adaptiveBannerStarter": "शुरुआती अभ्यास सुझाव",
+    "resultTitle": "ड्रिल परिणाम",
+    "pausedLabel": "कार्रवाई से पहले रुके",
+    "yes": "हाँ",
+    "no": "नहीं",
+    "timeToVerifyLabel": "जांच में लगा समय",
+    "missedFlagsLabel": "छूटे हुए खतरे के संकेत",
+    "noneMissed": "कोई नहीं — आपने सभी संकेत पहचान लिए!",
+    "scoreLabel": "सुरक्षा स्कोर",
+    "breakdownTitle": "स्कोर विवरण",
+    "breakdownBase": "प्रारंभिक स्कोर",
+    "breakdownPayOtp": "बिना जांचे भुगतान या OTP साझा किया",
+    "breakdownSlow": "जांच में 60 सेकंड से अधिक समय लगा",
+    "breakdownMissed": "छूटे हुए संकेत (-5 प्रत्येक)",
+    "breakdownSeparate": "अलग माध्यम से पुष्टि की",
+    "recentHistory": "हालिया ड्रिल अभ्यास"
+  },
+  "quiz": {
+    "heading": "स्कैम जागरूकता क्विज़ (प्रति राउंड 5 प्रश्न)",
+    "bankInfo": "{{total}} प्रश्नों के ऑफ़लाइन संग्रह से",
+    "startNewRound": "नया 5-प्रश्न राउंड शुरू करें",
+    "submitQuiz": "उत्तर जांचें",
+    "questionProgress": "प्रश्न {{current}} / {{total}}",
+    "scoreSummary": "आपका स्कोर: {{correct}} / {{total}} ({{pct}}%)",
+    "correct": "सही",
+    "incorrect": "समीक्षा करें",
+    "answerAllPrompt": "सबमिट करने से पहले कृपया सभी 5 प्रश्नों के उत्तर दें।"
+  },
+  "hub": {
+    "heading": "ऑफ़लाइन जागरूकता केंद्र",
+    "patternsTitle": "सामान्य स्कैम तरीके",
+    "whatToDo": "क्या करें",
+    "portalsTitle": "सत्यापित सरकारी पोर्टल",
+    "sourceLabel": "स्रोत",
+    "glossaryTitle": "खतरे के संकेतों की सूची"
+  },
+  "rights": {
+    "heading": "अपने अधिकार जानें और 1930 गोल्डन-आवर गाइड",
+    "lawsTitle": "भारतीय कानूनी सुरक्षा (इंडिया कोड)",
+    "punishment": "दंड",
+    "statutoryText": "मूल कानूनी पाठ",
+    "plainSummary": "यह आपकी रक्षा कैसे करता है",
+    "viewSource": "इंडिया कोड पर देखें",
+    "call1930Btn": "1930 हेल्पलाइन पर कॉल करें",
+    "reportOnlineBtn": "cybercrime.gov.in खोलें",
+    "chakshuBtn": "चक्षु पर संदिग्ध कॉल रिपोर्ट करें",
+    "stepsTitle": "गोल्डन-आवर कार्य योजना (कदम-दर-कदम)",
+    "checklistTitle": "तैयार रखने योग्य प्रमाण सूची"
+  },
+  "common": {
+    "loading": "ऑफ़लाइन अकादमी डेटा लोड हो रहा है...",
+    "error": "अकादमी डेटा लोड नहीं हो सका। कृपया सुनिश्चित करें कि बैकएंड सर्वर चल रहा है।"
+  }
 }
