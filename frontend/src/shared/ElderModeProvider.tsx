@@ -10,7 +10,8 @@ const ElderModeContext = createContext<ElderModeContextValue | null>(null);
 const STORAGE_KEY = 'trustvoice.elderMode';
 
 /**
- * Frozen ElderModeProvider: toggles `.elder-mode` on `<html>` for 20px+ high-contrast UI.
+ * Frozen ElderModeProvider: toggles `.elder-mode` on `<html>` and `<body>`
+ * so base typography scales to 20px+, contrast strengthens, and touch targets reach 52px+.
  */
 export function ElderModeProvider({ children }: { children: React.ReactNode }) {
   const [elderMode, setElderMode] = useState<boolean>(() => {
@@ -24,6 +25,8 @@ export function ElderModeProvider({ children }: { children: React.ReactNode }) {
   useEffect(() => {
     const root = document.documentElement;
     root.classList.toggle('elder-mode', elderMode);
+    root.dataset.elderMode = elderMode ? 'on' : 'off';
+    document.body.classList.toggle('elder-mode', elderMode);
     try {
       window.localStorage.setItem(STORAGE_KEY, String(elderMode));
     } catch {

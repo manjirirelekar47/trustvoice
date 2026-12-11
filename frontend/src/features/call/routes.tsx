@@ -1,44 +1,36 @@
 import type { FeatureRoute } from '../../shared';
-import { CirclePage } from './CirclePage';
-import { HomePage } from './HomePage';
-import { LiveCallPage } from './LiveCallPage';
-import { QuickCheckPage } from './QuickCheckPage';
-import { VerifyCallPage } from './VerifyCallPage';
+import { FamilySimulatorPage } from './pages/FamilySimulatorPage';
+import { LiveCallPage } from './pages/LiveCallPage';
+import { QuickCheckPage } from './pages/QuickCheckPage';
+import { TrustedCirclePage } from './pages/TrustedCirclePage';
 
 export const routes: FeatureRoute[] = [
   {
     path: '/',
-    labelKey: 'navHome',
+    labelKey: 'nav',
     ns: 'call',
     order: 1,
-    element: <HomePage />,
-  },
-  {
-    path: '/live',
-    labelKey: 'navLive',
-    ns: 'call',
-    order: 2,
     element: <LiveCallPage />,
   },
   {
     path: '/quick-check',
-    labelKey: 'quick.title',
+    labelKey: 'actions.quickCheck',
     ns: 'call',
-    order: 3,
+    order: 10,
     element: <QuickCheckPage />,
   },
   {
-    path: '/verify',
-    labelKey: 'navVerify',
+    path: '/circle',
+    labelKey: 'circle.title',
     ns: 'call',
-    order: 4,
-    element: <VerifyCallPage />,
+    order: 11,
+    element: <TrustedCirclePage />,
   },
   {
-    path: '/circle',
-    labelKey: 'navCircle',
+    path: '/family',
+    labelKey: 'familySim.title',
     ns: 'call',
-    order: 5,
-    element: <CirclePage />,
+    order: 12,
+    element: <FamilySimulatorPage />,
   },
 ];
