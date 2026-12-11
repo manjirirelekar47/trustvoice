@@ -40,6 +40,9 @@
     "difficulty": "Difficulty",
     "startRecommended": "Start Recommended Drill",
     "resetProgress": "Reset Practice History",
+    "confirmResetPrompt": "Clear all saved drill runs and quiz scores?",
+    "confirmResetYes": "Yes, Reset",
+    "confirmResetCancel": "Cancel",
     "noData": "Not yet",
     "runsCount": "{{count}} drill runs",
     "levelLabel": "Level {{level}}"

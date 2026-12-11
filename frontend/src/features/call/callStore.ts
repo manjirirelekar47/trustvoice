@@ -201,19 +201,19 @@ function loadInitialContacts(): TrustedContact[] {
   ];
 }
 
-const DEFAULT_ASSESSMENT: CallAssessment = {
+export const EMPTY_ASSESSMENT: CallAssessment = {
   source: 'none',
-  level: 'caution',
-  score: 0.34,
-  confidence: 0.72,
-  reasons: ['urgency', 'secrecy'],
-  stageIndex: 3,
-  stageScript: 'family_emergency',
+  level: 'low',
+  score: 0,
+  confidence: 0,
+  reasons: [],
+  stageIndex: 0,
+  stageScript: null,
   transcript: '',
   lanes: {
-    audio: { score: 0.1, reliability: 0.35 },
-    conversation: { score: 0.48, reliability: 0.85 },
-    context: { score: 0.3, reliability: 1.0 },
+    audio: { score: 0, reliability: 0 },
+    conversation: { score: 0, reliability: 0 },
+    context: { score: 0, reliability: 0 },
   },
 };
 
@@ -224,6 +224,7 @@ interface CallStoreState {
   codewordConfigured: boolean;
   assessment: CallAssessment;
   setAssessment: (assessment: CallAssessment) => void;
+  resetAssessment: () => void;
   addContact: (contact: Omit<TrustedContact, 'id' | 'verified' | 'lastReply'>) => void;
   removeContact: (id: string) => void;
   updateContactReply: (id: string, reply: TrustedContact['lastReply']) => void;
@@ -235,9 +236,10 @@ interface CallStoreState {
 export const useCallStore = create<CallStoreState>((set) => ({
   contacts: loadInitialContacts(),
   codewordConfigured: false,
-  assessment: DEFAULT_ASSESSMENT,
+  assessment: EMPTY_ASSESSMENT,
 
   setAssessment: (assessment) => set({ assessment }),
+  resetAssessment: () => set({ assessment: EMPTY_ASSESSMENT }),
 
   addContact: (contact) =>
     set((state) => {

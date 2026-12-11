@@ -40,6 +40,9 @@
     "difficulty": "काठिण्य पातळी",
     "startRecommended": "शिफारस केलेला ड्रिल सुरू करा",
     "resetProgress": "सराव इतिहास पुसून टाका",
+    "confirmResetPrompt": "सर्व जतन केलेले ड्रिल आणि प्रश्नमंजुषा गुण पुसून टाकायचे का?",
+    "confirmResetYes": "होय, पुसून टाका",
+    "confirmResetCancel": "रद्द करा",
     "noData": "अद्याप नाही",
     "runsCount": "{{count}} ड्रिल सराव",
     "levelLabel": "पातळी {{level}}"

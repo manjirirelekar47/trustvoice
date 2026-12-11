@@ -47,12 +47,12 @@ const SCENARIOS: ScenarioDef[] = [
     id: 'genuine_hospital',
     labelKey: 'live.scenarioGenuine',
     script: 'genuine_urgent',
-    cues: ['urgency'],
+    cues: ['urgency', 'family_claim'],
     contextKeys: ['unknown_number'],
     audioScore: 0.12,
     audioRel: 0.4,
     lines: [
-      'Hello, calling from Deenanath Hospital reception. Your relative is in OPD room 4, please come when convenient.',
+      'Hello, calling from Deenanath Hospital regarding your relative in OPD room 4. Please come when able.',
     ],
   },
 ];
@@ -83,18 +83,50 @@ const RISK_STYLES: Record<
   },
 };
 
+const WORKLET_CODE = `
+class Pcm16WorkletProcessor extends AudioWorkletProcessor {
+  constructor() {
+    super();
+    this._buffer = [];
+    this._ratio = sampleRate / 16000;
+    this._phase = 0;
+  }
+  process(inputs) {
+    const input = inputs[0];
+    if (!input || !input[0]) return true;
+    const ch = input[0];
+    while (this._phase < ch.length) {
+      const idx = Math.floor(this._phase);
+      const sample = Math.max(-1, Math.min(1, ch[idx]));
+      this._buffer.push(sample < 0 ? sample * 0x8000 : sample * 0x7FFF);
+      this._phase += this._ratio;
+    }
+    this._phase -= ch.length;
+    while (this._buffer.length >= 1600) {
+      const frame = new Int16Array(this._buffer.splice(0, 1600));
+      this.port.postMessage(frame.buffer, [frame.buffer]);
+    }
+    return true;
+  }
+}
+registerProcessor('pcm16-16khz-processor', Pcm16WorkletProcessor);
+`;
+
 export function LiveCallPage() {
   const { t, i18n } = useTranslation('call');
   const { elderMode } = useElderMode();
   const navigate = useNavigate();
 
-  const { assessment, setAssessment } = useCallStore();
+  const { assessment, setAssessment, resetAssessment } = useCallStore();
   const [listening, setListening] = useState(false);
   const [elapsedSec, setElapsedSec] = useState(0);
   const [wsConnected, setWsConnected] = useState(false);
 
   const wsRef = useRef<TrustVoiceWsClient | null>(null);
+  const wsConnectedRef = useRef(false);
   const streamRef = useRef<MediaStream | null>(null);
+  const audioCtxRef = useRef<AudioContext | null>(null);
+  const workletUrlRef = useRef<string | null>(null);
   const scenarioTimersRef = useRef<number[]>([]);
 
   const clearTimers = () => {
@@ -102,6 +134,19 @@ export function LiveCallPage() {
       window.clearTimeout(id);
     }
     scenarioTimersRef.current = [];
+  };
+
+  const stopAudioPipeline = () => {
+    if (audioCtxRef.current) {
+      void audioCtxRef.current.close();
+      audioCtxRef.current = null;
+    }
+    if (workletUrlRef.current) {
+      URL.revokeObjectURL(workletUrlRef.current);
+      workletUrlRef.current = null;
+    }
+    streamRef.current?.getTracks().forEach((tr) => tr.stop());
+    streamRef.current = null;
   };
 
   useEffect(() => {
@@ -114,7 +159,7 @@ export function LiveCallPage() {
     return () => {
       clearTimers();
       wsRef.current?.disconnect();
-      streamRef.current?.getTracks().forEach((tr) => tr.stop());
+      stopAudioPipeline();
     };
   }, []);
 
@@ -122,10 +167,30 @@ export function LiveCallPage() {
     clearTimers();
     wsRef.current?.disconnect();
     wsRef.current = null;
-    streamRef.current?.getTracks().forEach((tr) => tr.stop());
-    streamRef.current = null;
+    wsConnectedRef.current = false;
+    stopAudioPipeline();
     setListening(false);
     setWsConnected(false);
+  };
+
+  const attachAudioWorklet = async (stream: MediaStream) => {
+    if (typeof AudioContext === 'undefined' || !('audioWorklet' in AudioContext.prototype)) {
+      return;
+    }
+    const ctx = new AudioContext();
+    audioCtxRef.current = ctx;
+    const blob = new Blob([WORKLET_CODE], { type: 'application/javascript' });
+    const url = URL.createObjectURL(blob);
+    workletUrlRef.current = url;
+    await ctx.audioWorklet.addModule(url);
+    const source = ctx.createMediaStreamSource(stream);
+    const node = new AudioWorkletNode(ctx, 'pcm16-16khz-processor');
+    node.port.onmessage = (event: MessageEvent<ArrayBuffer>) => {
+      if (wsConnectedRef.current && event.data instanceof ArrayBuffer) {
+        wsRef.current?.sendAudioFrame(event.data);
+      }
+    };
+    source.connect(node);
   };
 
   const startLiveCheck = async () => {
@@ -147,7 +212,7 @@ export function LiveCallPage() {
             reasons: ev.reasons.map((r) => r.code),
             stageIndex: ev.stage.index,
             stageScript: ev.stage.script,
-            transcript: assessment.transcript,
+            transcript: useCallStore.getState().assessment.transcript,
             lanes: ev.lanes,
           });
         } else if (ev.type === 'transcript.partial') {
@@ -159,6 +224,7 @@ export function LiveCallPage() {
         }
       },
       (connected) => {
+        wsConnectedRef.current = connected;
         setWsConnected(connected);
         if (connected) {
           client.startSession({
@@ -167,6 +233,17 @@ export function LiveCallPage() {
             local_time: new Date().toISOString(),
           });
           client.sendAudioConfig();
+          setAssessment(
+            evaluateDeterministicRisk({
+              cues: [],
+              contextKeys: [],
+              audioScore: 0.05,
+              audioReliability: 0.35,
+              convReliability: 0.35,
+              source: 'live_ws',
+              transcript: '',
+            }),
+          );
         }
       },
     );
@@ -174,6 +251,7 @@ export function LiveCallPage() {
     try {
       client.connect();
     } catch {
+      wsConnectedRef.current = false;
       setWsConnected(false);
     }
 
@@ -183,22 +261,25 @@ export function LiveCallPage() {
           audio: { channelCount: 1, echoCancellation: false, noiseSuppression: false },
         });
         streamRef.current = stream;
+        await attachAudioWorklet(stream);
       }
     } catch {
-      // Mic denied or unavailable; demo mode remains available
+      // Mic denied or unavailable; demo scenarios remain available
     }
 
-    setAssessment(
-      evaluateDeterministicRisk({
-        cues: [],
-        contextKeys: [],
-        audioScore: 0.05,
-        audioReliability: 0.35,
-        convReliability: 0.35,
-        source: wsConnected ? 'live_ws' : 'live_demo',
-        transcript: '',
-      }),
-    );
+    if (!wsConnectedRef.current) {
+      setAssessment(
+        evaluateDeterministicRisk({
+          cues: [],
+          contextKeys: [],
+          audioScore: 0.05,
+          audioReliability: 0.35,
+          convReliability: 0.35,
+          source: 'live_demo',
+          transcript: '',
+        }),
+      );
+    }
   };
 
   const runScenario = (sc: ScenarioDef) => {
@@ -239,14 +320,18 @@ export function LiveCallPage() {
       ? t('live.riskLowLimited')
       : t(`live.risk${assessment.level.charAt(0).toUpperCase()}${assessment.level.slice(1)}`);
 
-  const summaryKey = `live.summary${assessment.level.charAt(0).toUpperCase()}${assessment.level.slice(1)}`;
+  const summaryKey =
+    assessment.level === 'low' && assessment.reasons.length > 0
+      ? 'live.summaryLowWithCues'
+      : `live.summary${assessment.level.charAt(0).toUpperCase()}${assessment.level.slice(1)}`;
+
   const style = RISK_STYLES[assessment.level];
   const bodyCls = elderMode ? 'text-base leading-relaxed' : 'text-sm';
   const metaCls = elderMode ? 'text-base font-medium' : 'text-xs font-medium';
 
   return (
     <div className="mx-auto max-w-3xl space-y-4">
-      {/* Top Status Strip matching Image 2 */}
+      {/* Top Status Strip */}
       <div className="tv-card flex flex-wrap items-center justify-between gap-3 rounded-2xl border border-[#E5E7EB] bg-white px-4 py-3.5 shadow-sm">
         <div className="flex items-center gap-3">
           <button
@@ -308,7 +393,7 @@ export function LiveCallPage() {
         </div>
       </div>
 
-      {/* Main Risk Card matching Image 2 */}
+      {/* Main Risk Card */}
       <section className={`tv-card space-y-3 rounded-3xl border p-5 shadow-sm ${style.card}`}>
         <div className="flex flex-wrap items-center justify-between gap-2">
           <h2 className={`text-xl font-extrabold ${style.title}`}>{levelLabel}</h2>
@@ -338,14 +423,14 @@ export function LiveCallPage() {
       {/* 4-Step Stage Tracker */}
       <div className="tv-card space-y-2 rounded-2xl border border-[#E5E7EB] bg-white p-4 shadow-sm">
         <div className={`font-bold text-[#0C2D57] ${bodyCls}`}>
-          {t('live.stageFormat', { index: Math.max(1, assessment.stageIndex), total: 4 })}
+          {t('live.stageFormat', { index: assessment.stageIndex, total: 4 })}
         </div>
         <div className="grid grid-cols-4 gap-2">
           {[1, 2, 3, 4].map((step) => (
             <div
               key={step}
               className={`h-2.5 rounded-full transition-all ${
-                step <= Math.max(1, assessment.stageIndex) ? 'bg-[#00A99D]' : 'bg-[#E5E7EB]'
+                step <= assessment.stageIndex ? 'bg-[#00A99D]' : 'bg-[#E5E7EB]'
               }`}
             />
           ))}
@@ -359,11 +444,11 @@ export function LiveCallPage() {
             <span className="h-2.5 w-2.5 rounded-full bg-[#E53935]" />
             <span className={`font-bold text-[#0C2D57] ${bodyCls}`}>{t('live.transcriptTitle')}</span>
           </div>
-          <span className={`rounded-full bg-[#FFF7EC] px-2.5 py-0.5 text-[#0C2D57]/75 border border-[#E5E7EB] ${elderMode ? 'text-base' : 'text-xs'}`}>
+          <span className={`rounded-full border border-[#E5E7EB] bg-[#FFF7EC] px-2.5 py-0.5 text-[#0C2D57]/75 ${elderMode ? 'text-base' : 'text-xs'}`}>
             {t('live.transcriptTemp')}
           </span>
         </div>
-        <p className={`rounded-xl bg-[#FFFDF8] p-3 font-medium text-[#0C2D57] border border-[#E5E7EB] ${bodyCls}`}>
+        <p className={`rounded-xl border border-[#E5E7EB] bg-[#FFFDF8] p-3 font-medium text-[#0C2D57] ${bodyCls}`}>
           {assessment.transcript ? `“${assessment.transcript}”` : t('live.transcriptPlaceholder')}
         </p>
       </div>
@@ -391,6 +476,7 @@ export function LiveCallPage() {
           type="button"
           onClick={() => {
             stopListening();
+            resetAssessment();
             navigate('/');
           }}
           className={`rounded-2xl border border-[#E53935]/50 bg-white px-5 py-3.5 font-bold text-[#E53935] transition hover:bg-red-50 ${

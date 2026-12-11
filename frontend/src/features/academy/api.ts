@@ -48,5 +48,18 @@ export const academyApi = {
   getRights: (lang: string) =>
     apiClient.get<RightsResponse>(`/api/academy/rights?lang=${langParam(lang)}`),
 
-  resetProgress: () => apiClient.post<{ status: string }>('/api/academy/reset'),
+  resetProgress: async () => {
+    const res = await fetch('/api/academy/reset', {
+      method: 'POST',
+      headers: {
+        'Content-Type': 'application/json',
+        'X-Confirm-Reset': 'true',
+      },
+      body: JSON.stringify({ confirm: 'RESET_ACADEMY' }),
+    });
+    if (!res.ok) {
+      throw new Error(`HTTP ${res.status}`);
+    }
+    return (await res.json()) as { status: string };
+  },
 };

@@ -19,6 +19,7 @@ export function CirclePage() {
   const [name, setName] = useState('');
   const [relation, setRelation] = useState('');
   const [handle, setHandle] = useState('');
+  const [contactError, setContactError] = useState<string | null>(null);
   const [newCodeword, setNewCodeword] = useState('');
   const [codeSaved, setCodeSaved] = useState(false);
   const [codeError, setCodeError] = useState<string | null>(null);
@@ -29,7 +30,11 @@ export function CirclePage() {
   }, [refreshCodewordStatus]);
 
   const handleAddContact = () => {
-    if (!name.trim() || !handle.trim()) return;
+    if (!name.trim() || !handle.trim()) {
+      setContactError(t('circle.contactIncompleteError'));
+      return;
+    }
+    setContactError(null);
     addContact({
       name: name.trim(),
       relation: relation.trim() || 'Family',
@@ -60,9 +65,6 @@ export function CirclePage() {
 
   const handlePing = (id: string) => {
     updateContactReply(id, 'waiting');
-    window.setTimeout(() => {
-      updateContactReply(id, 'yes');
-    }, 1200);
   };
 
   const bodyCls = elderMode ? 'text-base leading-relaxed' : 'text-sm';
@@ -115,24 +117,47 @@ export function CirclePage() {
 
               <div className="flex flex-wrap items-center gap-2">
                 {c.lastReply === 'waiting' ? (
-                  <span className={`rounded-xl bg-[#FEF3C7] px-3 py-2 font-semibold text-[#92400E] ${metaCls}`}>
-                    {t('circle.pingWaiting')}
-                  </span>
+                  <>
+                    <span className={`rounded-xl bg-[#FEF3C7] px-3 py-2 font-semibold text-[#92400E] ${metaCls}`}>
+                      {t('circle.pingWaiting')}
+                    </span>
+                    <button
+                      type="button"
+                      onClick={() => updateContactReply(c.id, 'yes')}
+                      className={`rounded-xl bg-[#1E7A4B] px-3 py-2 font-bold text-white hover:bg-[#16603B] ${metaCls}`}
+                    >
+                      {t('circle.pingSimYes')}
+                    </button>
+                    <button
+                      type="button"
+                      onClick={() => updateContactReply(c.id, 'no')}
+                      className={`rounded-xl bg-[#E53935] px-3 py-2 font-bold text-white hover:bg-[#C62828] ${metaCls}`}
+                    >
+                      {t('circle.pingSimNo')}
+                    </button>
+                  </>
                 ) : c.lastReply === 'yes' ? (
                   <span className={`rounded-xl bg-[#E8F6EE] px-3 py-2 font-bold text-[#1E7A4B] ${metaCls}`}>
                     ✓ {t('circle.pingConfirmed')}
                   </span>
+                ) : c.lastReply === 'no' ? (
+                  <span className={`rounded-xl bg-[#FEE2E2] px-3 py-2 font-bold text-[#991B1B] ${metaCls}`}>
+                    ✕ {t('circle.pingAlert')}
+                  </span>
                 ) : null}
 
-                <button
-                  type="button"
-                  onClick={() => handlePing(c.id)}
-                  className={`rounded-xl bg-[#00A99D] px-3.5 py-2 font-bold text-white hover:bg-[#008F84] ${
-                    elderMode ? 'text-base min-h-[48px]' : 'text-xs sm:text-sm'
-                  }`}
-                >
-                  {t('circle.pingBtn')}
-                </button>
+                {c.lastReply !== 'waiting' ? (
+                  <button
+                    type="button"
+                    onClick={() => handlePing(c.id)}
+                    className={`rounded-xl bg-[#00A99D] px-3.5 py-2 font-bold text-white hover:bg-[#008F84] ${
+                      elderMode ? 'text-base min-h-[48px]' : 'text-xs sm:text-sm'
+                    }`}
+                  >
+                    {t('circle.pingBtn')}
+                  </button>
+                ) : null}
+
                 {contacts.length > 1 ? (
                   <button
                     type="button"
@@ -159,7 +184,10 @@ export function CirclePage() {
           <input
             type="text"
             value={name}
-            onChange={(e) => setName(e.target.value)}
+            onChange={(e) => {
+              setName(e.target.value);
+              if (contactError) setContactError(null);
+            }}
             placeholder={t('circle.namePlaceholder')}
             className={`rounded-xl border border-[#E5E7EB] bg-[#FFFDF8] px-3.5 py-2.5 font-medium text-[#0C2D57] ${
               elderMode ? 'text-base min-h-[52px]' : 'text-sm'
@@ -177,13 +205,21 @@ export function CirclePage() {
           <input
             type="text"
             value={handle}
-            onChange={(e) => setHandle(e.target.value)}
+            onChange={(e) => {
+              setHandle(e.target.value);
+              if (contactError) setContactError(null);
+            }}
             placeholder={t('circle.phonePlaceholder')}
             className={`rounded-xl border border-[#E5E7EB] bg-[#FFFDF8] px-3.5 py-2.5 font-medium text-[#0C2D57] ${
               elderMode ? 'text-base min-h-[52px]' : 'text-sm'
             }`}
           />
         </div>
+        {contactError ? (
+          <div className={`rounded-xl border border-[#E53935]/40 bg-[#FEE2E2] p-3 font-semibold text-[#991B1B] ${bodyCls}`}>
+            {contactError}
+          </div>
+        ) : null}
         <button
           type="button"
           onClick={handleAddContact}
