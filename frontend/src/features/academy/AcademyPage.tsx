@@ -17,6 +17,7 @@ import { HubTab } from './HubTab';
 import { QuizTab } from './QuizTab';
 import { RightsTab } from './RightsTab';
 import { academyApi } from './api';
+import trustVoiceLogo from './assets/trustvoice-logo.jpg';
 import type {
   AcademyOverview,
   AcademyTab,
@@ -98,7 +99,7 @@ export function AcademyPage() {
 
   if (errorMsg || !overview || !drillsData || !hubData || !rightsData) {
     return (
-      <Card className={`border-red-300 bg-red-50 text-red-900 ${bodyCls}`}>
+      <Card className={`border-[#E53935]/40 bg-[#FEE2E2] text-[#991B1B] ${bodyCls}`}>
         {errorMsg ?? t('common.error')}
       </Card>
     );
@@ -106,19 +107,23 @@ export function AcademyPage() {
 
   return (
     <div className="flex flex-col gap-6 lg:flex-row lg:items-start">
-      {/* Left Sidebar Navigation matching TrustVoice reference UI */}
-      <aside className="w-full shrink-0 space-y-4 rounded-2xl border border-teal-200/70 bg-gradient-to-b from-teal-50/60 via-white to-white p-4 shadow-sm lg:sticky lg:top-4 lg:w-64">
-        <div className="flex items-center gap-2.5 border-b border-teal-100 pb-3">
-          <div className="flex h-10 w-10 items-center justify-center rounded-xl bg-teal-600 text-white shadow-sm">
-            <ShieldCheckIcon className="h-6 w-6" />
+      {/* Left Sidebar Navigation */}
+      <aside className="tv-card w-full shrink-0 space-y-4 rounded-3xl border border-[#E5E7EB] bg-white p-4 shadow-sm lg:sticky lg:top-20 lg:w-64">
+        <div className="space-y-2.5 border-b border-[#E5E7EB] pb-3.5">
+          <div className="overflow-hidden rounded-xl border border-[#E5E7EB] bg-white px-3 py-2">
+            <img
+              src={trustVoiceLogo}
+              alt="TrustVoice — Detect, Prevent, Stay Safe"
+              className="h-auto w-full object-contain"
+            />
           </div>
-          <div>
-            <div className={`font-bold text-slate-950 ${elderMode ? 'text-lg' : 'text-sm'}`}>
+          <div className="flex items-center justify-between px-1">
+            <span className={`font-extrabold text-[#0C2D57] ${elderMode ? 'text-base' : 'text-xs'}`}>
               {t('title')}
-            </div>
-            <div className={elderMode ? 'text-base text-teal-800' : 'text-xs text-teal-700'}>
+            </span>
+            <span className={`rounded-full bg-[#DFF7F4] px-2.5 py-0.5 font-bold text-[#0C2D57] ${elderMode ? 'text-base' : 'text-[11px]'}`}>
               {t('overview.levelLabel', { level: overview.recommended_difficulty })}
-            </div>
+            </span>
           </div>
         </div>
 
@@ -139,30 +144,30 @@ export function AcademyPage() {
                   }
                   setActiveTab(item.id);
                 }}
-                className={`flex items-center gap-3 rounded-xl px-3.5 py-2.5 text-left font-semibold transition ${
+                className={`flex items-center gap-3 rounded-xl px-3.5 py-2.5 text-left font-bold transition ${
                   active
-                    ? 'bg-gradient-to-r from-teal-700 to-teal-500 text-white shadow-sm'
-                    : 'text-slate-700 hover:bg-teal-50 hover:text-teal-900'
+                    ? 'bg-[#00A99D] text-white shadow-sm'
+                    : 'text-[#0C2D57] hover:bg-[#DFF7F4]/60'
                 } ${elderMode ? 'text-base min-h-[48px]' : 'text-sm'}`}
               >
-                <span className={active ? 'text-white' : 'text-teal-700'}>{item.icon}</span>
+                <span className={active ? 'text-white' : 'text-[#00A99D]'}>{item.icon}</span>
                 <span>{item.label}</span>
               </button>
             );
           })}
         </nav>
 
-        {/* Bottom "Your Safety, Our Priority" footer card */}
-        <div className="hidden rounded-2xl border border-teal-200/70 bg-teal-50/70 p-3.5 lg:block">
+        {/* Bottom tagline card */}
+        <div className="hidden rounded-2xl border border-[#00A99D]/25 bg-[#DFF7F4]/70 p-3.5 lg:block">
           <div className="flex items-center gap-2.5">
-            <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-white text-teal-700 shadow-sm">
+            <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-white text-[#1E7A4B] shadow-sm">
               <ShieldCheckIcon className="h-5 w-5" />
             </div>
             <div>
-              <div className={`font-bold text-slate-900 ${elderMode ? 'text-base' : 'text-xs'}`}>
+              <div className={`font-bold text-[#0C2D57] ${elderMode ? 'text-base' : 'text-xs'}`}>
                 {t('sidebar.tagline')}
               </div>
-              <div className={elderMode ? 'text-base text-slate-700' : 'text-[11px] text-slate-600'}>
+              <div className={elderMode ? 'text-base text-[#0C2D57]/80' : 'text-[11px] text-[#0C2D57]/75'}>
                 {t('sidebar.subtag')}
               </div>
             </div>
@@ -171,7 +176,7 @@ export function AcademyPage() {
             <button
               type="button"
               onClick={() => void handleReset()}
-              className={`mt-3 w-full rounded-lg border border-teal-200 bg-white px-3 py-1.5 font-semibold text-teal-900 hover:bg-teal-100 ${
+              className={`mt-3 w-full rounded-lg border border-[#E5E7EB] bg-white px-3 py-1.5 font-bold text-[#0C2D57] hover:bg-[#FFF7EC] ${
                 elderMode ? 'text-base min-h-[44px]' : 'text-xs'
               }`}
             >
