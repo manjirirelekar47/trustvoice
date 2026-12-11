@@ -5,6 +5,7 @@ from __future__ import annotations
 import asyncio
 import importlib
 import json
+import logging
 import uuid
 from collections.abc import Callable
 from typing import Any
@@ -14,9 +15,9 @@ from sqlmodel import Session, select
 
 import app.shared.db as shared_db
 from app.core.mocks.mock_risk_engine import MockRiskEngine, NoOpAuditLog
-from app.core.models import CoreContact
+from app.core.models import CoreCodeword, CoreContact
 from app.core.orchestration.hold_manager import HoldManager
-from app.core.security import verify_family_codeword
+from app.core.security import set_family_codeword, verify_family_codeword
 from app.core.transports.auto_transport import AutoTransport
 from app.core.transports.local_transport import LocalTransport
 from app.core.transports.registry import (
@@ -36,6 +37,7 @@ from app.shared.interfaces import (
 )
 
 router = APIRouter(tags=["core-ws"])
+logger = logging.getLogger("trustvoice.core.ws")
 
 
 class GatewayRuntime:
@@ -83,34 +85,62 @@ class GatewayRuntime:
 _runtime: GatewayRuntime | None = None
 
 
-def _resolve_risk_engine(bus: EventBus) -> RiskEngine:
-    if settings.TV_RISK_ENGINE == "real":
-        try:
-            mod = importlib.import_module("app.risk.engine")
-            factory = getattr(mod, "create_risk_engine", None)
-            if callable(factory):
-                return factory(bus=bus)
-            cls = getattr(mod, "RealRiskEngine", None) or getattr(mod, "RiskEngineImpl", None)
-            if cls is not None:
-                return cls(bus=bus)
-        except Exception:
-            pass
-    return MockRiskEngine(bus=bus)
-
-
 def _resolve_audit_log() -> AuditLog:
     if settings.TV_RISK_ENGINE == "real":
         try:
             mod = importlib.import_module("app.risk.audit_log")
+            singleton = getattr(mod, "audit_log", None)
+            if singleton is not None:
+                return singleton
             factory = getattr(mod, "create_audit_log", None)
             if callable(factory):
                 return factory()
             cls = getattr(mod, "SQLiteAuditLog", None) or getattr(mod, "HashChainAuditLog", None)
             if cls is not None:
                 return cls()
-        except Exception:
-            pass
+            raise RuntimeError("app.risk.audit_log did not expose audit_log or SQLiteAuditLog")
+        except Exception as exc:
+            logger.exception("Failed to resolve real AuditLog while TV_RISK_ENGINE=real: %s", exc)
+            raise
     return NoOpAuditLog()
+
+
+def _resolve_risk_engine(bus: EventBus, resolved_audit: AuditLog | None = None) -> RiskEngine:
+    if settings.TV_RISK_ENGINE == "real":
+        try:
+            mod = importlib.import_module("app.risk.engine")
+            singleton = getattr(mod, "risk_engine", None)
+            if singleton is not None and getattr(singleton, "_bus", None) is bus:
+                return singleton
+            factory = getattr(mod, "create_risk_engine", None)
+            if callable(factory):
+                return factory(bus=bus)
+            cls = getattr(mod, "RealRiskEngine", None) or getattr(mod, "RiskEngineImpl", None)
+            if cls is not None:
+                return cls(bus=bus, audit=resolved_audit)
+            raise RuntimeError("app.risk.engine did not expose risk_engine or RealRiskEngine")
+        except Exception as exc:
+            logger.exception("Failed to resolve RealRiskEngine while TV_RISK_ENGINE=real: %s", exc)
+            raise
+    return MockRiskEngine(bus=bus)
+
+
+def _ensure_demo_circle_seeded(sf: Callable[[], Session]) -> None:
+    """Seed default Trusted Circle contacts and family codeword once in demo mode."""
+    if not settings.TV_DEMO:
+        return
+    try:
+        with sf() as db:
+            has_contact = db.exec(select(CoreContact).limit(1)).first() is not None
+            if not has_contact:
+                db.add(CoreContact(id="c-demo-rohan", name="Rohan", relation="Son", priority=0))
+                db.add(CoreContact(id="c-demo-priya", name="Priya", relation="Daughter", priority=1))
+                db.commit()
+            has_cw = db.get(CoreCodeword, "default") is not None
+            if not has_cw:
+                set_family_codeword(db, "mango-42")
+    except Exception as exc:
+        logger.debug("Skipping demo circle seed: %s", exc)
 
 
 def build_gateway_runtime(
@@ -126,13 +156,13 @@ def build_gateway_runtime(
 ) -> GatewayRuntime:
     """Create and register the active `GatewayRuntime` and `HoldManager`."""
     sf = session_factory or (lambda: Session(shared_db.engine))
+    _ensure_demo_circle_seeded(sf)
+    resolved_audit = audit_log or _resolve_audit_log()
     if risk_engine is None:
         if settings.TV_RISK_ENGINE == "mock" and scenario_step_delay_s is not None:
             risk_engine = MockRiskEngine(bus=bus, scenario_step_delay_s=scenario_step_delay_s)
         else:
-            risk_engine = _resolve_risk_engine(bus)
-
-    resolved_audit = audit_log or _resolve_audit_log()
+            risk_engine = _resolve_risk_engine(bus, resolved_audit=resolved_audit)
     telegram = TelegramTransport(session_factory=sf, bot_app=ptb_app)
     local = LocalTransport(session_factory=sf)
     transport = AutoTransport(

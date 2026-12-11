@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { useElderMode } from '../../shared';
 import { useCallStore } from './callStore';
@@ -6,7 +6,11 @@ import { useCallStore } from './callStore';
 export function CirclePage() {
   const { t } = useTranslation('call');
   const { elderMode } = useElderMode();
-  const { contacts, addContact, removeContact, updateContactReply, saveCodeword } = useCallStore();
+  const { contacts, codewordConfigured, syncCircleFromBackend, addContact, removeContact, updateContactReply, saveCodeword } = useCallStore();
+
+  useEffect(() => {
+    void syncCircleFromBackend();
+  }, [syncCircleFromBackend]);
 
   const [name, setName] = useState('');
   const [relation, setRelation] = useState('');
@@ -14,9 +18,9 @@ export function CirclePage() {
   const [newCodeword, setNewCodeword] = useState('');
   const [codeSaved, setCodeSaved] = useState(false);
 
-  const handleAddContact = () => {
+  const handleAddContact = async () => {
     if (!name.trim() || !handle.trim()) return;
-    addContact({
+    await addContact({
       name: name.trim(),
       relation: relation.trim() || 'Family',
       handle: handle.trim(),
@@ -112,7 +116,7 @@ export function CirclePage() {
                 {contacts.length > 1 ? (
                   <button
                     type="button"
-                    onClick={() => removeContact(c.id)}
+                    onClick={() => void removeContact(c.id)}
                     className={`rounded-xl border border-[#E5E7EB] bg-white px-3 py-2 font-semibold text-[#E53935] hover:bg-red-50 ${
                       elderMode ? 'text-base min-h-[48px]' : 'text-xs'
                     }`}
@@ -162,7 +166,7 @@ export function CirclePage() {
         </div>
         <button
           type="button"
-          onClick={handleAddContact}
+          onClick={() => void handleAddContact()}
           className={`rounded-xl bg-[#00A99D] px-5 py-2.5 font-bold text-white hover:bg-[#008F84] ${
             elderMode ? 'text-base min-h-[52px]' : 'text-sm'
           }`}
@@ -176,7 +180,9 @@ export function CirclePage() {
         <h2 className={elderMode ? 'text-xl font-bold text-[#0C2D57]' : 'text-lg font-bold text-[#0C2D57]'}>
           {t('circle.codewordTitle')}
         </h2>
-        <p className={`${metaCls} text-[#0C2D57]/75`}>{t('circle.codewordDesc')}</p>
+        <p className={`${metaCls} text-[#0C2D57]/75`}>
+          {t('circle.codewordDesc')} {codewordConfigured ? '(Configured on server)' : ''}
+        </p>
         <div className="flex flex-col gap-2.5 sm:flex-row">
           <input
             type="password"

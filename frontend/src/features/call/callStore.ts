@@ -1,5 +1,12 @@
 import { create } from 'zustand';
-import type { QuickCheckAnswers, RiskLevel } from '../../shared';
+import {
+  apiClient,
+  type HoldStatus,
+  type QuickCheckAnswers,
+  type RiskLevel,
+} from '../../shared';
+
+export type CodewordResult = 'match' | 'mismatch' | 'refused';
 
 export interface TrustedContact {
   id: string;
@@ -10,8 +17,26 @@ export interface TrustedContact {
   lastReply?: 'idle' | 'waiting' | 'yes' | 'no';
 }
 
+export interface TranscriptLine {
+  t_ms: number;
+  text: string;
+  lang: string;
+}
+
+export interface SystemModeNotice {
+  fallback: string;
+  reason: string;
+}
+
+export interface HoldSnapshot {
+  status: HoldStatus;
+  contactCurrent: string | null;
+  deadlineTs: number | null;
+  escalationIdx: number;
+}
+
 export interface CallAssessment {
-  source: 'none' | 'live_ws' | 'live_demo' | 'quick_check';
+  source: 'none' | 'live_mic' | 'scenario_ws' | 'quick_check';
   level: RiskLevel;
   score: number;
   confidence: number;
@@ -19,6 +44,7 @@ export interface CallAssessment {
   stageIndex: number;
   stageScript: string | null;
   transcript: string;
+  holdRecommended: boolean;
   lanes: {
     audio: { score: number; reliability: number };
     conversation: { score: number; reliability: number };
@@ -26,155 +52,41 @@ export interface CallAssessment {
   };
 }
 
-const CUE_WEIGHTS: Record<string, { stage: number; w: number }> = {
-  authority: { stage: 1, w: 0.2 },
-  family_claim: { stage: 1, w: 0.2 },
-  urgency: { stage: 2, w: 0.2 },
-  arrest_threat: { stage: 2, w: 0.45 },
-  secrecy: { stage: 3, w: 0.35 },
-  stay_on_line: { stage: 3, w: 0.3 },
-  otp: { stage: 4, w: 0.55 },
-  money: { stage: 4, w: 0.45 },
-  cash_courier: { stage: 4, w: 0.5 },
+export const INITIAL_ASSESSMENT: CallAssessment = {
+  source: 'none',
+  level: 'low',
+  score: 0,
+  confidence: 0,
+  reasons: [],
+  stageIndex: 0,
+  stageScript: null,
+  transcript: '',
+  holdRecommended: false,
+  lanes: {
+    audio: { score: 0, reliability: 0 },
+    conversation: { score: 0, reliability: 0 },
+    context: { score: 0, reliability: 0 },
+  },
 };
 
-const CONTEXT_WEIGHTS: Record<string, number> = {
-  unknown_number: 0.3,
-  odd_hour: 0.25,
-  known_person_new_number: 0.5,
-  hidden_or_intl: 0.3,
+export const INITIAL_HOLD: HoldSnapshot = {
+  status: 'none',
+  contactCurrent: null,
+  deadlineTs: null,
+  escalationIdx: 0,
 };
 
-function noisyOr(items: number[]): number {
-  if (items.length === 0) return 0;
-  let prod = 1;
-  for (const w of items) {
-    prod *= 1 - w;
-  }
-  return Number((1 - prod).toFixed(2));
-}
-
-function levelRank(level: RiskLevel): number {
-  return { low: 0, caution: 1, high: 2, critical: 3 }[level];
-}
-
-function maxLevel(a: RiskLevel, b: RiskLevel): RiskLevel {
-  return levelRank(a) >= levelRank(b) ? a : b;
-}
-
-export function evaluateDeterministicRisk(params: {
-  cues: string[];
-  contextKeys: string[];
-  audioScore?: number;
-  audioReliability?: number;
-  convReliability?: number;
-  source: CallAssessment['source'];
-  transcript: string;
-  stageScript?: string | null;
-}): CallAssessment {
-  const uniqueCues = Array.from(new Set(params.cues));
-  const uniqueCtx = Array.from(new Set(params.contextKeys));
-
-  const convScore = noisyOr(uniqueCues.map((c) => CUE_WEIGHTS[c]?.w ?? 0.2));
-  const ctxScore = noisyOr(uniqueCtx.map((k) => CONTEXT_WEIGHTS[k] ?? 0.25));
-  const audioScore = params.audioScore ?? 0;
-  const audioRel = params.audioReliability ?? 0;
-  const convRel = params.convReliability ?? (uniqueCues.length > 0 ? 0.88 : 0.4);
-  const ctxRel = uniqueCtx.length > 0 ? 1.0 : 0.6;
-
-  const W = { audio: 0.3, conversation: 0.5, context: 0.2 };
-  const num = W.audio * audioRel * audioScore + W.conversation * convRel * convScore + W.context * ctxRel * ctxScore;
-  const den = W.audio * audioRel + W.conversation * convRel + W.context * ctxRel;
-  const score = den > 0 ? Number((num / den).toFixed(2)) : 0;
-  const confidence = Number((den / 1.0).toFixed(2));
-
-  let level: RiskLevel =
-    score < 0.25 ? 'low' : score < 0.5 ? 'caution' : score < 0.75 ? 'high' : 'critical';
-
-  const cueSet = new Set(uniqueCues);
-  const hasPay = cueSet.has('otp') || cueSet.has('money') || cueSet.has('cash_courier');
-
-  // Guardrails matching contracts/taxonomy.json & report section 5
-  if (cueSet.has('otp') && (cueSet.has('urgency') || cueSet.has('secrecy'))) {
-    level = maxLevel(level, 'high');
-  }
-  if ((cueSet.has('money') || cueSet.has('cash_courier')) && cueSet.has('secrecy')) {
-    level = maxLevel(level, 'high');
-  }
-  if (cueSet.has('arrest_threat') && hasPay) {
-    level = 'critical';
-  }
-  if (uniqueCues.length === 1 && cueSet.has('urgency') && levelRank(level) > 1) {
-    level = 'caution';
-  }
-
-  const stageIndex = uniqueCues.reduce(
-    (maxStage, c) => Math.max(maxStage, CUE_WEIGHTS[c]?.stage ?? 0),
-    0,
-  );
-
-  return {
-    source: params.source,
-    level,
-    score,
-    confidence,
-    reasons: [...uniqueCues, ...uniqueCtx],
-    stageIndex,
-    stageScript: params.stageScript ?? null,
-    transcript: params.transcript,
-    lanes: {
-      audio: { score: audioScore, reliability: audioRel },
-      conversation: { score: convScore, reliability: convRel },
-      context: { score: ctxScore, reliability: ctxRel },
-    },
-  };
-}
-
-export function evaluateQuickCheckAnswers(answers: QuickCheckAnswers): CallAssessment {
-  const cues: string[] = [];
-  const contextKeys: string[] = [];
-
-  if (answers.who === 'family') cues.push('family_claim');
-  else if (answers.who) cues.push('authority');
-
-  if (answers.ask === 'OTP-PIN') cues.push('otp');
-  else if (answers.ask === 'money') cues.push('money');
-  else if (answers.ask === 'cash_handover') cues.push('cash_courier');
-
-  const behaviours = Array.isArray(answers.behaviour) ? answers.behaviour : [answers.behaviour];
-  for (const b of behaviours) {
-    if (b && b !== 'none') cues.push(b);
-  }
-
-  if (answers.origin === 'unknown') contextKeys.push('unknown_number');
-  else if (answers.origin === 'known_but_new') contextKeys.push('known_person_new_number');
-  else if (answers.origin === 'hidden-intl') contextKeys.push('hidden_or_intl');
-
-  return evaluateDeterministicRisk({
-    cues,
-    contextKeys,
-    audioScore: 0,
-    audioReliability: 0,
-    convReliability: 0.9,
-    source: 'quick_check',
-    transcript: '',
-  });
+interface BackendContactRead {
+  id: string;
+  name: string;
+  relation: string | null;
+  priority: number;
+  active: boolean;
+  telegram_linked: boolean;
+  created_at: number;
 }
 
 const CONTACTS_KEY = 'trustvoice.trustedContacts.v1';
-const CODEWORD_HASH_KEY = 'trustvoice.codewordHash.v1';
-
-async function hashCodeword(raw: string): Promise<string> {
-  const norm = raw.trim().toLowerCase();
-  const data = new TextEncoder().encode(`tv-salt-v1:${norm}`);
-  if (typeof crypto !== 'undefined' && crypto.subtle) {
-    const digest = await crypto.subtle.digest('SHA-256', data);
-    return Array.from(new Uint8Array(digest))
-      .map((b) => b.toString(16).padStart(2, '0'))
-      .join('');
-  }
-  return `fallback:${norm}`;
-}
 
 function loadInitialContacts(): TrustedContact[] {
   try {
@@ -186,87 +98,179 @@ function loadInitialContacts(): TrustedContact[] {
   } catch {
     // ignore storage errors
   }
-  return [
-    {
-      id: 'c-rohan',
-      name: 'Rohan',
-      relation: 'Son',
-      handle: '+91 98765 43210',
-      verified: true,
-      lastReply: 'idle',
-    },
-    {
-      id: 'c-priya',
-      name: 'Priya',
-      relation: 'Daughter',
-      handle: '+91 98230 11224',
-      verified: true,
-      lastReply: 'idle',
-    },
-  ];
+  return [];
 }
-
-const DEFAULT_ASSESSMENT: CallAssessment = {
-  source: 'none',
-  level: 'caution',
-  score: 0.34,
-  confidence: 0.72,
-  reasons: ['urgency', 'secrecy'],
-  stageIndex: 3,
-  stageScript: 'family_emergency',
-  transcript: '',
-  lanes: {
-    audio: { score: 0.1, reliability: 0.35 },
-    conversation: { score: 0.48, reliability: 0.85 },
-    context: { score: 0.3, reliability: 1.0 },
-  },
-};
 
 interface CallStoreState {
   contacts: TrustedContact[];
-  codewordHash: string | null;
+  codewordConfigured: boolean;
   assessment: CallAssessment;
+  transcriptLog: TranscriptLine[];
+  holdState: HoldSnapshot;
+  codewordResult: CodewordResult | null;
+  systemModes: SystemModeNotice[];
+
+  sessionId: string | null;
+  sessionMode: 'idle' | 'live' | 'scenario' | 'quick';
+  wsConnected: boolean;
+  micActive: boolean;
+  micPermission: 'unknown' | 'granted' | 'denied' | 'unavailable';
+  audioLevel: number;
+  framesSent: number;
+  elapsedSec: number;
+  errorMsg: string | null;
+  scenarioRunning: boolean;
+
   setAssessment: (assessment: CallAssessment) => void;
-  addContact: (contact: Omit<TrustedContact, 'id' | 'verified' | 'lastReply'>) => void;
-  removeContact: (id: string) => void;
+  appendTranscript: (line: TranscriptLine) => void;
+  setHoldState: (hold: HoldSnapshot) => void;
+  setCodewordResult: (res: CodewordResult | null) => void;
+  addSystemMode: (notice: SystemModeNotice) => void;
+  setSessionMeta: (patch: Partial<Pick<
+    CallStoreState,
+    | 'sessionId'
+    | 'sessionMode'
+    | 'wsConnected'
+    | 'micActive'
+    | 'micPermission'
+    | 'audioLevel'
+    | 'framesSent'
+    | 'elapsedSec'
+    | 'errorMsg'
+    | 'scenarioRunning'
+  >>) => void;
+  resetSessionState: (source?: CallAssessment['source']) => void;
+
+  syncCircleFromBackend: () => Promise<void>;
+  addContact: (contact: Omit<TrustedContact, 'id' | 'verified' | 'lastReply'>) => Promise<void>;
+  removeContact: (id: string) => Promise<void>;
   updateContactReply: (id: string, reply: TrustedContact['lastReply']) => void;
   saveCodeword: (raw: string) => Promise<void>;
-  verifyCodeword: (attempt: string) => Promise<boolean>;
 }
 
 export const useCallStore = create<CallStoreState>((set, get) => ({
   contacts: loadInitialContacts(),
-  codewordHash: (() => {
-    try {
-      return window.localStorage.getItem(CODEWORD_HASH_KEY);
-    } catch {
-      return null;
-    }
-  })(),
-  assessment: DEFAULT_ASSESSMENT,
+  codewordConfigured: false,
+  assessment: INITIAL_ASSESSMENT,
+  transcriptLog: [],
+  holdState: INITIAL_HOLD,
+  codewordResult: null,
+  systemModes: [],
+
+  sessionId: null,
+  sessionMode: 'idle',
+  wsConnected: false,
+  micActive: false,
+  micPermission: 'unknown',
+  audioLevel: 0,
+  framesSent: 0,
+  elapsedSec: 0,
+  errorMsg: null,
+  scenarioRunning: false,
 
   setAssessment: (assessment) => set({ assessment }),
 
-  addContact: (contact) =>
+  appendTranscript: (line) =>
     set((state) => {
-      const next: TrustedContact[] = [
-        ...state.contacts,
-        {
-          ...contact,
-          id: `c-${Date.now()}`,
-          verified: true,
-          lastReply: 'idle',
+      const nextLog = [...state.transcriptLog.slice(-19), line];
+      return {
+        transcriptLog: nextLog,
+        assessment: {
+          ...state.assessment,
+          transcript: line.text,
         },
-      ];
+      };
+    }),
+
+  setHoldState: (holdState) => set({ holdState }),
+  setCodewordResult: (codewordResult) => set({ codewordResult }),
+
+  addSystemMode: (notice) =>
+    set((state) => ({
+      systemModes: [...state.systemModes, notice],
+    })),
+
+  setSessionMeta: (patch) => set(patch),
+
+  resetSessionState: (source = 'none') =>
+    set({
+      assessment: { ...INITIAL_ASSESSMENT, source },
+      transcriptLog: [],
+      holdState: INITIAL_HOLD,
+      codewordResult: null,
+      systemModes: [],
+      audioLevel: 0,
+      framesSent: 0,
+      elapsedSec: 0,
+      errorMsg: null,
+      scenarioRunning: false,
+    }),
+
+  syncCircleFromBackend: async () => {
+    try {
+      const [rows, cwStatus] = await Promise.all([
+        apiClient.get<BackendContactRead[]>('/api/core/contacts'),
+        apiClient.get<{ configured: boolean }>('/api/core/codeword/status'),
+      ]);
+      const mapped: TrustedContact[] = rows.map((r) => ({
+        id: r.id,
+        name: r.name,
+        relation: r.relation || 'Family',
+        handle: r.telegram_linked ? 'Telegram linked' : 'Local simulator',
+        verified: true,
+        lastReply: 'idle',
+      }));
       try {
-        window.localStorage.setItem(CONTACTS_KEY, JSON.stringify(next));
+        window.localStorage.setItem(CONTACTS_KEY, JSON.stringify(mapped));
       } catch {
         // ignore
       }
-      return { contacts: next };
-    }),
+      set({ contacts: mapped, codewordConfigured: cwStatus.configured });
+    } catch {
+      // Keep existing local contacts if backend unavailable
+    }
+  },
 
-  removeContact: (id) =>
+  addContact: async (contact) => {
+    try {
+      const created = await apiClient.post<BackendContactRead>('/api/core/contacts', {
+        name: contact.name,
+        relation: contact.relation,
+        priority: get().contacts.length,
+      });
+      const entry: TrustedContact = {
+        id: created.id,
+        name: created.name,
+        relation: created.relation || contact.relation,
+        handle: contact.handle || 'Local simulator',
+        verified: true,
+        lastReply: 'idle',
+      };
+      set((state) => {
+        const next = [...state.contacts, entry];
+        try {
+          window.localStorage.setItem(CONTACTS_KEY, JSON.stringify(next));
+        } catch {
+          // ignore
+        }
+        return { contacts: next };
+      });
+    } catch {
+      set((state) => ({
+        contacts: [
+          ...state.contacts,
+          { ...contact, id: `c-${Date.now()}`, verified: true, lastReply: 'idle' },
+        ],
+      }));
+    }
+  },
+
+  removeContact: async (id) => {
+    try {
+      await apiClient.del(`/api/core/contacts/${encodeURIComponent(id)}`);
+    } catch {
+      // ignore if local-only
+    }
     set((state) => {
       const next = state.contacts.filter((c) => c.id !== id);
       try {
@@ -275,7 +279,8 @@ export const useCallStore = create<CallStoreState>((set, get) => ({
         // ignore
       }
       return { contacts: next };
-    }),
+    });
+  },
 
   updateContactReply: (id, reply) =>
     set((state) => ({
@@ -283,18 +288,9 @@ export const useCallStore = create<CallStoreState>((set, get) => ({
     })),
 
   saveCodeword: async (raw) => {
-    const hashed = await hashCodeword(raw);
-    try {
-      window.localStorage.setItem(CODEWORD_HASH_KEY, hashed);
-    } catch {
-      // ignore
-    }
-    set({ codewordHash: hashed });
-  },
-
-  verifyCodeword: async (attempt) => {
-    const storedHash = get().codewordHash ?? (await hashCodeword('mango-42'));
-    const attemptHash = await hashCodeword(attempt);
-    return storedHash === attemptHash;
+    await apiClient.post('/api/core/codeword', { codeword: raw });
+    set({ codewordConfigured: true });
   },
 }));
+
+export type { QuickCheckAnswers };

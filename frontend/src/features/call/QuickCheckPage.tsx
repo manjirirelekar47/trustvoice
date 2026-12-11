@@ -1,21 +1,23 @@
 import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { useNavigate } from 'react-router-dom';
-import { useElderMode } from '../../shared';
-import { evaluateQuickCheckAnswers, useCallStore } from './callStore';
+import { apiClient, useElderMode, type LangCode } from '../../shared';
+import { useCallStore } from './callStore';
+import { liveSessionManager } from './liveSessionManager';
 
 export function QuickCheckPage() {
-  const { t } = useTranslation('call');
+  const { t, i18n } = useTranslation('call');
   const { elderMode } = useElderMode();
   const navigate = useNavigate();
-  const { setAssessment } = useCallStore();
+  const { assessment, setAssessment } = useCallStore();
 
   const [who, setWho] = useState('family');
   const [ask, setAsk] = useState('nothing');
   const [behaviours, setBehaviours] = useState<string[]>(['none']);
   const [origin, setOrigin] = useState('unknown');
   const [submitted, setSubmitted] = useState(false);
-  const [result, setResult] = useState<ReturnType<typeof evaluateQuickCheckAnswers> | null>(null);
+  const [loading, setLoading] = useState(false);
+  const [errorMsg, setErrorMsg] = useState<string | null>(null);
 
   const toggleBehaviour = (val: string) => {
     if (val === 'none') {
@@ -29,16 +31,59 @@ export function QuickCheckPage() {
     });
   };
 
-  const handleCalculate = () => {
-    const res = evaluateQuickCheckAnswers({
+  const handleCalculate = async () => {
+    setLoading(true);
+    setErrorMsg(null);
+    const shortLang = i18n.language.split('-')[0];
+    const lang: LangCode = shortLang === 'hi' || shortLang === 'mr' ? shortLang : 'en';
+    const answers = {
       who,
       ask,
       behaviour: behaviours,
       origin,
-    });
-    setResult(res);
-    setAssessment(res);
-    setSubmitted(true);
+    };
+
+    try {
+      await liveSessionManager.submitQuickCheck(answers, lang);
+      setSubmitted(true);
+    } catch {
+      try {
+        const res = await apiClient.post<{
+          update: {
+            level: 'low' | 'caution' | 'high' | 'critical';
+            score: number;
+            confidence: number;
+            reasons: Array<{ code: string; text_key: string }>;
+            stage: { script: string | null; index: number };
+            hold_recommended: boolean;
+            lanes: {
+              audio: { score: number; reliability: number };
+              conversation: { score: number; reliability: number };
+              context: { score: number; reliability: number };
+            };
+          } | null;
+        }>('/api/risk/quick-check', { lang, answers });
+        if (res.update) {
+          setAssessment({
+            source: 'quick_check',
+            level: res.update.level,
+            score: res.update.score,
+            confidence: res.update.confidence,
+            reasons: res.update.reasons.map((r) => r.code),
+            stageIndex: res.update.stage.index,
+            stageScript: res.update.stage.script,
+            transcript: '',
+            holdRecommended: res.update.hold_recommended,
+            lanes: res.update.lanes,
+          });
+        }
+        setSubmitted(true);
+      } catch (err) {
+        setErrorMsg(err instanceof Error ? err.message : 'Quick Check failed');
+      }
+    } finally {
+      setLoading(false);
+    }
   };
 
   const bodyCls = elderMode ? 'text-base' : 'text-sm';
@@ -120,10 +165,17 @@ export function QuickCheckPage() {
           </div>
         </div>
 
+        {errorMsg && (
+          <div className="rounded-xl border border-[#E53935]/40 bg-[#FEE2E2] px-4 py-2.5 text-sm font-semibold text-[#991B1B]">
+            {errorMsg}
+          </div>
+        )}
+
         <button
           type="button"
-          onClick={handleCalculate}
-          className={`w-full rounded-2xl bg-[#00A99D] px-5 py-3.5 font-extrabold text-white shadow-sm transition hover:bg-[#008F84] ${
+          disabled={loading}
+          onClick={() => void handleCalculate()}
+          className={`w-full rounded-2xl bg-[#00A99D] px-5 py-3.5 font-extrabold text-white shadow-sm transition hover:bg-[#008F84] disabled:opacity-50 ${
             elderMode ? 'text-lg min-h-[56px]' : 'text-base'
           }`}
         >
@@ -131,34 +183,34 @@ export function QuickCheckPage() {
         </button>
       </div>
 
-      {submitted && result ? (
+      {submitted ? (
         <div className="tv-card space-y-4 rounded-3xl border border-[#00A99D]/40 bg-white p-5 shadow-md">
           <div className="flex flex-wrap items-center justify-between gap-2">
             <h2 className={h2Cls}>{t('quick.resultTitle')}</h2>
             <span
               className={`rounded-full px-3.5 py-1 font-bold text-white ${
-                result.level === 'critical'
+                assessment.level === 'critical'
                   ? 'bg-[#E53935]'
-                  : result.level === 'high'
+                  : assessment.level === 'high'
                     ? 'bg-orange-600'
-                    : result.level === 'caution'
+                    : assessment.level === 'caution'
                       ? 'bg-[#D97706]'
                       : 'bg-[#1E7A4B]'
               } ${bodyCls}`}
             >
-              {result.level === 'low' && result.confidence < 0.5
+              {assessment.level === 'low' && assessment.confidence < 0.5
                 ? t('live.riskLowLimited')
-                : t(`live.risk${result.level.charAt(0).toUpperCase()}${result.level.slice(1)}`)}
+                : t(`live.risk${assessment.level.charAt(0).toUpperCase()}${assessment.level.slice(1)}`)}
             </span>
           </div>
 
           <div className="flex flex-wrap gap-2">
-            {result.reasons.map((code) => (
+            {assessment.reasons.map((code) => (
               <span
                 key={code}
                 className={`rounded-xl border border-[#E5E7EB] bg-[#FFF7EC] px-3 py-1.5 font-semibold text-[#0C2D57] ${bodyCls}`}
               >
-                {t(`reason.${code}`)}
+                {t(`reason.${code}`, { defaultValue: code })}
               </span>
             ))}
           </div>
