@@ -1,0 +1,16 @@
+{
+  "nav": "Call Shield",
+  "title": "Live Call Shield",
+  "subtitle": "Verify the person, not just the voice. Live screening, 4-Tap Quick Check, and Safety Hold live here.",
+  "reason": {
+    "authority": "Caller claims official authority",
+    "family_claim": "Caller claims to be a family member in trouble",
+    "urgency": "Caller creates time pressure",
+    "arrest_threat": "Caller threatens arrest or legal warrant",
+    "secrecy": "Caller asks to keep the call secret",
+    "stay_on_line": "Caller insists you stay on the line",
+    "otp": "Caller asks for an OTP or PIN",
+    "money": "Caller asks for a money transfer",
+    "cash_courier": "Caller asks for a cash or parcel handover"
+  }
+}

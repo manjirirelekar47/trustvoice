@@ -1,0 +1,1 @@
+{"root":["./src/main.tsx","./src/app/app.tsx","./src/features/academy/routes.tsx","./src/features/call/routes.tsx","./src/features/lab/routes.tsx","./src/shared/eldermodeprovider.tsx","./src/shared/apiclient.ts","./src/shared/i18n.ts","./src/shared/index.ts","./src/shared/types.ts","./src/shared/ui.tsx","./src/shared/wsclient.ts"],"version":"5.7.3"}
