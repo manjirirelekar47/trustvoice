@@ -15,12 +15,14 @@ import {
 
 export type ScenarioId = 'digital_arrest' | 'family_emergency' | 'genuine_urgent';
 export type CallSessionStatus = 'idle' | 'connecting' | 'active' | 'ended';
+export type WsErrorCode = 'connection_failed' | 'connection_closed';
 
 interface CallStoreState {
   sessionId: string | null;
   status: CallSessionStatus;
   mode: 'live' | 'quick' | 'scenario' | null;
   connected: boolean;
+  wsError: WsErrorCode | null;
   micActive: boolean;
   micError: string | null;
   startedAt: number | null;
@@ -38,6 +40,7 @@ const INITIAL_STATE: CallStoreState = {
   status: 'idle',
   mode: null,
   connected: false,
+  wsError: null,
   micActive: false,
   micError: null,
   startedAt: null,
@@ -53,6 +56,8 @@ const INITIAL_STATE: CallStoreState = {
 export const useCallStore = create<CallStoreState>(() => ({ ...INITIAL_STATE }));
 
 let activeClient: TrustVoiceWsClient | null = null;
+let manualDisconnect = false;
+let connectWatchdog: number | null = null;
 let activeStream: MediaStream | null = null;
 let activeAudioCtx: AudioContext | null = null;
 let activeWorklet: AudioWorkletNode | null = null;
@@ -62,6 +67,13 @@ function makeSessionId(): string {
     return crypto.randomUUID();
   }
   return `s-${Date.now()}-${Math.random().toString(36).slice(2, 8)}`;
+}
+
+function clearWatchdog(): void {
+  if (connectWatchdog !== null) {
+    window.clearTimeout(connectWatchdog);
+    connectWatchdog = null;
+  }
 }
 
 function teardownMedia(): void {
@@ -84,9 +96,12 @@ function teardownMedia(): void {
 }
 
 function teardownSocket(): void {
+  clearWatchdog();
   if (activeClient) {
-    activeClient.disconnect();
+    manualDisconnect = true;
+    const prev = activeClient;
     activeClient = null;
+    prev.disconnect();
   }
 }
 
@@ -124,20 +139,42 @@ function connectSessionSocket(
   onOpenSend: (client: TrustVoiceWsClient) => void,
 ): TrustVoiceWsClient {
   teardownSocket();
+  manualDisconnect = false;
   let openedSent = false;
 
   const client = new TrustVoiceWsClient(
     sessionId,
     handleServerEvent,
     (isOpen) => {
-      useCallStore.setState({ connected: isOpen });
-      if (isOpen && !openedSent) {
-        openedSent = true;
-        onOpenSend(client);
+      if (activeClient !== client) return;
+      if (isOpen) {
+        clearWatchdog();
+        useCallStore.setState({ connected: true, wsError: null });
+        if (!openedSent) {
+          openedSent = true;
+          onOpenSend(client);
+        }
+      } else {
+        clearWatchdog();
+        const isStillActive = useCallStore.getState().status !== 'idle';
+        useCallStore.setState({
+          connected: false,
+          wsError:
+            !manualDisconnect && isStillActive
+              ? openedSent
+                ? 'connection_closed'
+                : 'connection_failed'
+              : null,
+        });
       }
     },
   );
   activeClient = client;
+  connectWatchdog = window.setTimeout(() => {
+    if (activeClient === client && !openedSent && !manualDisconnect) {
+      useCallStore.setState({ wsError: 'connection_failed' });
+    }
+  }, 4000);
   client.connect();
   return client;
 }
@@ -315,6 +352,10 @@ export function useCallSession() {
     useCallStore.setState({ micError: null });
   };
 
+  const clearWsError = () => {
+    useCallStore.setState({ wsError: null });
+  };
+
   return {
     ...state,
     startLiveCall,
@@ -325,5 +366,6 @@ export function useCallSession() {
     endCheck,
     dismissHold,
     clearMicError,
+    clearWsError,
   };
 }
