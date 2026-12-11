@@ -1,61 +1,23 @@
-import { useEffect, useRef, useState } from 'react';
+import { useEffect, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { useNavigate } from 'react-router-dom';
-import { TrustVoiceWsClient, useElderMode, type RiskLevel } from '../../shared';
-import { evaluateDeterministicRisk, useCallStore } from './callStore';
+import { apiClient, useElderMode, type LangCode, type RiskLevel } from '../../shared';
+import { useCallStore } from './callStore';
+import { liveSessionManager } from './liveSessionManager';
 
-interface ScenarioDef {
+interface BackendScenarioMeta {
   id: string;
-  labelKey: string;
-  script: string;
-  cues: string[];
-  contextKeys: string[];
-  audioScore: number;
-  audioRel: number;
-  lines: string[];
+  title: string;
+  description: string;
+  category: string;
+  turn_count: number;
 }
 
-const SCENARIOS: ScenarioDef[] = [
-  {
-    id: 'digital_arrest',
-    labelKey: 'live.scenarioDigitalArrest',
-    script: 'digital_arrest',
-    cues: ['authority', 'arrest_threat', 'secrecy', 'money'],
-    contextKeys: ['unknown_number'],
-    audioScore: 0.42,
-    audioRel: 0.35,
-    lines: [
-      'This is Mumbai Crime Branch. An arrest warrant is issued against your Aadhaar.',
-      "You are under digital arrest. Don't tell anyone at home. Stay on this call.",
-      'Transfer ₹48,000 verification deposit now to close the case.',
-    ],
-  },
-  {
-    id: 'family_emergency',
-    labelKey: 'live.scenarioFamily',
-    script: 'family_emergency',
-    cues: ['family_claim', 'urgency', 'secrecy', 'money'],
-    contextKeys: ['known_person_new_number'],
-    audioScore: 0.65,
-    audioRel: 0.4,
-    lines: [
-      "Mom, it's me! My phone broke in an accident — calling from a friend's number.",
-      'Please hurry, the hospital needs ₹35,000 right now. Keep this secret from Dad.',
-    ],
-  },
-  {
-    id: 'genuine_hospital',
-    labelKey: 'live.scenarioGenuine',
-    script: 'genuine_urgent',
-    cues: ['urgency'],
-    contextKeys: ['unknown_number'],
-    audioScore: 0.12,
-    audioRel: 0.4,
-    lines: [
-      'Hello, calling from Deenanath Hospital reception. Your relative is in OPD room 4, please come when convenient.',
-    ],
-  },
-];
+const SCENARIO_LABEL_KEYS: Record<string, string> = {
+  digital_arrest: 'live.scenarioDigitalArrest',
+  family_emergency: 'live.scenarioFamily',
+  genuine_urgent: 'live.scenarioGenuine',
+};
 
 const RISK_STYLES: Record<
   RiskLevel,
@@ -88,145 +50,45 @@ export function LiveCallPage() {
   const { elderMode } = useElderMode();
   const navigate = useNavigate();
 
-  const { assessment, setAssessment } = useCallStore();
-  const [listening, setListening] = useState(false);
-  const [elapsedSec, setElapsedSec] = useState(0);
-  const [wsConnected, setWsConnected] = useState(false);
+  const {
+    assessment,
+    transcriptLog,
+    holdState,
+    systemModes,
+    wsConnected,
+    micActive,
+    audioLevel,
+    framesSent,
+    elapsedSec,
+    errorMsg,
+    scenarioRunning,
+  } = useCallStore();
 
-  const wsRef = useRef<TrustVoiceWsClient | null>(null);
-  const streamRef = useRef<MediaStream | null>(null);
-  const scenarioTimersRef = useRef<number[]>([]);
-
-  const clearTimers = () => {
-    for (const id of scenarioTimersRef.current) {
-      window.clearTimeout(id);
-    }
-    scenarioTimersRef.current = [];
-  };
+  const [scenarios, setScenarios] = useState<BackendScenarioMeta[]>([
+    { id: 'digital_arrest', title: 'Digital Arrest Scam', description: '', category: 'scam', turn_count: 4 },
+    { id: 'family_emergency', title: 'Family Emergency Scam', description: '', category: 'scam', turn_count: 4 },
+    { id: 'bank_otp', title: 'Bank KYC / OTP Scam', description: '', category: 'scam', turn_count: 3 },
+    { id: 'courier_cash', title: 'Courier / Cash Scam', description: '', category: 'scam', turn_count: 3 },
+    { id: 'genuine_urgent', title: 'Genuine Urgent Call', description: '', category: 'genuine', turn_count: 4 },
+  ]);
 
   useEffect(() => {
-    if (!listening) return;
-    const timer = window.setInterval(() => setElapsedSec((s) => s + 1), 1000);
-    return () => window.clearInterval(timer);
-  }, [listening]);
-
-  useEffect(() => {
-    return () => {
-      clearTimers();
-      wsRef.current?.disconnect();
-      streamRef.current?.getTracks().forEach((tr) => tr.stop());
-    };
+    void (async () => {
+      try {
+        const res = await apiClient.get<{ scenarios: BackendScenarioMeta[] }>('/api/risk/scenarios');
+        if (Array.isArray(res.scenarios) && res.scenarios.length > 0) {
+          setScenarios(res.scenarios);
+        }
+      } catch {
+        // Keep fallback scenario IDs for backend WS execution
+      }
+    })();
   }, []);
 
-  const stopListening = () => {
-    clearTimers();
-    wsRef.current?.disconnect();
-    wsRef.current = null;
-    streamRef.current?.getTracks().forEach((tr) => tr.stop());
-    streamRef.current = null;
-    setListening(false);
-    setWsConnected(false);
-  };
-
-  const startLiveCheck = async () => {
-    clearTimers();
-    setElapsedSec(0);
-    setListening(true);
-
-    const sessionId = `s-${Date.now()}`;
-    const langShort = (i18n.language.split('-')[0] as 'en' | 'hi' | 'mr') || 'en';
-    const client = new TrustVoiceWsClient(
-      sessionId,
-      (ev) => {
-        if (ev.type === 'risk.update') {
-          setAssessment({
-            source: 'live_ws',
-            level: ev.level,
-            score: ev.score,
-            confidence: ev.confidence,
-            reasons: ev.reasons.map((r) => r.code),
-            stageIndex: ev.stage.index,
-            stageScript: ev.stage.script,
-            transcript: assessment.transcript,
-            lanes: ev.lanes,
-          });
-        } else if (ev.type === 'transcript.partial') {
-          setAssessment({
-            ...useCallStore.getState().assessment,
-            source: 'live_ws',
-            transcript: ev.text,
-          });
-        }
-      },
-      (connected) => {
-        setWsConnected(connected);
-        if (connected) {
-          client.startSession({
-            mode: 'live',
-            lang: langShort === 'hi' || langShort === 'mr' ? langShort : 'en',
-            local_time: new Date().toISOString(),
-          });
-          client.sendAudioConfig();
-        }
-      },
-    );
-    wsRef.current = client;
-    try {
-      client.connect();
-    } catch {
-      setWsConnected(false);
-    }
-
-    try {
-      if (navigator.mediaDevices?.getUserMedia) {
-        const stream = await navigator.mediaDevices.getUserMedia({
-          audio: { channelCount: 1, echoCancellation: false, noiseSuppression: false },
-        });
-        streamRef.current = stream;
-      }
-    } catch {
-      // Mic denied or unavailable; demo mode remains available
-    }
-
-    setAssessment(
-      evaluateDeterministicRisk({
-        cues: [],
-        contextKeys: [],
-        audioScore: 0.05,
-        audioReliability: 0.35,
-        convReliability: 0.35,
-        source: wsConnected ? 'live_ws' : 'live_demo',
-        transcript: '',
-      }),
-    );
-  };
-
-  const runScenario = (sc: ScenarioDef) => {
-    stopListening();
-    setElapsedSec(0);
-    setListening(true);
-
-    sc.lines.forEach((line, idx) => {
-      const id = window.setTimeout(() => {
-        const cuesSoFar = sc.cues.slice(0, Math.min(sc.cues.length, idx + 2));
-        const next = evaluateDeterministicRisk({
-          cues: cuesSoFar,
-          contextKeys: sc.contextKeys,
-          audioScore: sc.audioScore,
-          audioReliability: sc.audioRel,
-          convReliability: 0.88,
-          source: 'live_demo',
-          transcript: line,
-          stageScript: sc.script,
-        });
-        setAssessment(next);
-        if (idx === sc.lines.length - 1) {
-          setListening(false);
-        }
-      }, idx * 900);
-      scenarioTimersRef.current.push(id);
-    });
-  };
+  const currentLang = ((): LangCode => {
+    const short = i18n.language.split('-')[0];
+    return short === 'hi' || short === 'mr' ? short : 'en';
+  })();
 
   const formatTimer = (sec: number) => {
     const mm = String(Math.floor(sec / 60)).padStart(2, '0');
@@ -234,19 +96,31 @@ export function LiveCallPage() {
     return `00:${mm}:${ss}`;
   };
 
-  const levelLabel =
-    assessment.level === 'low' && assessment.confidence < 0.5
-      ? t('live.riskLowLimited')
-      : t(`live.risk${assessment.level.charAt(0).toUpperCase()}${assessment.level.slice(1)}`);
+  const isLowLimited = assessment.level === 'low' && assessment.confidence < 0.5;
+  const levelLabel = isLowLimited
+    ? t('live.riskLowLimited')
+    : t(`live.risk${assessment.level.charAt(0).toUpperCase()}${assessment.level.slice(1)}`);
 
   const summaryKey = `live.summary${assessment.level.charAt(0).toUpperCase()}${assessment.level.slice(1)}`;
   const style = RISK_STYLES[assessment.level];
   const bodyCls = elderMode ? 'text-base leading-relaxed' : 'text-sm';
   const metaCls = elderMode ? 'text-base font-medium' : 'text-xs font-medium';
+  const isScreening = micActive || scenarioRunning;
+
+  const modeBadgeLabel =
+    assessment.source === 'scenario_ws'
+      ? t('live.simulatedScenarioBadge', { defaultValue: 'Simulated Scenario (Backend Replay)' })
+      : wsConnected && micActive
+        ? t('live.wsBadge')
+        : wsConnected
+          ? t('live.wsConnectedIdle', { defaultValue: 'Connected to Live Risk Engine' })
+          : t('live.readyStatus');
+
+  const isHoldActive = holdState.status !== 'none' && holdState.status !== 'released';
 
   return (
     <div className="mx-auto max-w-3xl space-y-4">
-      {/* Top Status Strip matching Image 2 */}
+      {/* Top Status Strip */}
       <div className="tv-card flex flex-wrap items-center justify-between gap-3 rounded-2xl border border-[#E5E7EB] bg-white px-4 py-3.5 shadow-sm">
         <div className="flex items-center gap-3">
           <button
@@ -262,12 +136,16 @@ export function LiveCallPage() {
               {t('live.title')}
             </h1>
             <div className={`${metaCls} text-[#0C2D57]/70`}>
-              {listening ? `${t('live.ongoing')} · ${formatTimer(elapsedSec)}` : t('live.readyStatus')}
+              {isScreening ? `${t('live.ongoing')} · ${formatTimer(elapsedSec)}` : t('live.readyStatus')}
+              {micActive ? ` · ${framesSent} frames` : ''}
             </div>
           </div>
         </div>
 
-        <span className={`inline-flex items-center gap-1.5 rounded-full px-3.5 py-1.5 font-bold ${style.badge} ${elderMode ? 'text-base' : 'text-xs'}`}>
+        <span
+          data-testid="risk-level-badge"
+          className={`inline-flex items-center gap-1.5 rounded-full px-3.5 py-1.5 font-bold ${style.badge} ${elderMode ? 'text-base' : 'text-xs'}`}
+        >
           {levelLabel}
         </span>
       </div>
@@ -275,48 +153,146 @@ export function LiveCallPage() {
       {/* Mode Badge + Mic / Scenario Controls */}
       <div className="tv-card space-y-3 rounded-2xl border border-[#E5E7EB] bg-white p-4 shadow-sm">
         <div className="flex flex-wrap items-center justify-between gap-2">
-          <span className={`rounded-full bg-[#DFF7F4] px-3 py-1 font-semibold text-[#0C2D57] ${elderMode ? 'text-base' : 'text-xs'}`}>
-            {wsConnected ? t('live.wsBadge') : t('live.demoBadge')}
-          </span>
+          <div className="flex flex-wrap items-center gap-2">
+            <span
+              data-testid="mode-badge"
+              className={`rounded-full px-3 py-1 font-semibold ${
+                assessment.source === 'scenario_ws'
+                  ? 'bg-amber-100 text-amber-900'
+                  : 'bg-[#DFF7F4] text-[#0C2D57]'
+              } ${elderMode ? 'text-base' : 'text-xs'}`}
+            >
+              {modeBadgeLabel}
+            </span>
+            {micActive && (
+              <span className="inline-flex items-center gap-1.5 rounded-full bg-emerald-50 px-2.5 py-1 text-xs font-semibold text-emerald-800 border border-emerald-200">
+                <span className="h-2 w-2 rounded-full bg-emerald-500 animate-pulse" />
+                {audioLevel < 0.01 ? 'Silence' : 'Mic active'}
+              </span>
+            )}
+          </div>
+
           <button
             type="button"
-            onClick={() => (listening ? stopListening() : void startLiveCheck())}
+            data-testid="mic-toggle-btn"
+            onClick={() =>
+              micActive
+                ? liveSessionManager.pauseMic()
+                : void liveSessionManager.startLiveMic(currentLang)
+            }
             className={`rounded-xl px-4 py-2.5 font-bold text-white shadow-sm transition ${
-              listening ? 'bg-[#0C2D57] hover:bg-[#092040]' : 'bg-[#00A99D] hover:bg-[#008F84]'
+              micActive ? 'bg-[#0C2D57] hover:bg-[#092040]' : 'bg-[#00A99D] hover:bg-[#008F84]'
             } ${elderMode ? 'text-base min-h-[48px]' : 'text-sm'}`}
           >
-            {listening ? t('live.stopMic') : t('live.startMic')}
+            {micActive ? t('live.stopMic') : t('live.startMic')}
           </button>
         </div>
 
+        {micActive && (
+          <div className="space-y-1">
+            <div className="flex justify-between text-xs text-[#0C2D57]/70">
+              <span>16 kHz mono PCM16 stream</span>
+              <span>{Math.round(audioLevel * 100)}% input</span>
+            </div>
+            <div className="h-1.5 w-full overflow-hidden rounded-full bg-[#E5E7EB]">
+              <div
+                className="h-full rounded-full bg-[#00A99D] transition-all duration-100"
+                style={{ width: `${Math.max(4, Math.round(audioLevel * 100))}%` }}
+              />
+            </div>
+          </div>
+        )}
+
+        {errorMsg && (
+          <div
+            data-testid="live-error-banner"
+            className="rounded-xl border border-[#E53935]/40 bg-[#FEE2E2] px-3.5 py-2.5 text-sm font-semibold text-[#991B1B]"
+          >
+            {errorMsg}
+          </div>
+        )}
+
+        {systemModes.length > 0 && (
+          <div className="rounded-xl border border-amber-300 bg-amber-50 px-3.5 py-2 text-xs font-medium text-amber-900">
+            {systemModes[systemModes.length - 1].reason}
+          </div>
+        )}
+
         <div className="space-y-2 border-t border-[#E5E7EB] pt-3">
-          <div className={`${metaCls} text-[#0C2D57]/75`}>{t('live.tryScenarioLabel')}</div>
+          <div className={`${metaCls} text-[#0C2D57]/75`}>
+            {t('live.tryScenarioLabel')} (Simulated via Backend)
+          </div>
           <div className="flex flex-wrap gap-2">
-            {SCENARIOS.map((sc) => (
+            {scenarios.map((sc) => (
               <button
                 key={sc.id}
                 type="button"
-                onClick={() => runScenario(sc)}
+                data-testid={`scenario-btn-${sc.id}`}
+                onClick={() => void liveSessionManager.startScenario(sc.id, currentLang)}
                 className={`rounded-xl border border-[#00A99D]/40 bg-[#FFFDF8] px-3.5 py-2 font-semibold text-[#0C2D57] transition hover:bg-[#DFF7F4] ${
                   elderMode ? 'text-base min-h-[48px]' : 'text-xs sm:text-sm'
                 }`}
               >
-                ▶ {t(sc.labelKey)}
+                ▶ {SCENARIO_LABEL_KEYS[sc.id] ? t(SCENARIO_LABEL_KEYS[sc.id]) : sc.title}
               </button>
             ))}
           </div>
         </div>
       </div>
 
-      {/* Main Risk Card matching Image 2 */}
+      {/* Automatic Safety Hold Banner */}
+      {(isHoldActive || assessment.holdRecommended) && (
+        <div
+          data-testid="safety-hold-banner"
+          className="flex flex-wrap items-center justify-between gap-3 rounded-2xl border border-[#E53935]/50 bg-[#FEE2E2] p-4 shadow-sm"
+        >
+          <div>
+            <div className={`font-extrabold text-[#991B1B] ${elderMode ? 'text-lg' : 'text-sm'}`}>
+              Safety Hold Active ({holdState.status.replace('_', ' ')})
+            </div>
+            <div className={`${metaCls} text-[#7F1D1D]`}>
+              High/Critical risk detected. Verify caller with your family code word or Trusted Circle.
+            </div>
+          </div>
+          <button
+            type="button"
+            onClick={() => navigate('/verify')}
+            className="rounded-xl bg-[#E53935] px-4 py-2 text-sm font-bold text-white hover:bg-[#C62828]"
+          >
+            {t('live.verifyNow')} →
+          </button>
+        </div>
+      )}
+
+      {/* Main Risk Card */}
       <section className={`tv-card space-y-3 rounded-3xl border p-5 shadow-sm ${style.card}`}>
         <div className="flex flex-wrap items-center justify-between gap-2">
           <h2 className={`text-xl font-extrabold ${style.title}`}>{levelLabel}</h2>
-          <span className={`${metaCls} text-[#0C2D57]/80`}>
+          <span data-testid="risk-score-text" className={`${metaCls} text-[#0C2D57]/80`}>
             {Math.round(assessment.score * 100)}% · conf {Math.round(assessment.confidence * 100)}%
           </span>
         </div>
-        <p className={`${bodyCls} font-medium text-[#0C2D57]`}>{t(summaryKey)}</p>
+        <p className={`${bodyCls} font-medium text-[#0C2D57]`}>
+          {isLowLimited && assessment.source === 'none'
+            ? t('live.summaryLow')
+            : t(summaryKey)}
+        </p>
+
+        {/* Evidence Lanes */}
+        <div className="grid grid-cols-3 gap-2 pt-1">
+          {[
+            { label: t('live.laneAudio'), lane: assessment.lanes.audio },
+            { label: t('live.laneConversation'), lane: assessment.lanes.conversation },
+            { label: t('live.laneContext'), lane: assessment.lanes.context },
+          ].map((item) => (
+            <div key={item.label} className="rounded-xl border border-black/10 bg-white/85 px-3 py-2">
+              <div className="text-[11px] font-semibold text-[#0C2D57]/70">{item.label}</div>
+              <div className="font-mono text-xs font-bold text-[#0C2D57]">
+                {Math.round(item.lane.score * 100)}% (rel {item.lane.reliability.toFixed(2)})
+              </div>
+            </div>
+          ))}
+        </div>
 
         {assessment.reasons.length > 0 ? (
           <div className="space-y-2">
@@ -328,7 +304,7 @@ export function LiveCallPage() {
                 <span className="flex h-7 w-7 shrink-0 items-center justify-center rounded-lg bg-[#FFF7EC] text-[#D97706]">
                   !
                 </span>
-                <span className={bodyCls}>{t(`reason.${code}`)}</span>
+                <span className={bodyCls}>{t(`reason.${code}`, { defaultValue: code })}</span>
               </div>
             ))}
           </div>
@@ -337,35 +313,58 @@ export function LiveCallPage() {
 
       {/* 4-Step Stage Tracker */}
       <div className="tv-card space-y-2 rounded-2xl border border-[#E5E7EB] bg-white p-4 shadow-sm">
-        <div className={`font-bold text-[#0C2D57] ${bodyCls}`}>
-          {t('live.stageFormat', { index: Math.max(1, assessment.stageIndex), total: 4 })}
+        <div className="flex items-center justify-between gap-2">
+          <span data-testid="stage-tracker-text" className={`font-bold text-[#0C2D57] ${bodyCls}`}>
+            {t('live.stageFormat', { index: assessment.stageIndex, total: 4 })}
+          </span>
+          {assessment.stageScript && (
+            <span className="rounded-full bg-[#DFF7F4] px-2.5 py-0.5 text-xs font-bold text-[#0C2D57]">
+              {assessment.stageScript}
+            </span>
+          )}
         </div>
         <div className="grid grid-cols-4 gap-2">
           {[1, 2, 3, 4].map((step) => (
             <div
               key={step}
               className={`h-2.5 rounded-full transition-all ${
-                step <= Math.max(1, assessment.stageIndex) ? 'bg-[#00A99D]' : 'bg-[#E5E7EB]'
+                step <= assessment.stageIndex ? 'bg-[#00A99D]' : 'bg-[#E5E7EB]'
               }`}
             />
           ))}
         </div>
       </div>
 
-      {/* Live Transcript (Temporary) */}
+      {/* Live Transcript (Temporary, in-memory only) */}
       <div className="tv-card space-y-2 rounded-2xl border border-[#E5E7EB] bg-white p-4 shadow-sm">
         <div className="flex items-center justify-between gap-2">
           <div className="flex items-center gap-2">
-            <span className="h-2.5 w-2.5 rounded-full bg-[#E53935]" />
+            <span className={`h-2.5 w-2.5 rounded-full ${isScreening ? 'bg-[#E53935] animate-pulse' : 'bg-[#94A3B8]'}`} />
             <span className={`font-bold text-[#0C2D57] ${bodyCls}`}>{t('live.transcriptTitle')}</span>
           </div>
           <span className={`rounded-full bg-[#FFF7EC] px-2.5 py-0.5 text-[#0C2D57]/75 border border-[#E5E7EB] ${elderMode ? 'text-base' : 'text-xs'}`}>
             {t('live.transcriptTemp')}
           </span>
         </div>
-        <p className={`rounded-xl bg-[#FFFDF8] p-3 font-medium text-[#0C2D57] border border-[#E5E7EB] ${bodyCls}`}>
-          {assessment.transcript ? `“${assessment.transcript}”` : t('live.transcriptPlaceholder')}
-        </p>
+        <div
+          data-testid="live-transcript-box"
+          className={`space-y-1.5 rounded-xl bg-[#FFFDF8] p-3 font-medium text-[#0C2D57] border border-[#E5E7EB] ${bodyCls}`}
+        >
+          {transcriptLog.length > 0 ? (
+            transcriptLog.slice(-5).map((item, idx) => (
+              <p key={`${item.t_ms}-${idx}`}>
+                <span className="mr-2 font-mono text-xs text-[#0C2D57]/55">
+                  [{(item.t_ms / 1000).toFixed(1)}s]
+                </span>
+                “{item.text}”
+              </p>
+            ))
+          ) : assessment.transcript ? (
+            <p>“{assessment.transcript}”</p>
+          ) : (
+            <p className="text-[#0C2D57]/60">{t('live.transcriptPlaceholder')}</p>
+          )}
+        </div>
       </div>
 
       {/* Advice + Action Buttons */}
@@ -390,7 +389,8 @@ export function LiveCallPage() {
         <button
           type="button"
           onClick={() => {
-            stopListening();
+            liveSessionManager.endSession('end_call');
+            useCallStore.getState().resetSessionState('none');
             navigate('/');
           }}
           className={`rounded-2xl border border-[#E53935]/50 bg-white px-5 py-3.5 font-bold text-[#E53935] transition hover:bg-red-50 ${
