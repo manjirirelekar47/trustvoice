@@ -1,5 +1,5 @@
 import { create } from 'zustand';
-import type { QuickCheckAnswers, RiskLevel } from '../../shared';
+import { apiClient, type QuickCheckAnswers, type RiskLevel } from '../../shared';
 
 export interface TrustedContact {
   id: string;
@@ -162,18 +162,13 @@ export function evaluateQuickCheckAnswers(answers: QuickCheckAnswers): CallAsses
 }
 
 const CONTACTS_KEY = 'trustvoice.trustedContacts.v1';
-const CODEWORD_HASH_KEY = 'trustvoice.codewordHash.v1';
+const LEGACY_CODEWORD_HASH_KEY = 'trustvoice.codewordHash.v1';
 
-async function hashCodeword(raw: string): Promise<string> {
-  const norm = raw.trim().toLowerCase();
-  const data = new TextEncoder().encode(`tv-salt-v1:${norm}`);
-  if (typeof crypto !== 'undefined' && crypto.subtle) {
-    const digest = await crypto.subtle.digest('SHA-256', data);
-    return Array.from(new Uint8Array(digest))
-      .map((b) => b.toString(16).padStart(2, '0'))
-      .join('');
-  }
-  return `fallback:${norm}`;
+// Scrub any legacy client-side code word hash from browser storage
+try {
+  window.localStorage.removeItem(LEGACY_CODEWORD_HASH_KEY);
+} catch {
+  // ignore storage errors
 }
 
 function loadInitialContacts(): TrustedContact[] {
@@ -222,27 +217,24 @@ const DEFAULT_ASSESSMENT: CallAssessment = {
   },
 };
 
+export type CodewordVerifyResult = 'match' | 'mismatch' | 'refused' | 'not_configured';
+
 interface CallStoreState {
   contacts: TrustedContact[];
-  codewordHash: string | null;
+  codewordConfigured: boolean;
   assessment: CallAssessment;
   setAssessment: (assessment: CallAssessment) => void;
   addContact: (contact: Omit<TrustedContact, 'id' | 'verified' | 'lastReply'>) => void;
   removeContact: (id: string) => void;
   updateContactReply: (id: string, reply: TrustedContact['lastReply']) => void;
+  refreshCodewordStatus: () => Promise<boolean>;
   saveCodeword: (raw: string) => Promise<void>;
-  verifyCodeword: (attempt: string) => Promise<boolean>;
+  verifyCodeword: (payload: { answerText?: string; refused?: boolean }) => Promise<CodewordVerifyResult>;
 }
 
-export const useCallStore = create<CallStoreState>((set, get) => ({
+export const useCallStore = create<CallStoreState>((set) => ({
   contacts: loadInitialContacts(),
-  codewordHash: (() => {
-    try {
-      return window.localStorage.getItem(CODEWORD_HASH_KEY);
-    } catch {
-      return null;
-    }
-  })(),
+  codewordConfigured: false,
   assessment: DEFAULT_ASSESSMENT,
 
   setAssessment: (assessment) => set({ assessment }),
@@ -282,19 +274,28 @@ export const useCallStore = create<CallStoreState>((set, get) => ({
       contacts: state.contacts.map((c) => (c.id === id ? { ...c, lastReply: reply } : c)),
     })),
 
-  saveCodeword: async (raw) => {
-    const hashed = await hashCodeword(raw);
-    try {
-      window.localStorage.setItem(CODEWORD_HASH_KEY, hashed);
-    } catch {
-      // ignore
-    }
-    set({ codewordHash: hashed });
+  refreshCodewordStatus: async () => {
+    const res = await apiClient.get<{ configured: boolean }>('/api/core/codeword/status');
+    set({ codewordConfigured: res.configured });
+    return res.configured;
   },
 
-  verifyCodeword: async (attempt) => {
-    const storedHash = get().codewordHash ?? (await hashCodeword('mango-42'));
-    const attemptHash = await hashCodeword(attempt);
-    return storedHash === attemptHash;
+  saveCodeword: async (raw) => {
+    const res = await apiClient.post<{ configured: boolean }>('/api/core/codeword', {
+      codeword: raw,
+    });
+    set({ codewordConfigured: res.configured });
+  },
+
+  verifyCodeword: async ({ answerText, refused = false }) => {
+    const res = await apiClient.post<{
+      result: CodewordVerifyResult;
+      configured: boolean;
+    }>('/api/core/codeword/verify', {
+      answer_text: refused ? null : answerText ?? '',
+      refused,
+    });
+    set({ codewordConfigured: res.configured });
+    return res.result;
   },
 }));

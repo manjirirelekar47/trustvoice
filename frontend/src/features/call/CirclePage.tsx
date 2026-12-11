@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { useElderMode } from '../../shared';
 import { useCallStore } from './callStore';
@@ -6,13 +6,27 @@ import { useCallStore } from './callStore';
 export function CirclePage() {
   const { t } = useTranslation('call');
   const { elderMode } = useElderMode();
-  const { contacts, addContact, removeContact, updateContactReply, saveCodeword } = useCallStore();
+  const {
+    contacts,
+    codewordConfigured,
+    refreshCodewordStatus,
+    addContact,
+    removeContact,
+    updateContactReply,
+    saveCodeword,
+  } = useCallStore();
 
   const [name, setName] = useState('');
   const [relation, setRelation] = useState('');
   const [handle, setHandle] = useState('');
   const [newCodeword, setNewCodeword] = useState('');
   const [codeSaved, setCodeSaved] = useState(false);
+  const [codeError, setCodeError] = useState<string | null>(null);
+  const [savingCode, setSavingCode] = useState(false);
+
+  useEffect(() => {
+    void refreshCodewordStatus();
+  }, [refreshCodewordStatus]);
 
   const handleAddContact = () => {
     if (!name.trim() || !handle.trim()) return;
@@ -27,11 +41,21 @@ export function CirclePage() {
   };
 
   const handleSaveCode = async () => {
-    if (!newCodeword.trim()) return;
-    await saveCodeword(newCodeword);
-    setNewCodeword('');
-    setCodeSaved(true);
-    window.setTimeout(() => setCodeSaved(false), 3000);
+    const trimmed = newCodeword.trim();
+    if (trimmed.length < 3) {
+      setCodeError(t('circle.codewordMinLengthError'));
+      return;
+    }
+    setCodeError(null);
+    setSavingCode(true);
+    try {
+      await saveCodeword(trimmed);
+      setNewCodeword('');
+      setCodeSaved(true);
+      window.setTimeout(() => setCodeSaved(false), 3000);
+    } finally {
+      setSavingCode(false);
+    }
   };
 
   const handlePing = (id: string) => {
@@ -46,7 +70,7 @@ export function CirclePage() {
 
   return (
     <div className="mx-auto max-w-3xl space-y-5">
-      <div className="tv-card rounded-3xl border border-[#E5E7EB] bg-white p-5 shadow-sm space-y-2">
+      <div className="tv-card space-y-2 rounded-3xl border border-[#E5E7EB] bg-white p-5 shadow-sm">
         <div className="flex flex-wrap items-center justify-between gap-2">
           <h1 className={elderMode ? 'text-2xl font-extrabold text-[#0C2D57]' : 'text-xl font-extrabold text-[#0C2D57]'}>
             {t('circle.title')}
@@ -171,17 +195,32 @@ export function CirclePage() {
         </button>
       </section>
 
-      {/* Family Secret Code Word */}
+      {/* Family Secret Code Word (server-side salted scrypt) */}
       <section className="tv-card space-y-3 rounded-3xl border border-[#E5E7EB] bg-white p-5 shadow-sm">
-        <h2 className={elderMode ? 'text-xl font-bold text-[#0C2D57]' : 'text-lg font-bold text-[#0C2D57]'}>
-          {t('circle.codewordTitle')}
-        </h2>
+        <div className="flex flex-wrap items-center justify-between gap-2">
+          <h2 className={elderMode ? 'text-xl font-bold text-[#0C2D57]' : 'text-lg font-bold text-[#0C2D57]'}>
+            {t('circle.codewordTitle')}
+          </h2>
+          <span
+            className={`rounded-full px-3 py-1 font-bold ${
+              codewordConfigured
+                ? 'bg-[#E8F6EE] text-[#1E7A4B]'
+                : 'bg-[#FEF3C7] text-[#92400E]'
+            } ${metaCls}`}
+          >
+            {codewordConfigured ? t('circle.codewordActiveBadge') : t('circle.codewordUnsetBadge')}
+          </span>
+        </div>
         <p className={`${metaCls} text-[#0C2D57]/75`}>{t('circle.codewordDesc')}</p>
         <div className="flex flex-col gap-2.5 sm:flex-row">
           <input
             type="password"
+            autoComplete="new-password"
             value={newCodeword}
-            onChange={(e) => setNewCodeword(e.target.value)}
+            onChange={(e) => {
+              setNewCodeword(e.target.value);
+              if (codeError) setCodeError(null);
+            }}
             placeholder={t('circle.codewordPlaceholder')}
             className={`flex-1 rounded-xl border border-[#E5E7EB] bg-[#FFFDF8] px-4 py-2.5 font-medium text-[#0C2D57] ${
               elderMode ? 'text-base min-h-[52px]' : 'text-sm'
@@ -189,14 +228,20 @@ export function CirclePage() {
           />
           <button
             type="button"
+            disabled={savingCode}
             onClick={() => void handleSaveCode()}
-            className={`rounded-xl bg-[#0C2D57] px-5 py-2.5 font-bold text-white hover:bg-[#092040] ${
+            className={`rounded-xl bg-[#0C2D57] px-5 py-2.5 font-bold text-white hover:bg-[#092040] disabled:opacity-50 ${
               elderMode ? 'text-base min-h-[52px]' : 'text-sm'
             }`}
           >
             {t('circle.saveCodewordBtn')}
           </button>
         </div>
+        {codeError ? (
+          <div className={`rounded-xl border border-[#E53935]/40 bg-[#FEE2E2] p-3 font-semibold text-[#991B1B] ${bodyCls}`}>
+            {codeError}
+          </div>
+        ) : null}
         {codeSaved ? (
           <div className={`rounded-xl bg-[#E8F6EE] p-3 font-bold text-[#1E7A4B] ${bodyCls}`}>
             ✓ {t('circle.codewordSaved')}

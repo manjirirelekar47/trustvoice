@@ -1,10 +1,10 @@
 import { useEffect, useState } from 'react';
 import { useTranslation } from 'react-i18next';
-import { useNavigate } from 'react-router-dom';
+import { Link, useNavigate } from 'react-router-dom';
 import { useElderMode } from '../../shared';
 import { useCallStore } from './callStore';
 
-type CodeState = 'idle' | 'match' | 'match_critical' | 'mismatch' | 'refused';
+type CodeState = 'idle' | 'match' | 'match_critical' | 'mismatch' | 'refused' | 'not_configured';
 type CircleState = 'idle' | 'waiting' | 'yes' | 'no';
 
 export function VerifyCallPage() {
@@ -12,11 +12,20 @@ export function VerifyCallPage() {
   const { elderMode } = useElderMode();
   const navigate = useNavigate();
 
-  const { contacts, assessment, verifyCodeword } = useCallStore();
+  const {
+    contacts,
+    assessment,
+    codewordConfigured,
+    refreshCodewordStatus,
+    verifyCodeword,
+  } = useCallStore();
+
   const [attempt, setAttempt] = useState('');
+  const [codeError, setCodeError] = useState<string | null>(null);
   const [codeState, setCodeState] = useState<CodeState>('idle');
   const [circleState, setCircleState] = useState<CircleState>('idle');
   const [secondsLeft, setSecondsLeft] = useState(20);
+  const [checking, setChecking] = useState(false);
 
   const primaryContact = contacts[0] ?? {
     id: 'default',
@@ -25,6 +34,10 @@ export function VerifyCallPage() {
     handle: '+91 98765 43210',
     verified: true,
   };
+
+  useEffect(() => {
+    void refreshCodewordStatus();
+  }, [refreshCodewordStatus]);
 
   useEffect(() => {
     if (circleState !== 'waiting') return;
@@ -36,25 +49,45 @@ export function VerifyCallPage() {
   }, [circleState, secondsLeft]);
 
   const handleCheckCode = async () => {
-    if (!attempt.trim()) return;
-    const ok = await verifyCodeword(attempt);
-    if (ok && assessment.level === 'critical') {
-      setCodeState('match_critical');
-      setSecondsLeft(20);
-      setCircleState('waiting');
-    } else if (ok) {
-      setCodeState('match');
-    } else {
-      setCodeState('mismatch');
-      setSecondsLeft(20);
-      setCircleState('waiting');
+    const trimmed = attempt.trim();
+    if (!trimmed) {
+      setCodeError(t('verify.emptyAttemptError'));
+      return;
+    }
+    setCodeError(null);
+    setChecking(true);
+    try {
+      const result = await verifyCodeword({ answerText: trimmed });
+      setAttempt('');
+      if (result === 'not_configured') {
+        setCodeState('not_configured');
+      } else if (result === 'match' && assessment.level === 'critical') {
+        setCodeState('match_critical');
+        setSecondsLeft(20);
+        setCircleState('waiting');
+      } else if (result === 'match') {
+        setCodeState('match');
+      } else {
+        setCodeState('mismatch');
+        setSecondsLeft(20);
+        setCircleState('waiting');
+      }
+    } finally {
+      setChecking(false);
     }
   };
 
-  const handleRefused = () => {
-    setCodeState('refused');
-    setSecondsLeft(20);
-    setCircleState('waiting');
+  const handleRefused = async () => {
+    setCodeError(null);
+    setChecking(true);
+    try {
+      await verifyCodeword({ refused: true });
+      setCodeState('refused');
+      setSecondsLeft(20);
+      setCircleState('waiting');
+    } finally {
+      setChecking(false);
+    }
   };
 
   const startCircleCheck = () => {
@@ -82,7 +115,7 @@ export function VerifyCallPage() {
         </h1>
       </div>
 
-      {/* Red Pause Banner matching Image 1 & 3 */}
+      {/* Red Pause Banner */}
       <div className="tv-card flex items-start gap-3.5 rounded-3xl border border-[#E53935]/40 bg-[#FEE2E2] p-5">
         <span className="flex h-11 w-11 shrink-0 items-center justify-center rounded-full bg-[#E53935] text-xl font-extrabold text-white">
           !
@@ -112,11 +145,31 @@ export function VerifyCallPage() {
           </div>
         </div>
 
+        {codewordConfigured ? (
+          <div className={`rounded-xl border border-[#00A99D]/25 bg-[#DFF7F4]/60 px-3.5 py-2 font-medium text-[#0C2D57] ${metaCls}`}>
+            {t('verify.codewordActive')}
+          </div>
+        ) : (
+          <div className="flex flex-wrap items-center justify-between gap-2 rounded-xl border border-[#F59E0B]/40 bg-[#FEF3C7] px-3.5 py-2.5">
+            <span className={`font-semibold text-[#92400E] ${metaCls}`}>{t('verify.codewordNotSet')}</span>
+            <Link
+              to="/circle"
+              className={`rounded-lg bg-[#0C2D57] px-3 py-1.5 font-bold text-white hover:bg-[#092040] ${metaCls}`}
+            >
+              {t('verify.setInCircleBtn')} →
+            </Link>
+          </div>
+        )}
+
         <div className="flex flex-col gap-2.5 sm:flex-row">
           <input
-            type="text"
+            type="password"
+            autoComplete="off"
             value={attempt}
-            onChange={(e) => setAttempt(e.target.value)}
+            onChange={(e) => {
+              setAttempt(e.target.value);
+              if (codeError) setCodeError(null);
+            }}
             placeholder={t('verify.codePlaceholder')}
             className={`flex-1 rounded-xl border border-[#E5E7EB] bg-[#FFFDF8] px-4 py-2.5 font-semibold text-[#0C2D57] focus:border-[#00A99D] focus:outline-none focus:ring-2 focus:ring-[#00A99D]/40 ${
               elderMode ? 'text-base min-h-[52px]' : 'text-sm'
@@ -124,8 +177,9 @@ export function VerifyCallPage() {
           />
           <button
             type="button"
+            disabled={checking}
             onClick={() => void handleCheckCode()}
-            className={`rounded-xl bg-[#00A99D] px-5 py-2.5 font-bold text-white hover:bg-[#008F84] ${
+            className={`rounded-xl bg-[#00A99D] px-5 py-2.5 font-bold text-white hover:bg-[#008F84] disabled:opacity-50 ${
               elderMode ? 'text-base min-h-[52px]' : 'text-sm'
             }`}
           >
@@ -133,18 +187,28 @@ export function VerifyCallPage() {
           </button>
         </div>
 
+        {codeError ? (
+          <div className={`rounded-xl border border-[#E53935]/40 bg-[#FEE2E2] px-3.5 py-2 font-semibold text-[#991B1B] ${metaCls}`}>
+            {codeError}
+          </div>
+        ) : null}
+
         <button
           type="button"
-          onClick={handleRefused}
-          className={`w-full rounded-xl border border-[#E53935]/50 bg-white px-4 py-2.5 font-bold text-[#E53935] hover:bg-red-50 ${
+          disabled={checking}
+          onClick={() => void handleRefused()}
+          className={`w-full rounded-xl border border-[#E53935]/50 bg-white px-4 py-2.5 font-bold text-[#E53935] hover:bg-red-50 disabled:opacity-50 ${
             elderMode ? 'text-base min-h-[52px]' : 'text-sm'
           }`}
         >
           {t('verify.refusedBtn')}
         </button>
 
-        <p className={`${metaCls} text-[#0C2D57]/65`}>{t('verify.demoHint')}</p>
-
+        {codeState === 'not_configured' ? (
+          <div className={`rounded-xl border border-[#F59E0B]/40 bg-[#FEF3C7] p-3.5 font-bold text-[#92400E] ${bodyCls}`}>
+            {t('verify.codewordNotSet')}
+          </div>
+        ) : null}
         {codeState === 'match' ? (
           <div className={`rounded-xl border border-[#1E7A4B]/30 bg-[#E8F6EE] p-3.5 font-bold text-[#1E7A4B] ${bodyCls}`}>
             ✓ {t('verify.codeMatch')}
@@ -249,7 +313,7 @@ export function VerifyCallPage() {
             <div className={`font-extrabold text-[#991B1B] ${bodyCls}`}>
               ✕ {t('verify.confirmedScam', { name: primaryContact.name })}
             </div>
-            <div className="rounded-xl bg-white p-3.5 space-y-2">
+            <div className="space-y-2 rounded-xl bg-white p-3.5">
               <div className={`font-bold text-[#0C2D57] ${bodyCls}`}>{t('verify.coolingTitle')}</div>
               <p className={`${metaCls} text-[#0C2D57]/80`}>{t('verify.coolingDesc')}</p>
               <a
@@ -265,7 +329,7 @@ export function VerifyCallPage() {
         ) : null}
       </section>
 
-      {/* While We Check Tips matching Image 1 */}
+      {/* While We Check Tips */}
       <div className="rounded-2xl border border-[#00A99D]/25 bg-[#DFF7F4] p-4 text-[#0C2D57]">
         <div className={`font-extrabold ${bodyCls}`}>{t('verify.whileCheckingTitle')}</div>
         <ul className={`mt-1.5 list-disc space-y-1 pl-5 font-medium ${bodyCls}`}>
