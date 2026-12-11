@@ -1,0 +1,42 @@
+# Default: normalize text files to LF
+* text=auto eol=lf
+
+# Enforce LF for code, JSON, Markdown, YAML, and config files
+*.py text eol=lf
+*.ts text eol=lf
+*.tsx text eol=lf
+*.js text eol=lf
+*.jsx text eol=lf
+*.mjs text eol=lf
+*.cjs text eol=lf
+*.css text eol=lf
+*.html text eol=lf
+*.json text eol=lf
+*.md text eol=lf
+*.yml text eol=lf
+*.yaml text eol=lf
+*.txt text eol=lf
+*.lock text eol=lf
+*.sh text eol=lf
+.gitignore text eol=lf
+.gitattributes text eol=lf
+.editorconfig text eol=lf
+CODEOWNERS text eol=lf
+
+# Enforce CRLF for Windows PowerShell scripts
+*.ps1 text eol=crlf
+
+# Binary files
+*.wav binary
+*.mp3 binary
+*.ogg binary
+*.png binary
+*.jpg binary
+*.jpeg binary
+*.ico binary
+*.woff binary
+*.woff2 binary
+*.db binary
+*.onnx binary
+*.pt binary
+*.bin binary

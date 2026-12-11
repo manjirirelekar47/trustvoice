@@ -1,0 +1,56 @@
+# TrustVoice CODEOWNERS (Section 9.1)
+# Owners:
+#   MR = Manjiri Relekar (@ManjiriRelekar)
+#   SP = Samiksha Patil (@SamikshaPatil)
+#   SG = Samruddhi Gangane (@SamruddhiGangane)
+# Replace handles with exact GitHub usernames if different.
+
+# Default repo hygiene & root files (MR)
+*                                   @ManjiriRelekar
+
+# Frozen contracts & shared layers (require all 3 approvals after H1)
+/contracts/                         @ManjiriRelekar @SamikshaPatil @SamruddhiGangane
+/backend/app/shared/                @ManjiriRelekar @SamikshaPatil @SamruddhiGangane
+/frontend/src/shared/               @ManjiriRelekar @SamikshaPatil @SamruddhiGangane
+
+# Backend verticals
+/backend/requirements.txt           @ManjiriRelekar
+/backend/requirements.lock          @ManjiriRelekar
+/backend/requirements/core.txt      @ManjiriRelekar
+/backend/requirements/risk.txt      @SamikshaPatil
+/backend/requirements/academy.txt   @SamruddhiGangane
+
+/backend/app/main.py                @ManjiriRelekar
+/backend/app/core/                  @ManjiriRelekar
+/backend/app/risk/                  @SamikshaPatil
+/backend/app/academy/               @SamruddhiGangane
+
+# Frontend shell, root lockfiles & verticals
+/frontend/package.json              @ManjiriRelekar
+/frontend/package-lock.json         @ManjiriRelekar
+/frontend/src/app/                  @ManjiriRelekar
+/frontend/src/features/call/        @ManjiriRelekar
+/frontend/src/features/lab/         @SamikshaPatil
+/frontend/src/features/academy/     @SamruddhiGangane
+
+# Locales
+/frontend/src/locales/en/call.json      @ManjiriRelekar
+/frontend/src/locales/en/lab.json       @SamikshaPatil
+/frontend/src/locales/en/academy.json   @SamruddhiGangane
+/frontend/src/locales/hi/               @SamruddhiGangane
+/frontend/src/locales/mr/               @SamruddhiGangane
+
+# Scripts & Demo
+/scripts/dev.ps1                    @ManjiriRelekar
+/scripts/run_demo.ps1               @ManjiriRelekar
+/scripts/preflight.py               @ManjiriRelekar
+/scripts/check_ownership.py         @ManjiriRelekar
+/scripts/seed_demo.py               @ManjiriRelekar
+/scripts/record_scenario.py         @SamikshaPatil
+/scripts/replay_wav.py              @SamikshaPatil
+/scripts/tamper_demo.py             @SamikshaPatil
+
+/demo/script.md                     @ManjiriRelekar
+/demo/audio/                        @SamikshaPatil
+/demo/scenarios/                    @SamikshaPatil
+/docs/                              @ManjiriRelekar

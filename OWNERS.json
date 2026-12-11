@@ -1,0 +1,91 @@
+{
+  "version": "1.0",
+  "owners": {
+    "MR": {
+      "name": "Manjiri Relekar",
+      "role": "Team Lead - Repo, Core Call UI, Verification Orchestration",
+      "branch": "feat/core",
+      "handle": "@ManjiriRelekar"
+    },
+    "SP": {
+      "name": "Samiksha Patil",
+      "role": "AI Risk Engine & Data Backend",
+      "branch": "feat/risk",
+      "handle": "@SamikshaPatil"
+    },
+    "SG": {
+      "name": "Samruddhi Gangane",
+      "role": "Scam Drill Academy & Awareness",
+      "branch": "feat/academy",
+      "handle": "@SamruddhiGangane"
+    }
+  },
+  "frozen": {
+    "description": "MR authors until H1, then frozen. Changes require a contract-change PR approved by all three owners.",
+    "sole_writer_until_h1": "MR",
+    "required_approvals": ["MR", "SP", "SG"],
+    "paths": [
+      "contracts/**",
+      "backend/app/shared/**",
+      "frontend/src/shared/**"
+    ]
+  },
+  "rules": [
+    { "pattern": "contracts/**", "owner": "FROZEN", "approvers": ["MR", "SP", "SG"] },
+    { "pattern": "backend/app/shared/**", "owner": "FROZEN", "approvers": ["MR", "SP", "SG"] },
+    { "pattern": "frontend/src/shared/**", "owner": "FROZEN", "approvers": ["MR", "SP", "SG"] },
+
+    { "pattern": "OWNERS.json", "owner": "MR" },
+    { "pattern": ".github/CODEOWNERS", "owner": "MR" },
+    { "pattern": ".gitignore", "owner": "MR" },
+    { "pattern": ".gitattributes", "owner": "MR" },
+    { "pattern": ".editorconfig", "owner": "MR" },
+
+    { "pattern": "backend/requirements.txt", "owner": "MR" },
+    { "pattern": "backend/requirements.lock", "owner": "MR" },
+    { "pattern": "backend/requirements/core.txt", "owner": "MR" },
+    { "pattern": "backend/requirements/risk.txt", "owner": "SP" },
+    { "pattern": "backend/requirements/academy.txt", "owner": "SG" },
+
+    { "pattern": "backend/app/main.py", "owner": "MR" },
+    { "pattern": "backend/app/core/**", "owner": "MR" },
+    { "pattern": "backend/app/risk/**", "owner": "SP" },
+    { "pattern": "backend/app/academy/**", "owner": "SG" },
+
+    { "pattern": "frontend/package.json", "owner": "MR" },
+    { "pattern": "frontend/package-lock.json", "owner": "MR" },
+    { "pattern": "frontend/index.html", "owner": "MR" },
+    { "pattern": "frontend/vite.config.ts", "owner": "MR" },
+    { "pattern": "frontend/tsconfig.json", "owner": "MR" },
+    { "pattern": "frontend/tsconfig.node.json", "owner": "MR" },
+    { "pattern": "frontend/tailwind.config.js", "owner": "MR" },
+    { "pattern": "frontend/postcss.config.js", "owner": "MR" },
+    { "pattern": "frontend/src/main.tsx", "owner": "MR" },
+    { "pattern": "frontend/src/index.css", "owner": "MR" },
+    { "pattern": "frontend/src/app/**", "owner": "MR" },
+
+    { "pattern": "frontend/src/features/call/**", "owner": "MR" },
+    { "pattern": "frontend/src/features/lab/**", "owner": "SP" },
+    { "pattern": "frontend/src/features/academy/**", "owner": "SG" },
+
+    { "pattern": "frontend/src/locales/en/call.json", "owner": "MR" },
+    { "pattern": "frontend/src/locales/en/lab.json", "owner": "SP" },
+    { "pattern": "frontend/src/locales/en/academy.json", "owner": "SG" },
+    { "pattern": "frontend/src/locales/hi/**", "owner": "SG" },
+    { "pattern": "frontend/src/locales/mr/**", "owner": "SG" },
+
+    { "pattern": "scripts/dev.ps1", "owner": "MR" },
+    { "pattern": "scripts/run_demo.ps1", "owner": "MR" },
+    { "pattern": "scripts/preflight.py", "owner": "MR" },
+    { "pattern": "scripts/check_ownership.py", "owner": "MR" },
+    { "pattern": "scripts/seed_demo.py", "owner": "MR" },
+    { "pattern": "scripts/record_scenario.py", "owner": "SP" },
+    { "pattern": "scripts/replay_wav.py", "owner": "SP" },
+    { "pattern": "scripts/tamper_demo.py", "owner": "SP" },
+
+    { "pattern": "demo/script.md", "owner": "MR" },
+    { "pattern": "demo/audio/**", "owner": "SP" },
+    { "pattern": "demo/scenarios/**", "owner": "SP" },
+    { "pattern": "docs/**", "owner": "MR" }
+  ]
+}
