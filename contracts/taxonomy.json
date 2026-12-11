@@ -1,0 +1,149 @@
+{
+  "version": "1.0.0",
+  "frozen": true,
+  "fusion": {
+    "weights": {
+      "audio": 0.30,
+      "conversation": 0.50,
+      "context": 0.20
+    },
+    "thresholds": {
+      "low_max": 0.25,
+      "caution_max": 0.50,
+      "high_max": 0.75
+    },
+    "confidence_min_for_safe": 0.50
+  },
+  "stages": {
+    "1": {
+      "id": "authority_or_identity",
+      "label": "Authority or identity claim"
+    },
+    "2": {
+      "id": "fear_or_urgency",
+      "label": "Fear or urgency"
+    },
+    "3": {
+      "id": "isolation_or_secrecy",
+      "label": "Isolation or secrecy"
+    },
+    "4": {
+      "id": "payment_ask",
+      "label": "Payment, OTP, or handover ask"
+    }
+  },
+  "cues": {
+    "authority": {
+      "stage": 1,
+      "w": 0.20,
+      "text_key": "reason.authority",
+      "reason": "Caller claims official authority (police, CBI, bank, customs, or courier)"
+    },
+    "family_claim": {
+      "stage": 1,
+      "w": 0.20,
+      "text_key": "reason.family_claim",
+      "reason": "Caller claims to be a family member or relative in trouble"
+    },
+    "urgency": {
+      "stage": 2,
+      "w": 0.20,
+      "text_key": "reason.urgency",
+      "reason": "Caller creates time pressure or demands immediate action"
+    },
+    "arrest_threat": {
+      "stage": 2,
+      "w": 0.45,
+      "text_key": "reason.arrest_threat",
+      "reason": "Caller threatens arrest, legal warrant, or digital arrest"
+    },
+    "secrecy": {
+      "stage": 3,
+      "w": 0.35,
+      "text_key": "reason.secrecy",
+      "reason": "Caller asks to keep the call secret from family or others"
+    },
+    "stay_on_line": {
+      "stage": 3,
+      "w": 0.30,
+      "text_key": "reason.stay_on_line",
+      "reason": "Caller insists you stay on the line or video call without hanging up"
+    },
+    "otp": {
+      "stage": 4,
+      "w": 0.55,
+      "text_key": "reason.otp",
+      "reason": "Caller asks for an OTP, PIN, or banking verification code"
+    },
+    "money": {
+      "stage": 4,
+      "w": 0.45,
+      "text_key": "reason.money",
+      "reason": "Caller asks for a money transfer, UPI payment, or bank deposit"
+    },
+    "cash_courier": {
+      "stage": 4,
+      "w": 0.50,
+      "text_key": "reason.cash_courier",
+      "reason": "Caller asks to hand over cash, parcel, or valuables to a courier"
+    }
+  },
+  "context": {
+    "unknown_number": 0.30,
+    "odd_hour": 0.25,
+    "known_person_new_number": 0.50,
+    "hidden_or_intl": 0.30
+  },
+  "context_reasons": {
+    "unknown_number": {
+      "text_key": "reason.unknown_number",
+      "reason": "Caller is not in saved trusted contacts"
+    },
+    "odd_hour": {
+      "text_key": "reason.odd_hour",
+      "reason": "Call received during unusual or late-night hours"
+    },
+    "known_person_new_number": {
+      "text_key": "reason.known_person_new_number",
+      "reason": "Caller claims to be someone known but is calling from a new number"
+    },
+    "hidden_or_intl": {
+      "text_key": "reason.hidden_or_intl",
+      "reason": "Caller ID is hidden, spoofed, or international"
+    }
+  },
+  "scripts": {
+    "digital_arrest": ["authority", "arrest_threat", "secrecy", "money"],
+    "family_emergency": ["family_claim", "urgency", "secrecy", "money"],
+    "bank_otp": ["authority", "urgency", "otp"],
+    "courier_cash": ["authority", "urgency", "cash_courier"]
+  },
+  "quick_check": {
+    "who": {
+      "family": { "label": "Family member", "cues": ["family_claim"] },
+      "bank": { "label": "Bank official", "cues": ["authority"] },
+      "police-CBI-customs": { "label": "Police / CBI / Customs", "cues": ["authority"] },
+      "courier-other": { "label": "Courier / Other", "cues": ["authority"] }
+    },
+    "ask": {
+      "OTP-PIN": { "label": "OTP or PIN", "cues": ["otp"] },
+      "money": { "label": "Money / UPI transfer", "cues": ["money"] },
+      "cash_handover": { "label": "Cash handover", "cues": ["cash_courier"] },
+      "personal_details": { "label": "Personal details", "cues": [] },
+      "nothing": { "label": "Nothing asked", "cues": [] }
+    },
+    "behaviour": {
+      "urgent": { "label": "Urgent / Act now", "cues": ["urgency"] },
+      "secrecy": { "label": "Keep it secret", "cues": ["secrecy"] },
+      "arrest_threat": { "label": "Arrest / legal threat", "cues": ["arrest_threat"] },
+      "stay_on_line": { "label": "Stay on the line", "cues": ["stay_on_line"] },
+      "none": { "label": "None of these", "cues": [] }
+    },
+    "origin": {
+      "unknown": { "label": "Unknown number", "context": ["unknown_number"] },
+      "known_but_new": { "label": "Known person on new number", "context": ["known_person_new_number"] },
+      "hidden-intl": { "label": "Hidden or international", "context": ["hidden_or_intl"] },
+      "saved_contact": { "label": "Saved contact", "context": [] }
+    }
+  }
+}
