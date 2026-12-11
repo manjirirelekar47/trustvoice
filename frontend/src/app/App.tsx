@@ -109,7 +109,7 @@ function resolveFirstPath(routes: FeatureRoute[], candidates: string[], fallback
 
 function FamilyCircleFallback({ copy }: { copy: ShellCopy }) {
   return (
-    <Card className="space-y-3 border-tv-border bg-tv-card shadow-card">
+    <Card className="space-y-3 border-[#E7DEC8] bg-white shadow-sm">
       <h1 className="text-2xl font-extrabold text-tv-navy">{copy.circleFallbackTitle}</h1>
       <p className="text-slate-700">{copy.circleFallbackBody}</p>
     </Card>
@@ -119,7 +119,7 @@ function FamilyCircleFallback({ copy }: { copy: ShellCopy }) {
 function HelpReportFallback({ copy }: { copy: ShellCopy }) {
   return (
     <div className="space-y-4">
-      <Card className="space-y-4 border-tv-border bg-tv-card shadow-card">
+      <Card className="space-y-4 border-[#E7DEC8] bg-white shadow-sm">
         <h1 className="text-2xl font-extrabold text-tv-navy">{copy.helpFallbackTitle}</h1>
         <p className="text-slate-700">{copy.helpFallbackBody}</p>
         <div className="flex flex-wrap gap-3">
@@ -132,7 +132,7 @@ function HelpReportFallback({ copy }: { copy: ShellCopy }) {
           </a>
           <Link
             to="/lab"
-            className="inline-flex min-h-[48px] items-center gap-2 rounded-xl border border-tv-border bg-tv-soft px-4 py-3 font-semibold text-tv-navy transition hover:bg-slate-200/70"
+            className="inline-flex min-h-[48px] items-center gap-2 rounded-xl border border-[#E7DEC8] bg-[#F7F1E6] px-4 py-3 font-semibold text-tv-navy transition hover:bg-[#EFE6D6]"
           >
             <LabIcon className="h-5 w-5" />
             <span>{copy.openLab}</span>
@@ -166,7 +166,7 @@ export default function App() {
     [discoveredRoutes],
   );
 
-  const circlePath = resolveFirstPath(discoveredRoutes, ['/family', '/circle'], '/family');
+  const circlePath = resolveFirstPath(discoveredRoutes, ['/circle', '/family'], '/circle');
   const academyPath = resolveFirstPath(discoveredRoutes, ['/academy'], '/academy');
   const helpPath = resolveFirstPath(discoveredRoutes, ['/help', '/rights'], '/help');
   const labPath = resolveFirstPath(discoveredRoutes, ['/lab'], '/lab');
@@ -199,19 +199,22 @@ export default function App() {
   return (
     <div className="min-h-screen bg-tv-canvas text-tv-navy flex flex-col">
       {/* Top Header (all viewports) */}
-      <header className="sticky top-0 z-30 border-b border-tv-border bg-tv-card/95 backdrop-blur-sm">
-        <div className="mx-auto flex max-w-7xl items-center justify-between gap-3 px-4 py-2.5 lg:px-6 lg:py-3">
-          <Link to="/" className="flex items-center gap-2.5 min-h-[44px] focus:outline-none">
+      <header className="sticky top-0 z-30 border-b border-[#EDE4D3] bg-white/85 backdrop-blur-md">
+        <div className="flex w-full items-center justify-between gap-3 px-4 py-2.5 sm:px-6 lg:px-6 lg:py-3">
+          <Link to="/" className="flex items-center gap-3 min-h-[44px] focus:outline-none">
             <img
-              src="/images/trustvoice-logo.png"
-              alt="TrustVoice logo"
-              className="h-9 w-9 shrink-0 rounded-lg object-contain lg:h-10 lg:w-10"
+              src="/images/trustvoice-icon.png"
+              alt=""
+              aria-hidden="true"
+              className="h-11 w-11 sm:h-12 sm:w-12 object-contain shrink-0"
             />
-            <div className="leading-tight">
-              <span className="block text-lg font-extrabold tracking-tight text-tv-navy lg:text-xl">
-                TrustVoice
-              </span>
-              <span className="hidden text-xs font-medium text-slate-600 lg:block">
+            <div className="flex flex-col items-start justify-center">
+              <img
+                src="/images/trustvoice-wordmark.png"
+                alt="TrustVoice"
+                className="h-8 sm:h-9 w-auto object-contain object-left"
+              />
+              <span className="text-xs text-slate-500 hidden sm:block leading-tight mt-0.5 text-left">
                 {copy.tagline}
               </span>
             </div>
@@ -225,7 +228,7 @@ export default function App() {
                 `lg:hidden inline-flex min-h-[40px] items-center gap-1 rounded-full border px-2.5 py-1 text-xs font-bold transition ${
                   isActive
                     ? 'border-tv-teal bg-tv-teal text-white'
-                    : 'border-tv-border bg-tv-soft text-tv-navy hover:bg-slate-200/70'
+                    : 'border-[#E7DEC8] bg-[#F7F1E6] text-tv-navy hover:bg-[#EFE6D6]'
                 }`
               }
               aria-label={copy.openLab}
@@ -234,9 +237,9 @@ export default function App() {
               <span>{copy.lab}</span>
             </NavLink>
 
-            {/* EN | हि | म pill switcher */}
+            {/* EN | हि | म segmented pill */}
             <div
-              className="flex items-center rounded-full border border-tv-border bg-tv-soft p-0.5"
+              className="flex items-center rounded-full border border-[#E7DEC8] bg-[#F7F1E6] p-0.5"
               role="group"
               aria-label="Language"
             >
@@ -251,8 +254,8 @@ export default function App() {
                     onClick={() => void i18n.changeLanguage(lang.code)}
                     className={`min-h-[36px] rounded-full px-2.5 py-1 text-xs font-bold transition sm:px-3 ${
                       active
-                        ? 'bg-tv-teal text-white shadow-sm'
-                        : 'text-tv-navy hover:bg-white/70'
+                        ? 'bg-[#00A6A6] text-white shadow-sm'
+                        : 'text-tv-navy hover:bg-white/80'
                     }`}
                   >
                     {lang.label}
@@ -261,7 +264,7 @@ export default function App() {
               })}
             </div>
 
-            <div className="hidden h-6 w-px bg-tv-border sm:block" aria-hidden="true" />
+            <div className="hidden h-6 w-px bg-[#EDE4D3] sm:block" aria-hidden="true" />
 
             {/* Elder Mode switch */}
             <button
@@ -269,14 +272,14 @@ export default function App() {
               role="switch"
               aria-checked={elderMode}
               onClick={toggleElderMode}
-              className="inline-flex min-h-[44px] items-center gap-2 rounded-full px-1.5 py-1 text-xs font-bold text-tv-navy transition hover:bg-tv-soft sm:text-sm"
+              className="inline-flex min-h-[44px] items-center gap-2 rounded-full px-2 py-1 text-xs font-bold text-tv-navy transition hover:bg-[#F7F1E6] sm:text-sm"
             >
               <span className="hidden sm:inline">{copy.elderMode}</span>
               <span className="sm:hidden">Aa+</span>
               <span
                 aria-hidden="true"
                 className={`relative inline-flex h-6 w-11 shrink-0 items-center rounded-full transition-colors ${
-                  elderMode ? 'bg-tv-teal' : 'bg-slate-300'
+                  elderMode ? 'bg-[#00A6A6]' : 'bg-slate-300'
                 }`}
               >
                 <span
@@ -291,23 +294,23 @@ export default function App() {
       </header>
 
       {/* Body: Desktop Sidebar + Main Content */}
-      <div className="mx-auto flex w-full max-w-7xl flex-1">
+      <div className="flex w-full flex-1">
         {/* Desktop Sidebar (lg:) */}
         <aside
-          className="hidden lg:flex lg:w-64 lg:shrink-0 lg:flex-col border-r border-tv-border bg-tv-card px-3 py-5"
+          className="hidden lg:flex lg:sticky lg:top-[73px] lg:h-[calc(100vh-73px)] lg:w-60 lg:shrink-0 lg:flex-col border-r border-[#EDE4D3] bg-white/90 backdrop-blur-sm px-3.5 py-6"
           aria-label="Primary navigation"
         >
-          <nav className="space-y-1.5">
+          <nav className="space-y-2">
             {desktopNavItems.map((item) => (
               <NavLink
                 key={item.to}
                 to={item.to}
                 end={item.end}
                 className={({ isActive }) =>
-                  `flex min-h-[48px] items-center gap-3 rounded-xl px-4 py-2.5 text-sm font-bold transition ${
+                  `flex min-h-[48px] items-center gap-3 rounded-xl px-4 py-3 text-sm font-bold transition-all ${
                     isActive
-                      ? 'bg-tv-teal text-white shadow-sm'
-                      : 'text-tv-navy hover:bg-tv-soft'
+                      ? 'bg-gradient-to-r from-[#009999] to-[#007A82] text-white shadow-sm'
+                      : 'text-tv-navy hover:bg-[#F7F1E6]'
                   }`
                 }
               >
@@ -318,26 +321,28 @@ export default function App() {
           </nav>
         </aside>
 
-        {/* Main View */}
-        <main className="w-full flex-1 px-4 py-5 pb-24 lg:px-8 lg:py-7 lg:pb-10">
-          <Routes>
-            {discoveredRoutes.map((route) => (
-              <Route key={route.path} path={route.path} element={route.element} />
-            ))}
-            {!registeredPaths.has('/family') && !registeredPaths.has('/circle') && (
-              <Route path="/family" element={<FamilyCircleFallback copy={copy} />} />
-            )}
-            {!registeredPaths.has('/help') && !registeredPaths.has('/rights') && (
-              <Route path="/help" element={<HelpReportFallback copy={copy} />} />
-            )}
-          </Routes>
+        {/* Main Workspace */}
+        <main className="w-full flex-1 pb-24 lg:pb-10">
+          <div className="w-full max-w-[1400px] px-4 sm:px-6 lg:px-6 py-5">
+            <Routes>
+              {discoveredRoutes.map((route) => (
+                <Route key={route.path} path={route.path} element={route.element} />
+              ))}
+              {!registeredPaths.has('/circle') && !registeredPaths.has('/family') && (
+                <Route path="/circle" element={<FamilyCircleFallback copy={copy} />} />
+              )}
+              {!registeredPaths.has('/help') && !registeredPaths.has('/rights') && (
+                <Route path="/help" element={<HelpReportFallback copy={copy} />} />
+              )}
+            </Routes>
+          </div>
         </main>
       </div>
 
       {/* Mobile Fixed 4-Tab Bottom Bar (<lg) */}
       <nav
         aria-label="Mobile navigation"
-        className="fixed inset-x-0 bottom-0 z-40 border-t border-tv-border bg-tv-card/95 backdrop-blur-sm lg:hidden"
+        className="fixed inset-x-0 bottom-0 z-40 border-t border-[#EDE4D3] bg-white/95 backdrop-blur-md lg:hidden"
       >
         <div className="mx-auto grid max-w-lg grid-cols-4">
           {mobileNavItems.map((item) => (
@@ -348,7 +353,7 @@ export default function App() {
               className={({ isActive }) =>
                 `flex min-h-[56px] flex-col items-center justify-center gap-1 px-1 py-2 text-xs font-bold transition ${
                   isActive
-                    ? 'text-tv-teal'
+                    ? 'text-[#00A6A6]'
                     : 'text-slate-600 hover:text-tv-navy'
                 }`
               }
@@ -357,7 +362,7 @@ export default function App() {
                 <>
                   <span
                     className={`flex h-7 w-12 items-center justify-center rounded-full transition ${
-                      isActive ? 'bg-tv-teal/15 text-tv-teal' : ''
+                      isActive ? 'bg-[#00A6A6]/15 text-[#00A6A6]' : ''
                     }`}
                   >
                     {item.icon}

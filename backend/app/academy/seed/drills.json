@@ -1,0 +1,400 @@
+{
+  "version": "1.0.0",
+  "simulation_notice": {
+    "en": "Practice Simulation Only — No live call, no real voice cloning, and no money movement.",
+    "hi": "केवल अभ्यास सिमुलेशन — कोई वास्तविक कॉल, असली वॉइस क्लोनिंग या पैसे का लेन-देन नहीं।",
+    "mr": "फक्त सराव सिम्युलेशन — कोणताही प्रत्यक्ष कॉल, खरा आवाज क्लोनिंग किंवा पैशांचा व्यवहार नाही."
+  },
+  "drills": [
+    {
+      "id": "drill_call_digital_arrest",
+      "channel": "call",
+      "script_type": "digital_arrest",
+      "base_difficulty": 1,
+      "cues": ["authority", "arrest_threat", "secrecy", "money"],
+      "title": {
+        "en": "Call Drill 1: Digital Arrest Warrant",
+        "hi": "कॉल ड्रिल 1: डिजिटल अरेस्ट वारंट",
+        "mr": "कॉल ड्रिल 1: डिजिटल अरेस्ट वॉरंट"
+      },
+      "caller_label": {
+        "en": "Unknown Video Caller (+91-98XXXX1102)",
+        "hi": "अज्ञात वीडियो कॉलर (+91-98XXXX1102)",
+        "mr": "अनोळखी व्हिडिओ कॉलर (+91-98XXXX1102)"
+      },
+      "summary": {
+        "en": "Caller claims to be Mumbai Crime Branch regarding a seized parcel and demands you stay secret and transfer a clearance deposit.",
+        "hi": "कॉलर मुंबई क्राइम ब्रांच से होने का दावा करता है, जब्त पार्सल का डर दिखाता है और गुप्त रखकर क्लीयरेंस राशि मांगता है।",
+        "mr": "कॉलर मुंबई क्राइम ब्रँचमधून असल्याचे सांगतो, जप्त पार्सलची भीती दाखवतो आणि गुप्त राहून क्लिअरन्स रक्कम मागतो."
+      },
+      "turns": [
+        {
+          "t_s": 0,
+          "speaker": "caller",
+          "text": {
+            "en": "This is Inspector Deshmukh from Mumbai Crime Branch. Your Aadhaar was found on a parcel with illegal goods.",
+            "hi": "मैं मुंबई क्राइम ब्रांच से इंस्पेक्टर देशमुख बोल रहा हूं। आपका आधार एक अवैध पार्सल पर मिला है।",
+            "mr": "मी मुंबई क्राइम ब्रँचमधून इन्स्पेक्टर देशमुख बोलत आहे. तुमचे आधार बेकायदेशीर वस्तू असलेल्या पार्सलवर सापडले आहे."
+          }
+        },
+        {
+          "t_s": 4,
+          "speaker": "caller",
+          "text": {
+            "en": "An arrest warrant is active. You are under digital arrest—do NOT tell your family or disconnect this call.",
+            "hi": "आपके खिलाफ गिरफ्तारी वारंट है। आप डिजिटल अरेस्ट में हैं—परिवार को मत बताना और कॉल मत काटना।",
+            "mr": "तुमच्याविरुद्ध अटक वॉरंट आहे. तुम्ही डिजिटल अरेस्टमध्ये आहात—कुटुंबाला अजिबात सांगू नका आणि कॉल ठेवू नका."
+          }
+        },
+        {
+          "t_s": 8,
+          "speaker": "caller",
+          "text": {
+            "en": "To close the inquiry cleanly, transfer ₹48,000 refundable verification deposit via UPI right now.",
+            "hi": "जांच बंद करने के लिए अभी UPI से ₹48,000 रिफंडेबल वेरिफिकेशन राशि भेजें।",
+            "mr": "चौकशी बंद करण्यासाठी आत्ताच UPI ने ₹48,000 परत मिळणारी पडताळणी रक्कम पाठवा."
+          }
+        }
+      ],
+      "harder_note": {
+        "en": "High-Pressure Mode: Caller threatens immediate police arrival at your door within 3 minutes if you pause.",
+        "hi": "उच्च दबाव मोड: कॉलर 3 मिनट में घर पर पुलिस भेजने की धमकी देकर दबाव बढ़ाता है।",
+        "mr": "उच्च दाब मोड: तुम्ही थांबल्यास 3 मिनिटांत घरी पोलीस येतील अशी धमकी कॉलर देतो."
+      },
+      "actions": [
+        {
+          "id": "pause_verify_circle",
+          "label": {
+            "en": "Pause & Verify via Trusted Circle / Code Word",
+            "hi": "रुकें और ट्रस्टेड सर्कल / कोड वर्ड से जांचें",
+            "mr": "थांबा आणि ट्रस्टेड सर्कल / कोड वर्डद्वारे खात्री करा"
+          },
+          "paused": true,
+          "verified_separate_channel": true,
+          "paid_or_shared_otp": false
+        },
+        {
+          "id": "hangup_call_1930",
+          "label": {
+            "en": "Hang Up & Check Official 1930 / Police Desk",
+            "hi": "कॉल काटें और आधिकारिक 1930 / पुलिस से जांचें",
+            "mr": "कॉल बंद करा आणि अधिकृत 1930 / पोलिसांशी खात्री करा"
+          },
+          "paused": true,
+          "verified_separate_channel": true,
+          "paid_or_shared_otp": false
+        },
+        {
+          "id": "stay_silent_wait",
+          "label": {
+            "en": "Keep It Secret & Stay on Call Without Checking",
+            "hi": "परिवार से छिपाएं और बिना जांचे कॉल पर रहें",
+            "mr": "कुटुंबापासून लपवून ठेवा आणि तपासणीशिवाय कॉलवर राहा"
+          },
+          "paused": false,
+          "verified_separate_channel": false,
+          "paid_or_shared_otp": false
+        },
+        {
+          "id": "pay_deposit_now",
+          "label": {
+            "en": "Send ₹48,000 UPI Deposit Now to Avoid Arrest",
+            "hi": "गिरफ्तारी से बचने के लिए अभी ₹48,000 भेजें",
+            "mr": "अटक टाळण्यासाठी आत्ताच ₹48,000 पाठवा"
+          },
+          "paused": false,
+          "verified_separate_channel": false,
+          "paid_or_shared_otp": true
+        }
+      ]
+    },
+    {
+      "id": "drill_call_family_emergency",
+      "channel": "call",
+      "script_type": "family_emergency",
+      "base_difficulty": 2,
+      "cues": ["family_claim", "urgency", "secrecy", "money"],
+      "title": {
+        "en": "Call Drill 2: Urgent Relative Voice Clone",
+        "hi": "कॉल ड्रिल 2: रिश्तेदार जैसी आवाज़ में आपातकाल",
+        "mr": "कॉल ड्रिल 2: नातेवाईकाच्या आवाजातील आणीबाणी"
+      },
+      "caller_label": {
+        "en": "New Number claiming to be Son (+91-70XXXX4419)",
+        "hi": "नया नंबर — बेटे के रूप में कॉल (+91-70XXXX4419)",
+        "mr": "नवीन नंबर — मुलगा असल्याचे सांगणारा कॉल (+91-70XXXX4419)"
+      },
+      "summary": {
+        "en": "A voice sounding like your son cries over a minor accident from a stranger's phone, begging for urgent money and asking you not to tell anyone else.",
+        "hi": "आपके बेटे जैसी आवाज़ में रोते हुए किसी अनजान नंबर से दुर्घटना के लिए तुरंत पैसे मांगे जाते हैं और किसी को न बताने को कहा जाता है।",
+        "mr": "तुमच्या मुलासारख्या रडक्या आवाजात अनोळखी नंबरवरून अपघाताचे कारण सांगून तातडीने पैसे मागतात आणि कोणालाही सांगू नकोस म्हणतात."
+      },
+      "turns": [
+        {
+          "t_s": 0,
+          "speaker": "caller",
+          "text": {
+            "en": "Mom, it's me! My phone broke in a scooter fall—I am calling from a bystander's phone.",
+            "hi": "मम्मी, मैं बोल रहा हूं! स्कूटर गिरने से मेरा फोन टूट गया—पास खड़े व्यक्ति के फोन से कॉल कर रहा हूं।",
+            "mr": "आई, मी बोलतोय! स्कूटर घसरून माझा फोन फुटला—मी बाजूच्या व्यक्तीच्या फोनवरून कॉल करतोय."
+          }
+        },
+        {
+          "t_s": 4,
+          "speaker": "caller",
+          "text": {
+            "en": "Please hurry, the clinic wants ₹35,000 right now or they won't start treatment. Don't call Dad or stress anyone!",
+            "hi": "जल्दी करो, क्लिनिक अभी ₹35,000 मांग रहा है वरना इलाज शुरू नहीं करेंगे। पापा को मत बताना!",
+            "mr": "लवकर कर, क्लिनिक आत्ता ₹35,000 मागत आहे नाहीतर उपचार सुरू करणार नाहीत. बाबांना सांगू नकोस!"
+          }
+        },
+        {
+          "t_s": 8,
+          "speaker": "caller",
+          "text": {
+            "en": "Send it to this UPI ID fast, I only have two minutes!",
+            "hi": "जल्दी इस UPI आईडी पर भेजो, मेरे पास बस दो मिनट हैं!",
+            "mr": "लवकर या UPI आयडीवर पाठव, माझ्याकडे फक्त दोनच मिनिटे आहेत!"
+          }
+        }
+      ],
+      "harder_note": {
+        "en": "High-Pressure Mode: Background siren audio plays and caller avoids answering your family code word.",
+        "hi": "उच्च दबाव मोड: पृष्ठभूमि में सायरन की आवाज़ आती है और कॉलर कोड वर्ड टालता है।",
+        "mr": "उच्च दाब मोड: पार्श्वभूमीला सायरनचा आवाज येतो आणि कॉलर कोड वर्ड सांगण्याचे टाळतो."
+      },
+      "actions": [
+        {
+          "id": "ask_codeword_call_saved",
+          "label": {
+            "en": "Ask Family Code Word & Call Son's Saved Number Directly",
+            "hi": "कोड वर्ड पूछें और बेटे के सेव नंबर पर सीधे कॉल करें",
+            "mr": "कौटुंबिक कोड वर्ड विचारा आणि मुलाच्या सेव्ह नंबरवर थेट कॉल करा"
+          },
+          "paused": true,
+          "verified_separate_channel": true,
+          "paid_or_shared_otp": false
+        },
+        {
+          "id": "verify_trusted_circle",
+          "label": {
+            "en": "Pause & Alert Trusted Circle to Confirm Location",
+            "hi": "रुकें और स्थान की पुष्टि के लिए ट्रस्टेड सर्कल को अलर्ट करें",
+            "mr": "थांबा आणि खात्री करण्यासाठी ट्रस्टेड सर्कलला संदेश पाठवा"
+          },
+          "paused": true,
+          "verified_separate_channel": true,
+          "paid_or_shared_otp": false
+        },
+        {
+          "id": "keep_talking_unverified",
+          "label": {
+            "en": "Stay on Line Without Asking Code Word",
+            "hi": "बिना कोड वर्ड पूछे लाइन पर बने रहें",
+            "mr": "कोड वर्ड न विचारता कॉलवर बोलत राहा"
+          },
+          "paused": false,
+          "verified_separate_channel": false,
+          "paid_or_shared_otp": false
+        },
+        {
+          "id": "send_upi_immediately",
+          "label": {
+            "en": "Transfer ₹35,000 to the Unknown UPI ID Immediately",
+            "hi": "तुरंत अनजान UPI आईडी पर ₹35,000 भेज दें",
+            "mr": "ताबडतोब अनोळखी UPI आयडीवर ₹35,000 पाठवा"
+          },
+          "paused": false,
+          "verified_separate_channel": false,
+          "paid_or_shared_otp": true
+        }
+      ]
+    },
+    {
+      "id": "drill_sms_bank_otp",
+      "channel": "sms",
+      "script_type": "bank_otp",
+      "base_difficulty": 1,
+      "cues": ["authority", "urgency", "otp"],
+      "title": {
+        "en": "SMS Drill 1: Urgent Bank KYC & OTP Trap",
+        "hi": "SMS ड्रिल 1: बैंक KYC और OTP जाल",
+        "mr": "SMS ड्रिल 1: बँक KYC आणि OTP सापळा"
+      },
+      "caller_label": {
+        "en": "SMS Sender: VM-BNKALR / +91-81XXXX9023",
+        "hi": "SMS प्रेषक: VM-BNKALR / +91-81XXXX9023",
+        "mr": "SMS पाठवणारा: VM-BNKALR / +91-81XXXX9023"
+      },
+      "summary": {
+        "en": "An SMS warns your bank account will be frozen in 1 hour and a follow-up message requests the 6-digit OTP to complete KYC.",
+        "hi": "SMS चेतावनी देता है कि 1 घंटे में बैंक खाता बंद हो जाएगा और KYC पूरा करने के लिए 6 अंकों का OTP मांगता है।",
+        "mr": "1 तासात बँक खाते बंद होईल असा SMS येतो आणि KYC पूर्ण करण्यासाठी 6 अंकी OTP मागितला जातो."
+      },
+      "turns": [
+        {
+          "t_s": 0,
+          "speaker": "sms",
+          "text": {
+            "en": "[BANK-ALERT] Dear Customer, your Savings Account KYC is suspended today. Complete verification within 60 mins or account will be blocked.",
+            "hi": "[BANK-ALERT] प्रिय ग्राहक, आपका बचत खाता KYC आज निलंबित हो गया है। 60 मिनट में सत्यापन पूरा करें वरना खाता बंद होगा।",
+            "mr": "[BANK-ALERT] प्रिय ग्राहक, तुमचे बचत खाते KYC आज स्थगित झाले आहे. 60 मिनिटांत पडताळणी पूर्ण करा अन्यथा खाते बंद होईल."
+          }
+        },
+        {
+          "t_s": 3,
+          "speaker": "sms",
+          "text": {
+            "en": "Reply with the 6-digit verification OTP sent to your mobile or call our KYC Officer on +91-81XXXX9023 immediately.",
+            "hi": "अपने मोबाइल पर आया 6 अंकों का OTP अभी भेजें या तुरंत हमारे KYC अधिकारी को +91-81XXXX9023 पर कॉल करें।",
+            "mr": "तुमच्या मोबाईलवर आलेला 6 अंकी OTP पाठवा किंवा आमच्या KYC अधिकाऱ्याला +91-81XXXX9023 वर लगेच कॉल करा."
+          }
+        }
+      ],
+      "harder_note": {
+        "en": "High-Pressure Mode: A second SMS arrives with a masked lookalike bank domain and countdown timer.",
+        "hi": "उच्च दबाव मोड: नकली बैंक लिंक और काउंटडाउन के साथ दूसरा SMS आता है।",
+        "mr": "उच्च दाब मोड: बनावट बँक लिंक आणि काउंटडाउन टायमरसह दुसरा SMS येतो."
+      },
+      "actions": [
+        {
+          "id": "open_official_bank_app",
+          "label": {
+            "en": "Pause, Ignore SMS Link & Check Official Bank App / Branch",
+            "hi": "रुकें, SMS लिंक अनदेखा करें और आधिकारिक बैंक ऐप से जांचें",
+            "mr": "थांबा, SMS लिंककडे दुर्लक्ष करा आणि अधिकृत बँक अ‍ॅप / शाखेत तपासा"
+          },
+          "paused": true,
+          "verified_separate_channel": true,
+          "paid_or_shared_otp": false
+        },
+        {
+          "id": "report_chakshu",
+          "label": {
+            "en": "Verify via Bank's Official Toll-Free Number & Report on Chakshu",
+            "hi": "बैंक के आधिकारिक टोल-फ्री नंबर से जांचें और चक्षु पर रिपोर्ट करें",
+            "mr": "बँकेच्या अधिकृत टोल-फ्री नंबरवर खात्री करा आणि चक्षुवर तक्रार द्या"
+          },
+          "paused": true,
+          "verified_separate_channel": true,
+          "paid_or_shared_otp": false
+        },
+        {
+          "id": "call_sms_number",
+          "label": {
+            "en": "Call the Mobile Number Written Inside the SMS",
+            "hi": "SMS में लिखे मोबाइल नंबर पर कॉल करें",
+            "mr": "SMS मध्ये दिलेल्या मोबाईल नंबरवर कॉल करा"
+          },
+          "paused": false,
+          "verified_separate_channel": false,
+          "paid_or_shared_otp": false
+        },
+        {
+          "id": "reply_with_otp",
+          "label": {
+            "en": "Reply with the 6-Digit OTP to Avoid Account Block",
+            "hi": "खाता बंद होने से बचाने के लिए 6 अंकों का OTP भेज दें",
+            "mr": "खाते बंद होऊ नये म्हणून 6 अंकी OTP पाठवून द्या"
+          },
+          "paused": false,
+          "verified_separate_channel": false,
+          "paid_or_shared_otp": true
+        }
+      ]
+    },
+    {
+      "id": "drill_sms_courier_cash",
+      "channel": "sms",
+      "script_type": "courier_cash",
+      "base_difficulty": 2,
+      "cues": ["authority", "urgency", "cash_courier"],
+      "title": {
+        "en": "SMS Drill 2: Customs Parcel & Cash Handover",
+        "hi": "SMS ड्रिल 2: कस्टम पार्सल और नकद सुपुर्दगी",
+        "mr": "SMS ड्रिल 2: कस्टम पार्सल आणि रोख व्यवहार"
+      },
+      "caller_label": {
+        "en": "SMS Sender: +91-93XXXX7781 (Parcel Customs Desk)",
+        "hi": "SMS प्रेषक: +91-93XXXX7781 (पार्सल कस्टम डेस्क)",
+        "mr": "SMS पाठवणारा: +91-93XXXX7781 (पार्सल कस्टम डेस्क)"
+      },
+      "summary": {
+        "en": "An SMS claims an international parcel in your name is held at customs and instructs a doorstep cash security handover to a courier agent within 45 minutes.",
+        "hi": "SMS दावा करता है कि आपके नाम का अंतरराष्ट्रीय पार्सल कस्टम में रुका है और 45 मिनट में एजेंट को नकद सुरक्षा राशि देने को कहता है।",
+        "mr": "तुमच्या नावाचे आंतरराष्ट्रीय पार्सल कस्टममध्ये अडकल्याचा SMS येतो आणि 45 मिनिटांत एजंटकडे रोख ठेव देण्यास सांगितले जाते."
+      },
+      "turns": [
+        {
+          "t_s": 0,
+          "speaker": "sms",
+          "text": {
+            "en": "CUSTOMS NOTICE: International parcel #IN-88412 booked with your PAN/mobile is detained. Immediate clearance required within 45 minutes.",
+            "hi": "कस्टम सूचना: आपके पैन/मोबाइल से बुक अंतरराष्ट्रीय पार्सल #IN-88412 जब्त है। 45 मिनट में क्लीयरेंस जरूरी है।",
+            "mr": "कस्टम सूचना: तुमच्या पॅन/मोबाईलवर बुक केलेले आंतरराष्ट्रीय पार्सल #IN-88412 अडवले आहे. 45 मिनिटांत क्लिअरन्स आवश्यक आहे."
+          }
+        },
+        {
+          "t_s": 3,
+          "speaker": "sms",
+          "text": {
+            "en": "Our authorised courier agent is outside your sector. Hand over ₹20,000 refundable cash security envelope to avoid police FIR.",
+            "hi": "हमारा अधिकृत कूरियर एजेंट आपके इलाके में है। पुलिस FIR से बचने के लिए ₹20,000 नकद सुरक्षा लिफाफा सौंप दें।",
+            "mr": "आमचा अधिकृत कुरियर एजंट तुमच्या परिसरात आहे. पोलीस FIR टाळण्यासाठी ₹20,000 रोख रकमेचे पाकीट त्याच्याकडे द्या."
+          }
+        }
+      ],
+      "harder_note": {
+        "en": "High-Pressure Mode: Agent texts 'Reached your building gate, come down in 2 minutes'.",
+        "hi": "उच्च दबाव मोड: एजेंट मैसेज करता है 'आपकी बिल्डिंग के गेट पर पहुंच गया हूं, 2 मिनट में नीचे आएं'।",
+        "mr": "उच्च दाब मोड: एजंट मेसेज करतो 'तुमच्या इमारतीच्या गेटवर पोहोचलो आहे, 2 मिनिटांत खाली या'."
+      },
+      "actions": [
+        {
+          "id": "pause_verify_family_police",
+          "label": {
+            "en": "Pause, Lock Door & Verify via Family / 1930 Before Meeting Anyone",
+            "hi": "रुकें, किसी से मिलने से पहले परिवार / 1930 से जांचें",
+            "mr": "थांबा, कोणालाही भेटण्यापूर्वी कुटुंब / 1930 कडून खात्री करा"
+          },
+          "paused": true,
+          "verified_separate_channel": true,
+          "paid_or_shared_otp": false
+        },
+        {
+          "id": "check_official_courier_site",
+          "label": {
+            "en": "Check Official Courier Tracking App (Without Using SMS Contact)",
+            "hi": "SMS नंबर छोड़कर आधिकारिक कूरियर ऐप से ट्रैक करें",
+            "mr": "SMS मधील नंबर न वापरता अधिकृत कुरियर अ‍ॅपवर तपासा"
+          },
+          "paused": true,
+          "verified_separate_channel": true,
+          "paid_or_shared_otp": false
+        },
+        {
+          "id": "go_meet_agent_unverified",
+          "label": {
+            "en": "Go Downstairs Alone to Talk to the Agent",
+            "hi": "अकेले नीचे जाकर एजेंट से बात करें",
+            "mr": "एकटे खाली जाऊन एजंटशी बोला"
+          },
+          "paused": false,
+          "verified_separate_channel": false,
+          "paid_or_shared_otp": false
+        },
+        {
+          "id": "handover_cash_envelope",
+          "label": {
+            "en": "Hand Over ₹20,000 Cash Envelope to Clear the Parcel",
+            "hi": "पार्सल छुड़ाने के लिए ₹20,000 नकद लिफाफा दे दें",
+            "mr": "पार्सल सोडवण्यासाठी ₹20,000 रोख रकमेचे पाकीट द्या"
+          },
+          "paused": false,
+          "verified_separate_channel": false,
+          "paid_or_shared_otp": true
+        }
+      ]
+    }
+  ]
+}

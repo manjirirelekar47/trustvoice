@@ -35,7 +35,8 @@
   },
   "errors": {
     "mic_denied": "Microphone permission was blocked. You can still check this call using the Quick 4-Tap Check.",
-    "mic_unavailable": "Live microphone is unavailable in this browser. Please use the Quick 4-Tap Check."
+    "mic_unavailable": "Live microphone is unavailable in this browser. Please use the Quick 4-Tap Check.",
+    "wsConnection": "Could not connect to the TrustVoice backend. Make sure the server is running on port 8000."
   },
   "active": {
     "sampleRunning": "Playing sample call",
@@ -48,7 +49,11 @@
     "notSavedNote": "Cleared when call ends",
     "waitingSpeech": "Listening for speech...",
     "reassurance": "Take your time. Real family and banks never stop you from verifying.",
-    "endCheck": "End check"
+    "endCheck": "End check",
+    "checklistTitle": "Quick Safety Checklist",
+    "check1": "Never share an OTP, PIN, or banking password on any call.",
+    "check2": "Police, CBI, or courts never demand money or \"digital arrest\" deposits.",
+    "check3": "If unsure, hang up and call your family member on their saved number."
   },
   "risk": {
     "heading": "Call Check Status",

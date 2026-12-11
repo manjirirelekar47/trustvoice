@@ -16,6 +16,14 @@ export default {
           amber: '#F59E0B',
           red: '#DC2626',
         },
+        navy: '#0C2D57',
+        'trust-teal': '#00A99D',
+        'light-teal': '#DFF7F4',
+        'warm-cream': '#FFF7EC',
+        'success-green': '#1E7A4B',
+        'caution-amber': '#F59E0B',
+        'alert-red': '#E53935',
+        'border-grey': '#E5E7EB',
       },
       fontFamily: {
         sans: [

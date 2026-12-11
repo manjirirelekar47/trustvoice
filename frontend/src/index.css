@@ -2,6 +2,19 @@
 @tailwind components;
 @tailwind utilities;
 
+:root {
+  color-scheme: light;
+  --tv-navy: #0B2D55;
+  --tv-teal: #00A6A6;
+  --tv-light-teal: #DFF7F4;
+  --tv-cream: #FFF7EE;
+  --tv-warm-border: #E7DEC8;
+  --tv-green: #15803D;
+  --tv-amber: #F59E0B;
+  --tv-red: #DC2626;
+  --tv-border: #E2E8F0;
+}
+
 @layer base {
   html {
     font-family: 'Manrope', 'Noto Sans Devanagari', system-ui, -apple-system, sans-serif;
@@ -27,7 +40,9 @@ html.elder-mode body {
 
 html.elder-mode .border-tv-border,
 html.elder-mode .border-slate-200,
-html.elder-mode .border-slate-300 {
+html.elder-mode .border-slate-300,
+html.elder-mode [class*='border-[#E7DEC8]'],
+html.elder-mode [class*='border-[#EDE4D3]'] {
   border-color: #64748B;
 }
 
@@ -43,4 +58,8 @@ html.elder-mode select,
 html.elder-mode [role='switch'],
 html.elder-mode [role='button'] {
   min-height: 52px;
+}
+
+html.elder-mode .tv-card {
+  border-width: 2px;
 }

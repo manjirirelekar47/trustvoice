@@ -1,0 +1,31 @@
+{
+  "id": "genuine_urgent",
+  "title": "Genuine Urgent Call (Trusted Family Medical Visit)",
+  "description": "Legitimate urgent family call from saved trusted contact asking to come to the clinic with old reports, with no payment or secrecy ask.",
+  "category": "genuine",
+  "meta": {
+    "caller_number": "+919820011223",
+    "local_time": "2026-12-11T16:15:00+05:30",
+    "lang": "en",
+    "scenario_id": "genuine_urgent"
+  },
+  "audio_wav": "demo/audio/genuine_urgent.wav",
+  "turns": [
+    {
+      "t_ms": 1500,
+      "text": "Hi Ma, it is Aarav calling from my regular number."
+    },
+    {
+      "t_ms": 4500,
+      "text": "Grandpa slipped on the stairs and we took him to Ruby Hall clinic. The doctor says he is stable."
+    },
+    {
+      "t_ms": 7500,
+      "text": "Please tell Dad and bring his old medical file when you come. No money or OTP is needed at all."
+    },
+    {
+      "t_ms": 10500,
+      "text": "If you want to verify me, just ask our family code word or call me right back."
+    }
+  ]
+}
