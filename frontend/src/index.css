@@ -2,19 +2,41 @@
 @tailwind components;
 @tailwind utilities;
 
-/* Elder Mode: 20px+ base typography, high-contrast surfaces, larger tap targets */
+:root {
+  color-scheme: light;
+  --tv-navy: #0C2D57;
+  --tv-teal: #00A99D;
+  --tv-light-teal: #DFF7F4;
+  --tv-cream: #FFF7EC;
+  --tv-green: #1E7A4B;
+  --tv-amber: #F59E0B;
+  --tv-red: #E53935;
+  --tv-border: #E5E7EB;
+}
+
+body {
+  background-color: #FFF7EC;
+  color: #0C2D57;
+  font-family: 'Manrope', 'Noto Sans Devanagari', system-ui, -apple-system, sans-serif;
+}
+
+/* Elder Mode: 20px+ base typography, high contrast, simplified 52px+ tap targets */
 html.elder-mode {
   font-size: 20px;
 }
 
 html.elder-mode body {
-  background-color: #ffffff;
-  color: #000000;
+  background-color: #FFFDF8;
+  color: #081E3C;
 }
 
 html.elder-mode button,
 html.elder-mode a,
 html.elder-mode input,
 html.elder-mode select {
-  min-height: 48px;
+  min-height: 52px;
+}
+
+html.elder-mode .tv-card {
+  border-width: 2px;
 }

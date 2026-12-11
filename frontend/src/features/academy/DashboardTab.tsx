@@ -35,11 +35,11 @@ export function DashboardTab({
       ? `${(overview.avg_time_to_verify_ms / 1000).toFixed(1)} s`
       : t('overview.noData');
 
-  const h1Cls = elderMode ? 'text-3xl font-bold text-slate-950' : 'text-2xl sm:text-3xl font-bold text-slate-900';
-  const h2Cls = elderMode ? 'text-2xl font-bold text-slate-950' : 'text-lg font-bold text-slate-900';
-  const bodyCls = elderMode ? 'text-base leading-relaxed text-slate-800' : 'text-sm leading-relaxed text-slate-600';
-  const labelCls = elderMode ? 'text-base font-medium text-slate-700' : 'text-xs font-medium text-slate-500';
-  const statValCls = elderMode ? 'text-2xl font-bold text-slate-950' : 'text-xl font-bold text-slate-900';
+  const h1Cls = elderMode ? 'text-3xl font-extrabold text-[#0C2D57]' : 'text-2xl sm:text-3xl font-extrabold text-[#0C2D57]';
+  const h2Cls = elderMode ? 'text-2xl font-bold text-[#0C2D57]' : 'text-lg font-bold text-[#0C2D57]';
+  const bodyCls = elderMode ? 'text-base leading-relaxed text-[#0C2D57]/85' : 'text-sm leading-relaxed text-[#0C2D57]/80';
+  const labelCls = elderMode ? 'text-base font-medium text-[#0C2D57]/75' : 'text-xs font-medium text-[#0C2D57]/70';
+  const statValCls = elderMode ? 'text-2xl font-bold text-[#0C2D57]' : 'text-xl font-bold text-[#0C2D57]';
 
   const quickActions = [
     {
@@ -74,12 +74,12 @@ export function DashboardTab({
 
   return (
     <div className="space-y-5">
-      {/* Hero Banner matching reference Scam Drill Academy card */}
-      <section className="relative overflow-hidden rounded-2xl border border-teal-200/80 bg-gradient-to-br from-teal-50/90 via-cyan-50/40 to-white p-6 shadow-[0_10px_30px_-14px_rgba(13,148,136,0.22)]">
+      {/* Hero Banner */}
+      <section className="tv-card relative overflow-hidden rounded-3xl border border-[#E5E7EB] bg-gradient-to-br from-[#DFF7F4] via-[#FFFDF8] to-white p-6 shadow-sm">
         <div className="flex flex-col items-start justify-between gap-6 md:flex-row md:items-center">
           <div className="max-w-xl space-y-3">
             <div className="flex flex-wrap items-center gap-2">
-              <Badge className={`border border-teal-300 bg-white/90 text-teal-900 ${elderMode ? 'text-base' : ''}`}>
+              <Badge className={`border border-[#00A99D]/40 bg-white/95 text-[#0C2D57] ${elderMode ? 'text-base' : ''}`}>
                 {t('title')} · {t('overview.levelLabel', { level: overview.recommended_difficulty })}
               </Badge>
             </div>
@@ -90,8 +90,8 @@ export function DashboardTab({
               <button
                 type="button"
                 onClick={onStartRecommended}
-                className={`inline-flex items-center gap-2 rounded-xl bg-gradient-to-r from-teal-700 to-teal-500 px-5 py-2.5 font-semibold text-white shadow-sm transition hover:from-teal-800 hover:to-teal-600 focus:outline-none focus:ring-2 focus:ring-teal-500 ${
-                  elderMode ? 'text-base min-h-[48px]' : 'text-sm'
+                className={`inline-flex items-center gap-2 rounded-xl bg-[#00A99D] px-5 py-2.5 font-bold text-white shadow-sm transition hover:bg-[#008F84] focus:outline-none focus:ring-2 focus:ring-[#0C2D57] ${
+                  elderMode ? 'text-base min-h-[52px]' : 'text-sm'
                 }`}
               >
                 {t('overview.startRecommended')} →
@@ -99,8 +99,8 @@ export function DashboardTab({
               <button
                 type="button"
                 onClick={() => onNavigate('quiz')}
-                className={`inline-flex items-center gap-2 rounded-xl border border-teal-300 bg-white px-4 py-2.5 font-semibold text-teal-900 transition hover:bg-teal-50 ${
-                  elderMode ? 'text-base min-h-[48px]' : 'text-sm'
+                className={`inline-flex items-center gap-2 rounded-xl border border-[#00A99D] bg-white px-4 py-2.5 font-bold text-[#0C2D57] transition hover:bg-[#DFF7F4] ${
+                  elderMode ? 'text-base min-h-[52px]' : 'text-sm'
                 }`}
               >
                 {t('dashboard.startQuizBtn')} →
@@ -114,18 +114,18 @@ export function DashboardTab({
         </div>
 
         {/* Mastery Progress Bar */}
-        <div className="mt-5 space-y-1.5 border-t border-teal-200/60 pt-4">
+        <div className="mt-5 space-y-1.5 border-t border-[#E5E7EB] pt-4">
           <div className="flex items-center justify-between">
-            <span className={`font-semibold text-slate-800 ${elderMode ? 'text-base' : 'text-xs'}`}>
+            <span className={`font-semibold text-[#0C2D57] ${elderMode ? 'text-base' : 'text-xs'}`}>
               {t('dashboard.progressLabel')}
             </span>
-            <span className={`font-bold text-teal-800 ${elderMode ? 'text-base' : 'text-xs'}`}>
+            <span className={`font-bold text-[#007B72] ${elderMode ? 'text-base' : 'text-xs'}`}>
               {masteryPct}%
             </span>
           </div>
-          <div className="h-2.5 w-full overflow-hidden rounded-full bg-teal-100">
+          <div className="h-2.5 w-full overflow-hidden rounded-full bg-white">
             <div
-              className="h-full rounded-full bg-gradient-to-r from-teal-600 to-emerald-500 transition-all duration-500"
+              className="h-full rounded-full bg-[#00A99D] transition-all duration-500"
               style={{ width: `${masteryPct}%` }}
             />
           </div>
