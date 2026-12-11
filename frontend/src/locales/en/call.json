@@ -1,16 +1,215 @@
 {
-  "nav": "Call Shield",
+  "nav": "Home",
   "title": "Live Call Shield",
-  "subtitle": "Verify the person, not just the voice. Live screening, 4-Tap Quick Check, and Safety Hold live here.",
-  "reason": {
-    "authority": "Caller claims official authority",
+  "subtitle": "Verify the person, not just the voice.",
+  "hero": {
+    "title": "Let's check this call together.",
+    "subtitle": "Verify the caller before trusting, paying, or sharing an OTP.",
+    "imageAlt": "Senior citizen checking a phone call calmly with a family member"
+  },
+  "actions": {
+    "checkThisCall": "Check This Call",
+    "checkThisCallSub": "Listen on speakerphone",
+    "quickCheck": "Quick 4-Tap Check",
+    "quickCheckSub": "Can't use speaker? Answer four simple questions.",
+    "useQuickCheck": "Use Quick 4-Tap Check instead",
+    "dismiss": "Dismiss",
+    "back": "Back",
+    "backHome": "Back to Home",
+    "show": "Show",
+    "hide": "Hide",
+    "remove": "Remove",
+    "copyLink": "Copy Invite Link",
+    "copied": "Copied!",
+    "refresh": "Refresh",
+    "loading": "Loading..."
+  },
+  "privacy": {
+    "notSaved": "Your audio is not saved."
+  },
+  "demo": {
+    "playSample": "Play sample call",
+    "digitalArrest": "Digital Arrest",
+    "familyEmergency": "Family Emergency",
+    "genuineUrgent": "Genuine Urgent"
+  },
+  "errors": {
+    "mic_denied": "Microphone permission was blocked. You can still check this call using the Quick 4-Tap Check.",
+    "mic_unavailable": "Live microphone is unavailable in this browser. Please use the Quick 4-Tap Check."
+  },
+  "active": {
+    "sampleRunning": "Playing sample call",
+    "listeningMic": "Listening on speakerphone",
+    "checkingCall": "Checking call",
+    "privacyNote": "Your audio stays private and is never saved.",
+    "offlineSimulatorBadge": "Offline family simulator active",
+    "temporaryTag": "Temporary",
+    "transcriptTitle": "Live Call Words",
+    "notSavedNote": "Cleared when call ends",
+    "waitingSpeech": "Listening for speech...",
+    "reassurance": "Take your time. Real family and banks never stop you from verifying.",
+    "endCheck": "End check"
+  },
+  "risk": {
+    "heading": "Call Check Status",
+    "low": "Low",
+    "lowLimited": "Low (limited evidence)",
+    "caution": "Caution",
+    "high": "High",
+    "critical": "Critical",
+    "whatWeNotice": "What we are noticing",
+    "listeningStill": "Still listening — no warning signs spotted yet.",
+    "headline": {
+      "low": "No strong warning signs yet",
+      "caution": "Take a moment to verify",
+      "high": "Pause — verify before you act",
+      "critical": "High danger — do not pay or share OTP"
+    }
+  },
+  "stage": {
+    "progress": "Step {{index}} of {{total}}"
+  },
+  "scripts": {
+    "digital_arrest": "Digital Arrest Pattern",
+    "family_emergency": "Family Emergency Pattern",
+    "bank_otp": "Bank / OTP Pattern",
+    "courier_cash": "Courier / Cash Pattern"
+  },
+  "reasons": {
+    "authority": "Caller claims official authority (police, CBI, bank, customs, or courier)",
     "family_claim": "Caller claims to be a family member in trouble",
-    "urgency": "Caller creates time pressure",
-    "arrest_threat": "Caller threatens arrest or legal warrant",
-    "secrecy": "Caller asks to keep the call secret",
-    "stay_on_line": "Caller insists you stay on the line",
-    "otp": "Caller asks for an OTP or PIN",
-    "money": "Caller asks for a money transfer",
-    "cash_courier": "Caller asks for a cash or parcel handover"
+    "urgency": "Caller is rushing you to act immediately",
+    "arrest_threat": "Caller threatens arrest, warrant, or legal trouble",
+    "secrecy": "Caller asks you to keep this secret from family",
+    "stay_on_line": "Caller insists you stay on the line without hanging up",
+    "otp": "Caller asks for an OTP, PIN, or verification code",
+    "money": "Caller asks for a money transfer or UPI payment",
+    "cash_courier": "Caller asks to hand over cash or a parcel",
+    "unknown_number": "Calling from an unknown number",
+    "odd_hour": "Calling at an unusual hour",
+    "known_person_new_number": "Claims to be someone you know on a new number",
+    "hidden_or_intl": "Hidden or international caller number"
+  },
+  "reason": {
+    "authority": "Caller claims official authority (police, CBI, bank, customs, or courier)",
+    "family_claim": "Caller claims to be a family member in trouble",
+    "urgency": "Caller is rushing you to act immediately",
+    "arrest_threat": "Caller threatens arrest, warrant, or legal trouble",
+    "secrecy": "Caller asks you to keep this secret from family",
+    "stay_on_line": "Caller insists you stay on the line without hanging up",
+    "otp": "Caller asks for an OTP, PIN, or verification code",
+    "money": "Caller asks for a money transfer or UPI payment",
+    "cash_courier": "Caller asks to hand over cash or a parcel"
+  },
+  "sidebar": {
+    "circleTitle": "Your Trusted Circle",
+    "circleSub": "People who can quickly verify calls.",
+    "onTelegram": "On Telegram",
+    "invitePending": "Invite pending",
+    "noContacts": "No family members added yet.",
+    "addMember": "Add Family Member",
+    "holdTitle": "Safety Hold",
+    "lastCheckTime": "Last check: {{time}}",
+    "noChecksYet": "No checks yet",
+    "statusReleased": "Verified Safe",
+    "statusScam": "Suspected Scam",
+    "statusPaused": "Paused for Check"
+  },
+  "helpline": {
+    "title": "Call 1930 Cyber Helpline",
+    "subtitle": "Report a scam or get help anytime."
+  },
+  "quick": {
+    "stepOf": "Question {{step}} of {{total}}",
+    "resultHeader": "Quick Check Result",
+    "checkAnother": "Check another call",
+    "q1": "Who is calling?",
+    "q2": "What are they asking for?",
+    "q3": "How are they acting?",
+    "q4": "Where is the call from?",
+    "who": {
+      "family": "Family member or relative",
+      "bank": "Bank official",
+      "police-CBI-customs": "Police, CBI, or Customs",
+      "courier-other": "Courier or other service"
+    },
+    "ask": {
+      "OTP-PIN": "OTP or banking PIN",
+      "money": "Money or UPI transfer",
+      "cash_handover": "Cash or parcel handover",
+      "personal_details": "Personal ID or bank details",
+      "nothing": "Nothing asked"
+    },
+    "behaviour": {
+      "urgent": "Rushing me to act immediately",
+      "secrecy": "Asking me to keep it secret",
+      "arrest_threat": "Threatening arrest or a warrant",
+      "stay_on_line": "Won't let me hang up",
+      "none": "Calm — none of these"
+    },
+    "origin": {
+      "unknown": "Unknown number",
+      "known_but_new": "Known person from a new number",
+      "hidden-intl": "Hidden or international number",
+      "saved_contact": "Saved trusted contact"
+    }
+  },
+  "hold": {
+    "title": "Verify the Person",
+    "defaultContact": "your family",
+    "pauseTitle": "Pause — Don't Pay or Share OTP Yet.",
+    "pauseSubtitle": "You have time. Let's check who is really calling.",
+    "step1Title": "Check the family code word",
+    "step1Hint": "Enter the words the caller says is your family code word.",
+    "codewordPlaceholder": "Enter the code word they said",
+    "checkBtn": "Check",
+    "refusedBtn": "They refused to say it",
+    "escalatedToCircle": "Code word did not clear the call — checking with your Trusted Circle now.",
+    "step2Title": "Check with your Trusted Circle",
+    "step2Standby": "If the code word does not match, we will check with your Trusted Circle right away.",
+    "askingContact": "Asking {{name}} on Telegram...",
+    "waitingReply": "Waiting for their reply.",
+    "releasedTitle": "It's really {{name}} — Safe to talk.",
+    "releasedSubtitle": "Verification succeeded. You can continue your conversation safely.",
+    "doneContinue": "Done — Continue Safely",
+    "confirmedScamTitle": "Checked with {{name}} — they say it's NOT them. Hang up now.",
+    "confirmedScamSubtitle": "Do not send money, share any OTP, or hand over cash.",
+    "coolingTitle": "Safety pause active — do not send money or OTP yet.",
+    "coolingSubtitle": "Your Trusted Circle could not confirm this caller. Hang up and call a known family number.",
+    "coolingOffLabel": "Calm cooling-off pause",
+    "hungUpClose": "I hung up — Close"
+  },
+  "circle": {
+    "title": "Your Trusted Circle",
+    "subtitle": "Add family members who can verify urgent calls, and set your private family code word.",
+    "openSimulator": "Open Family Simulator",
+    "codewordTitle": "Family Code Word",
+    "codewordSub": "Only your family knows this word. For safety, it is stored privately and never shown back.",
+    "codewordSet": "Code word is set",
+    "codewordNotSet": "Not set yet",
+    "codewordPlaceholder": "Choose a private family code word",
+    "saveCodeword": "Save Code Word",
+    "codewordSavedNotice": "Family code word saved safely.",
+    "contactsTitle": "Family Members",
+    "namePlaceholder": "Name (e.g. Rohan)",
+    "relationPlaceholder": "Relation (e.g. Son)",
+    "inviteTelegram": "Invite via Telegram",
+    "moveUp": "Move up",
+    "moveDown": "Move down"
+  },
+  "familySim": {
+    "badge": "Offline Family Simulator",
+    "title": "Trusted Circle Phone View",
+    "subtitle": "Simulates what your family member sees when Telegram is offline.",
+    "manageCircle": "Manage Circle",
+    "emptyTitle": "No active family verification requests right now.",
+    "emptyBody": "When a high-risk call triggers a Trusted Circle check offline, the prompt will appear here.",
+    "forContact": "Message for {{name}}",
+    "oneTimePrompt": "Single-use check",
+    "promptText": "Is someone asking Mom for money in your name?",
+    "yesBtn": "Yes, it's me",
+    "noBtn": "No, that's a scam",
+    "sentYes": "Confirmed: told the caller screen it is really you.",
+    "sentNo": "Alert sent: told the caller screen NOT to pay or share OTP."
   }
 }
