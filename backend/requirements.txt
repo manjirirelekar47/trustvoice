@@ -1,0 +1,3 @@
+-r requirements/core.txt
+-r requirements/risk.txt
+-r requirements/academy.txt

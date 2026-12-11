@@ -1,0 +1,2 @@
+# Owner: SG (feat/academy)
+# Academy relies on core FastAPI/Pydantic/SQLModel; add SG-specific packages below if needed.
