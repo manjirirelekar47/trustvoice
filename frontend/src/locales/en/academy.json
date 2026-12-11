@@ -1,5 +1,93 @@
 {
   "nav": "Academy",
   "title": "Scam Drill Academy",
-  "subtitle": "Practice pausing before acting with interactive drills, Awareness Hub, Know Your Rights, and 1930 guide."
+  "subtitle": "Practice pausing before acting with interactive drills, Awareness Hub, Know Your Rights, and 1930 guide.",
+  "tabs": {
+    "drills": "Scam Drills",
+    "quiz": "Safety Quiz",
+    "hub": "Awareness Hub",
+    "rights": "Rights & 1930"
+  },
+  "overview": {
+    "safetyScore": "Safety Score",
+    "pauseRate": "Pause Rate",
+    "avgVerify": "Avg Verify Time",
+    "safeStreak": "Safe Streak",
+    "difficulty": "Difficulty",
+    "startRecommended": "Start Recommended Drill",
+    "resetProgress": "Reset Practice History",
+    "noData": "Not yet",
+    "runsCount": "{{count}} drill runs",
+    "levelLabel": "Level {{level}}"
+  },
+  "drills": {
+    "heading": "Interactive Scam Drills (2 Call, 2 SMS)",
+    "recommendedBadge": "Adaptive Pick",
+    "channelCall": "Call Simulation",
+    "channelSms": "SMS Simulation",
+    "startDrill": "Start Drill",
+    "runningTimer": "Time to verify",
+    "readAloud": "Read Aloud",
+    "stopAudio": "Stop Audio",
+    "stepFlagsTitle": "1. Which red flags did you spot?",
+    "stepFlagsHint": "Select every warning sign present in this call or message.",
+    "stepActionTitle": "2. Choose your action",
+    "submitAction": "Submit Decision",
+    "backToList": "All Drills",
+    "runNext": "Run Recommended Next Drill",
+    "adaptiveBannerMissed": "Adaptive recommendation: targets missed red flags",
+    "adaptiveBannerEscalated": "Adaptive recommendation: 2+ safe runs completed — difficulty raised to Level {{level}}",
+    "adaptiveBannerStarter": "Recommended starter simulation",
+    "resultTitle": "Drill Debrief",
+    "pausedLabel": "Paused before acting",
+    "yes": "Yes",
+    "no": "No",
+    "timeToVerifyLabel": "Time to verify",
+    "missedFlagsLabel": "Missed red flags",
+    "noneMissed": "None — you spotted every red flag!",
+    "scoreLabel": "Safety Score",
+    "breakdownTitle": "Score Breakdown",
+    "breakdownBase": "Starting score",
+    "breakdownPayOtp": "Paid or shared OTP without verifying",
+    "breakdownSlow": "Verification took over 60 seconds",
+    "breakdownMissed": "Missed red flags (-5 each)",
+    "breakdownSeparate": "Verified through a separate channel",
+    "recentHistory": "Recent Drill Runs"
+  },
+  "quiz": {
+    "heading": "Scam Awareness Quiz (5 Questions per Round)",
+    "bankInfo": "Drawn from {{total}}-question offline bank",
+    "startNewRound": "Start New 5-Question Round",
+    "submitQuiz": "Check Answers",
+    "questionProgress": "Question {{current}} of {{total}}",
+    "scoreSummary": "You scored {{correct}} / {{total}} ({{pct}}%)",
+    "correct": "Correct",
+    "incorrect": "Needs Review",
+    "answerAllPrompt": "Please answer all 5 questions before submitting."
+  },
+  "hub": {
+    "heading": "Offline Awareness Hub",
+    "patternsTitle": "Common Scam Playbooks",
+    "whatToDo": "What to do",
+    "portalsTitle": "Verified Official Portals",
+    "sourceLabel": "Source",
+    "glossaryTitle": "Red-Flag Cue Taxonomy"
+  },
+  "rights": {
+    "heading": "Know Your Rights & 1930 Golden-Hour Guide",
+    "lawsTitle": "Indian Legal Protections (India Code)",
+    "punishment": "Punishment",
+    "statutoryText": "Statutory Text",
+    "plainSummary": "How this protects you",
+    "viewSource": "View on India Code",
+    "call1930Btn": "Call 1930 Helpline",
+    "reportOnlineBtn": "Open cybercrime.gov.in",
+    "chakshuBtn": "Report Fraud Call on Chakshu",
+    "stepsTitle": "Step-by-Step Golden-Hour Action Plan",
+    "checklistTitle": "Evidence Checklist to Keep Ready"
+  },
+  "common": {
+    "loading": "Loading offline academy data...",
+    "error": "Could not load Academy data. Please ensure the backend server is running."
+  }
 }
