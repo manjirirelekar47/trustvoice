@@ -1,8 +1,18 @@
-import { useEffect, useState } from 'react';
+import React, { useEffect, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { Card, useElderMode } from '../../shared';
-import { AcademyOverviewBar } from './AcademyOverviewBar';
+import {
+  BookCompassIcon,
+  ChartHistoryIcon,
+  GradCapIcon,
+  HomeIcon,
+  PhoneShieldIcon,
+  ScaleLawIcon,
+  ShieldCheckIcon,
+} from './AcademyIcons';
+import { DashboardTab } from './DashboardTab';
 import { DrillsTab } from './DrillsTab';
+import { HistoryTab } from './HistoryTab';
 import { HubTab } from './HubTab';
 import { QuizTab } from './QuizTab';
 import { RightsTab } from './RightsTab';
@@ -19,7 +29,8 @@ export function AcademyPage() {
   const { t, i18n } = useTranslation('academy');
   const { elderMode } = useElderMode();
 
-  const [activeTab, setActiveTab] = useState<AcademyTab>('drills');
+  const [activeTab, setActiveTab] = useState<AcademyTab>('dashboard');
+  const [channelFilter, setChannelFilter] = useState<'all' | 'call' | 'sms'>('all');
   const [overview, setOverview] = useState<AcademyOverview | null>(null);
   const [drillsData, setDrillsData] = useState<DrillsListResponse | null>(null);
   const [hubData, setHubData] = useState<HubResponse | null>(null);
@@ -55,8 +66,14 @@ export function AcademyPage() {
 
   const handleStartRecommended = () => {
     if (!overview) return;
+    setChannelFilter('all');
     setActiveTab('drills');
     setAutoLaunchDrillId(overview.next_drill.drill_id);
+  };
+
+  const handleLaunchChannelDrill = (channel: 'call' | 'sms') => {
+    setChannelFilter(channel);
+    setActiveTab('drills');
   };
 
   const handleReset = async () => {
@@ -64,11 +81,13 @@ export function AcademyPage() {
     await loadAll(i18n.language);
   };
 
-  const tabs: { id: AcademyTab; label: string }[] = [
-    { id: 'drills', label: t('tabs.drills') },
-    { id: 'quiz', label: t('tabs.quiz') },
-    { id: 'hub', label: t('tabs.hub') },
-    { id: 'rights', label: t('tabs.rights') },
+  const navItems: { id: AcademyTab; label: string; icon: React.ReactNode }[] = [
+    { id: 'dashboard', label: t('tabs.dashboard'), icon: <HomeIcon /> },
+    { id: 'drills', label: t('tabs.drills'), icon: <PhoneShieldIcon /> },
+    { id: 'quiz', label: t('tabs.quiz'), icon: <GradCapIcon /> },
+    { id: 'hub', label: t('tabs.hub'), icon: <BookCompassIcon /> },
+    { id: 'rights', label: t('tabs.rights'), icon: <ScaleLawIcon /> },
+    { id: 'history', label: t('tabs.history'), icon: <ChartHistoryIcon /> },
   ];
 
   const bodyCls = elderMode ? 'text-base leading-relaxed' : 'text-sm';
@@ -86,55 +105,116 @@ export function AcademyPage() {
   }
 
   return (
-    <div className="space-y-5">
-      <AcademyOverviewBar
-        overview={overview}
-        onStartRecommended={handleStartRecommended}
-        onReset={() => void handleReset()}
-      />
+    <div className="flex flex-col gap-6 lg:flex-row lg:items-start">
+      {/* Left Sidebar Navigation matching TrustVoice reference UI */}
+      <aside className="w-full shrink-0 space-y-4 rounded-2xl border border-teal-200/70 bg-gradient-to-b from-teal-50/60 via-white to-white p-4 shadow-sm lg:sticky lg:top-4 lg:w-64">
+        <div className="flex items-center gap-2.5 border-b border-teal-100 pb-3">
+          <div className="flex h-10 w-10 items-center justify-center rounded-xl bg-teal-600 text-white shadow-sm">
+            <ShieldCheckIcon className="h-6 w-6" />
+          </div>
+          <div>
+            <div className={`font-bold text-slate-950 ${elderMode ? 'text-lg' : 'text-sm'}`}>
+              {t('title')}
+            </div>
+            <div className={elderMode ? 'text-base text-teal-800' : 'text-xs text-teal-700'}>
+              {t('overview.levelLabel', { level: overview.recommended_difficulty })}
+            </div>
+          </div>
+        </div>
 
-      <div
-        role="tablist"
-        aria-label="Academy sections"
-        className="flex flex-wrap gap-2 rounded-2xl border border-slate-200 bg-white p-2 shadow-sm"
-      >
-        {tabs.map((tab) => {
-          const active = activeTab === tab.id;
-          return (
+        <nav
+          aria-label="Academy sections"
+          className="flex flex-wrap gap-1.5 lg:flex-col"
+        >
+          {navItems.map((item) => {
+            const active = activeTab === item.id;
+            return (
+              <button
+                key={item.id}
+                type="button"
+                aria-current={active ? 'page' : undefined}
+                onClick={() => {
+                  if (item.id === 'drills') {
+                    setChannelFilter('all');
+                  }
+                  setActiveTab(item.id);
+                }}
+                className={`flex items-center gap-3 rounded-xl px-3.5 py-2.5 text-left font-semibold transition ${
+                  active
+                    ? 'bg-gradient-to-r from-teal-700 to-teal-500 text-white shadow-sm'
+                    : 'text-slate-700 hover:bg-teal-50 hover:text-teal-900'
+                } ${elderMode ? 'text-base min-h-[48px]' : 'text-sm'}`}
+              >
+                <span className={active ? 'text-white' : 'text-teal-700'}>{item.icon}</span>
+                <span>{item.label}</span>
+              </button>
+            );
+          })}
+        </nav>
+
+        {/* Bottom "Your Safety, Our Priority" footer card */}
+        <div className="hidden rounded-2xl border border-teal-200/70 bg-teal-50/70 p-3.5 lg:block">
+          <div className="flex items-center gap-2.5">
+            <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-white text-teal-700 shadow-sm">
+              <ShieldCheckIcon className="h-5 w-5" />
+            </div>
+            <div>
+              <div className={`font-bold text-slate-900 ${elderMode ? 'text-base' : 'text-xs'}`}>
+                {t('sidebar.tagline')}
+              </div>
+              <div className={elderMode ? 'text-base text-slate-700' : 'text-[11px] text-slate-600'}>
+                {t('sidebar.subtag')}
+              </div>
+            </div>
+          </div>
+          {overview.drill_runs_count > 0 || overview.quiz_attempts_count > 0 ? (
             <button
-              key={tab.id}
-              role="tab"
               type="button"
-              aria-selected={active}
-              onClick={() => setActiveTab(tab.id)}
-              className={`rounded-xl px-4 py-2.5 font-semibold transition ${
-                active
-                  ? 'bg-indigo-600 text-white shadow-sm'
-                  : 'text-slate-700 hover:bg-slate-100'
-              } ${elderMode ? 'text-base min-h-[48px]' : 'text-sm'}`}
+              onClick={() => void handleReset()}
+              className={`mt-3 w-full rounded-lg border border-teal-200 bg-white px-3 py-1.5 font-semibold text-teal-900 hover:bg-teal-100 ${
+                elderMode ? 'text-base min-h-[44px]' : 'text-xs'
+              }`}
             >
-              {tab.label}
+              {t('overview.resetProgress')}
             </button>
-          );
-        })}
+          ) : null}
+        </div>
+      </aside>
+
+      {/* Main Content Area */}
+      <div className="min-w-0 flex-1">
+        {activeTab === 'dashboard' ? (
+          <DashboardTab
+            overview={overview}
+            onNavigate={setActiveTab}
+            onStartRecommended={handleStartRecommended}
+            onLaunchChannelDrill={handleLaunchChannelDrill}
+          />
+        ) : null}
+
+        {activeTab === 'drills' ? (
+          <DrillsTab
+            data={drillsData}
+            autoLaunchDrillId={autoLaunchDrillId}
+            channelFilter={channelFilter}
+            onChannelFilterChange={setChannelFilter}
+            onAutoLaunchHandled={() => setAutoLaunchDrillId(null)}
+            onDrillCompleted={() => void loadAll(i18n.language)}
+          />
+        ) : null}
+
+        {activeTab === 'quiz' ? (
+          <QuizTab onCompleted={() => void loadAll(i18n.language)} />
+        ) : null}
+
+        {activeTab === 'hub' ? <HubTab hub={hubData} /> : null}
+
+        {activeTab === 'rights' ? <RightsTab rights={rightsData} /> : null}
+
+        {activeTab === 'history' ? (
+          <HistoryTab overview={overview} drills={drillsData.drills} />
+        ) : null}
       </div>
-
-      {activeTab === 'drills' ? (
-        <DrillsTab
-          data={drillsData}
-          autoLaunchDrillId={autoLaunchDrillId}
-          onAutoLaunchHandled={() => setAutoLaunchDrillId(null)}
-          onDrillCompleted={() => void loadAll(i18n.language)}
-        />
-      ) : null}
-
-      {activeTab === 'quiz' ? (
-        <QuizTab onCompleted={() => void loadAll(i18n.language)} />
-      ) : null}
-
-      {activeTab === 'hub' ? <HubTab hub={hubData} /> : null}
-
-      {activeTab === 'rights' ? <RightsTab rights={rightsData} /> : null}
     </div>
   );
 }

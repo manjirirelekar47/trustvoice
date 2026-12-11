@@ -182,6 +182,19 @@ async def get_overview(
         round(sum(r["time_to_verify_ms"] for r in runs) / len(runs)) if runs else None
     )
 
+    quiz_history = [
+        {
+            "id": att.id,
+            "correct_count": att.correct_count,
+            "total_count": att.total_count,
+            "score_pct": att.score_pct,
+            "missed_cues": json.loads(att.missed_cues_json),
+            "lang": att.lang,
+            "created_at": att.created_at.isoformat(),
+        }
+        for att in reversed(quiz_attempts[-10:])
+    ]
+
     return {
         "lang": loc,
         "safety_score": latest_drill_score if latest_drill_score is not None else 100,
@@ -201,7 +214,8 @@ async def get_overview(
             "reason_key": rec.reason_key,
         },
         "simulation_notice": pick_text(drills_seed["simulation_notice"], loc),
-        "recent_runs": list(reversed(runs[-5:])),
+        "recent_runs": list(reversed(runs[-10:])),
+        "recent_quiz_attempts": quiz_history,
     }
 
 
