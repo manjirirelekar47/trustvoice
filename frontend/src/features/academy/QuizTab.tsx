@@ -1,6 +1,6 @@
 import { useEffect, useState } from 'react';
 import { useTranslation } from 'react-i18next';
-import { Badge, Button, Card, useElderMode } from '../../shared';
+import { Badge, Card, useElderMode } from '../../shared';
 import { academyApi } from './api';
 import type { QuizRoundResponse, QuizSubmitResponse } from './types';
 
@@ -68,6 +68,12 @@ export function QuizTab({ onCompleted }: QuizTabProps) {
   const h2Cls = elderMode ? 'text-2xl font-bold text-slate-950' : 'text-xl font-bold text-slate-900';
   const bodyCls = elderMode ? 'text-base leading-relaxed text-slate-900' : 'text-sm leading-relaxed text-slate-800';
   const metaCls = elderMode ? 'text-base text-slate-700' : 'text-xs text-slate-500';
+  const tealBtn = `inline-flex items-center justify-center rounded-xl bg-gradient-to-r from-teal-700 to-teal-500 px-5 py-2.5 font-semibold text-white shadow-sm transition hover:from-teal-800 hover:to-teal-600 disabled:opacity-50 ${
+    elderMode ? 'text-base min-h-[48px]' : 'text-sm'
+  }`;
+  const secBtn = `inline-flex items-center justify-center rounded-xl border border-teal-200 bg-white px-4 py-2.5 font-semibold text-teal-900 transition hover:bg-teal-50 ${
+    elderMode ? 'text-base min-h-[48px]' : 'text-sm'
+  }`;
 
   if (loading) {
     return <Card className={bodyCls}>{t('common.loading')}</Card>;
@@ -83,19 +89,19 @@ export function QuizTab({ onCompleted }: QuizTabProps) {
 
   return (
     <div className="space-y-4">
-      <Card className="flex flex-wrap items-center justify-between gap-3">
+      <Card className="flex flex-wrap items-center justify-between gap-3 border-teal-200/80 bg-gradient-to-r from-teal-50/70 to-white">
         <div>
           <h2 className={h2Cls}>{t('quiz.heading')}</h2>
           <p className={metaCls}>{t('quiz.bankInfo', { total: round.total_bank_size })}</p>
         </div>
-        <Button variant="secondary" onClick={() => void loadRound()}>
+        <button type="button" className={secBtn} onClick={() => void loadRound()}>
           {t('quiz.startNewRound')}
-        </Button>
+        </button>
       </Card>
 
       {result ? (
-        <Card className="border-indigo-300 bg-indigo-50 space-y-2">
-          <div className={elderMode ? 'text-2xl font-bold text-indigo-950' : 'text-xl font-bold text-indigo-950'}>
+        <Card className="space-y-2 border-teal-300 bg-teal-50">
+          <div className="text-xl font-bold text-teal-950">
             {t('quiz.scoreSummary', {
               correct: result.correct_count,
               total: result.total_count,
@@ -105,7 +111,12 @@ export function QuizTab({ onCompleted }: QuizTabProps) {
           {result.missed_cues.length > 0 ? (
             <div className="flex flex-wrap gap-1.5">
               {result.missed_cues.map((cue) => (
-                <Badge key={cue} className={`bg-amber-100 text-amber-900 border border-amber-300 ${elderMode ? 'text-base' : ''}`}>
+                <Badge
+                  key={cue}
+                  className={`border border-amber-300 bg-amber-100 text-amber-900 ${
+                    elderMode ? 'text-base' : ''
+                  }`}
+                >
                   {cue}
                 </Badge>
               ))}
@@ -126,8 +137,8 @@ export function QuizTab({ onCompleted }: QuizTabProps) {
                 <Badge
                   className={`${
                     qRes.is_correct
-                      ? 'bg-emerald-100 text-emerald-900 border border-emerald-300'
-                      : 'bg-red-100 text-red-900 border border-red-300'
+                      ? 'border border-emerald-300 bg-emerald-100 text-emerald-900'
+                      : 'border border-red-300 bg-red-100 text-red-900'
                   } ${elderMode ? 'text-base' : ''}`}
                 >
                   {qRes.is_correct ? t('quiz.correct') : t('quiz.incorrect')}
@@ -146,8 +157,8 @@ export function QuizTab({ onCompleted }: QuizTabProps) {
                 const isWrongSelected = qRes && selected && !qRes.is_correct;
 
                 let borderStyle = selected
-                  ? 'border-indigo-600 bg-indigo-50'
-                  : 'border-slate-200 bg-white hover:bg-slate-50';
+                  ? 'border-teal-600 bg-teal-50'
+                  : 'border-slate-200 bg-white hover:border-teal-200 hover:bg-teal-50/30';
                 if (isCorrectOpt) {
                   borderStyle = 'border-emerald-500 bg-emerald-50';
                 } else if (isWrongSelected) {
@@ -165,7 +176,7 @@ export function QuizTab({ onCompleted }: QuizTabProps) {
                     }`}
                   >
                     <div className="flex items-start gap-3">
-                      <span className={`font-bold uppercase text-indigo-700 ${elderMode ? 'text-base' : 'text-sm'}`}>
+                      <span className={`font-bold uppercase text-teal-700 ${elderMode ? 'text-base' : 'text-sm'}`}>
                         {opt.id}.
                       </span>
                       <span className={bodyCls}>{opt.text}</span>
@@ -176,11 +187,11 @@ export function QuizTab({ onCompleted }: QuizTabProps) {
             </div>
 
             {qRes ? (
-              <div className="rounded-xl border border-slate-200 bg-slate-50 p-3 space-y-2">
+              <div className="space-y-2 rounded-xl border border-slate-200 bg-slate-50 p-3">
                 <p className={bodyCls}>{qRes.explanation}</p>
                 <div className="flex flex-wrap gap-1.5">
                   {qRes.cues.map((cue) => (
-                    <Badge key={cue} className={`bg-slate-200 text-slate-800 ${elderMode ? 'text-base' : ''}`}>
+                    <Badge key={cue} className={`bg-teal-100 text-teal-900 ${elderMode ? 'text-base' : ''}`}>
                       {cue}
                     </Badge>
                   ))}
@@ -199,9 +210,14 @@ export function QuizTab({ onCompleted }: QuizTabProps) {
 
       {!result ? (
         <div className="flex justify-end">
-          <Button variant="primary" disabled={submitting} onClick={() => void handleSubmit()}>
+          <button
+            type="button"
+            className={tealBtn}
+            disabled={submitting}
+            onClick={() => void handleSubmit()}
+          >
             {t('quiz.submitQuiz')}
-          </Button>
+          </button>
         </div>
       ) : null}
     </div>

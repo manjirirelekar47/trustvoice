@@ -1,4 +1,10 @@
-export type AcademyTab = 'drills' | 'quiz' | 'hub' | 'rights';
+export type AcademyTab =
+  | 'dashboard'
+  | 'drills'
+  | 'quiz'
+  | 'hub'
+  | 'rights'
+  | 'history';
 
 export interface CueCatalogItem {
   id: string;
@@ -33,6 +39,16 @@ export interface DrillRunRecord {
   created_at: string;
 }
 
+export interface QuizAttemptRecord {
+  id: number;
+  correct_count: number;
+  total_count: number;
+  score_pct: number;
+  missed_cues: string[];
+  lang: string;
+  created_at: string;
+}
+
 export interface AcademyOverview {
   lang: string;
   safety_score: number;
@@ -48,6 +64,7 @@ export interface AcademyOverview {
   next_drill: AdaptiveRecommendation;
   simulation_notice: string;
   recent_runs: DrillRunRecord[];
+  recent_quiz_attempts?: QuizAttemptRecord[];
 }
 
 export interface DrillTurn {

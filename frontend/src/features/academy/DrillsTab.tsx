@@ -1,6 +1,7 @@
 import { useEffect, useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
-import { Badge, Button, Card, useElderMode } from '../../shared';
+import { Badge, Card, useElderMode } from '../../shared';
+import { ChatSmsIcon, MicWaveIcon, PhoneShieldIcon } from './AcademyIcons';
 import { academyApi } from './api';
 import type {
   AdaptiveRecommendation,
@@ -13,6 +14,8 @@ import type {
 interface DrillsTabProps {
   data: DrillsListResponse;
   autoLaunchDrillId: string | null;
+  channelFilter: 'all' | 'call' | 'sms';
+  onChannelFilterChange: (ch: 'all' | 'call' | 'sms') => void;
   onAutoLaunchHandled: () => void;
   onDrillCompleted: () => void;
 }
@@ -20,6 +23,8 @@ interface DrillsTabProps {
 export function DrillsTab({
   data,
   autoLaunchDrillId,
+  channelFilter,
+  onChannelFilterChange,
   onAutoLaunchHandled,
   onDrillCompleted,
 }: DrillsTabProps) {
@@ -76,7 +81,6 @@ export function DrillsTab({
 
   useEffect(() => () => stopSpeech(), []);
 
-  // Keep active drill localized when user switches EN/HI/MR mid-view
   useEffect(() => {
     if (!activeDrill) return;
     const updated = data.drills.find((d) => d.id === activeDrill.id);
@@ -131,6 +135,12 @@ export function DrillsTab({
   const h3Cls = elderMode ? 'text-xl font-bold text-slate-950' : 'text-lg font-semibold text-slate-900';
   const bodyCls = elderMode ? 'text-base leading-relaxed text-slate-900' : 'text-sm leading-relaxed text-slate-700';
   const metaCls = elderMode ? 'text-base font-medium text-slate-700' : 'text-xs font-medium text-slate-500';
+  const tealBtn = `inline-flex items-center justify-center rounded-xl bg-gradient-to-r from-teal-700 to-teal-500 px-4 py-2.5 font-semibold text-white shadow-sm transition hover:from-teal-800 hover:to-teal-600 disabled:opacity-50 ${
+    elderMode ? 'text-base min-h-[48px]' : 'text-sm'
+  }`;
+  const secBtn = `inline-flex items-center justify-center rounded-xl border border-teal-200 bg-white px-4 py-2.5 font-semibold text-teal-900 transition hover:bg-teal-50 ${
+    elderMode ? 'text-base min-h-[48px]' : 'text-sm'
+  }`;
 
   const cueLabelMap: Record<string, string> = Object.fromEntries(
     data.cues_catalog.map((c: CueCatalogItem) => [c.id, c.label]),
@@ -146,7 +156,7 @@ export function DrillsTab({
       text = t('drills.adaptiveBannerEscalated', { level: rec.recommended_difficulty });
     }
     return (
-      <div className={`rounded-xl border border-indigo-200 bg-indigo-50 px-3.5 py-2.5 text-indigo-950 ${bodyCls}`}>
+      <div className={`rounded-xl border border-teal-200 bg-teal-50/80 px-4 py-2.5 font-medium text-teal-950 ${bodyCls}`}>
         {text}
       </div>
     );
@@ -160,8 +170,9 @@ export function DrillsTab({
     return (
       <div className="space-y-4">
         <div className="flex flex-wrap items-center justify-between gap-3">
-          <Button
-            variant="secondary"
+          <button
+            type="button"
+            className={secBtn}
             onClick={() => {
               stopSpeech();
               setActiveDrill(null);
@@ -169,60 +180,91 @@ export function DrillsTab({
             }}
           >
             ← {t('drills.backToList')}
-          </Button>
+          </button>
           <div className="flex items-center gap-2">
             <Badge className={`bg-slate-900 text-white ${elderMode ? 'text-base' : ''}`}>
               {t('drills.runningTimer')}: {(elapsedMs / 1000).toFixed(1)} s
             </Badge>
-            <Badge className={`bg-indigo-100 text-indigo-900 ${elderMode ? 'text-base' : ''}`}>
+            <Badge className={`border border-teal-300 bg-teal-50 text-teal-900 ${elderMode ? 'text-base' : ''}`}>
               {t('overview.levelLabel', { level: activeDrill.active_difficulty })}
             </Badge>
           </div>
         </div>
 
-        <Card className="space-y-4">
-          <div className="flex flex-wrap items-start justify-between gap-3">
-            <div>
-              <Badge
-                className={`${
-                  activeDrill.channel === 'call'
-                    ? 'bg-purple-100 text-purple-900'
-                    : 'bg-sky-100 text-sky-900'
-                } ${elderMode ? 'text-base' : ''}`}
-              >
-                {activeDrill.channel === 'call' ? t('drills.channelCall') : t('drills.channelSms')}
-              </Badge>
-              <h2 className={`mt-2 ${h2Cls}`}>{activeDrill.title}</h2>
-              <p className={metaCls}>{activeDrill.caller_label}</p>
+        {/* Live Call / SMS Simulator panel inspired by Live Call Protection card */}
+        <Card className="space-y-5 border-teal-200/80">
+          <div className="flex flex-wrap items-start justify-between gap-4 border-b border-slate-100 pb-4">
+            <div className="flex items-center gap-4">
+              <div className="relative flex h-14 w-14 shrink-0 items-center justify-center rounded-full bg-gradient-to-br from-teal-500 to-teal-700 text-white shadow-md">
+                {activeDrill.channel === 'call' ? (
+                  <MicWaveIcon className="h-7 w-7" />
+                ) : (
+                  <ChatSmsIcon className="h-7 w-7" />
+                )}
+              </div>
+              <div>
+                <Badge
+                  className={`${
+                    activeDrill.channel === 'call'
+                      ? 'bg-teal-100 text-teal-900'
+                      : 'bg-cyan-100 text-cyan-900'
+                  } ${elderMode ? 'text-base' : ''}`}
+                >
+                  {activeDrill.channel === 'call' ? t('drills.channelCall') : t('drills.channelSms')}
+                </Badge>
+                <h2 className={`mt-1 ${h2Cls}`}>{activeDrill.title}</h2>
+                <p className={metaCls}>{activeDrill.caller_label}</p>
+              </div>
             </div>
+
             {canReadAloud && activeDrill.channel === 'call' ? (
-              <Button variant="secondary" onClick={() => handleReadAloud(activeDrill)}>
+              <button
+                type="button"
+                className={secBtn}
+                onClick={() => handleReadAloud(activeDrill)}
+              >
                 {speaking ? t('drills.stopAudio') : t('drills.readAloud')}
-              </Button>
+              </button>
             ) : null}
           </div>
 
-          <div className="space-y-2.5 rounded-2xl border border-slate-200 bg-slate-50 p-4">
-            {activeDrill.turns.map((turn, idx) => (
-              <div
-                key={idx}
-                className={`rounded-xl border p-3 ${
-                  activeDrill.channel === 'sms'
-                    ? 'border-sky-200 bg-white'
-                    : 'border-slate-200 bg-white'
-                }`}
-              >
-                <div className={metaCls}>
-                  {activeDrill.channel === 'sms' ? 'SMS' : `${turn.t_s}s`}
+          <div className="grid gap-4 lg:grid-cols-12">
+            <div className="space-y-2.5 rounded-2xl border border-teal-100 bg-gradient-to-b from-teal-50/50 to-slate-50/70 p-4 lg:col-span-8">
+              {activeDrill.turns.map((turn, idx) => (
+                <div
+                  key={idx}
+                  className="rounded-xl border border-slate-200 bg-white p-3.5 shadow-sm"
+                >
+                  <div className={metaCls}>
+                    {activeDrill.channel === 'sms' ? 'SMS' : `${turn.t_s}s`}
+                  </div>
+                  <p className={`mt-1 font-medium text-slate-950 ${bodyCls}`}>{turn.text}</p>
                 </div>
-                <p className={`mt-0.5 font-medium text-slate-950 ${bodyCls}`}>{turn.text}</p>
+              ))}
+              {activeDrill.active_difficulty >= 2 ? (
+                <div
+                  className={`rounded-xl border border-orange-300 bg-orange-50 p-3 font-medium text-orange-950 ${bodyCls}`}
+                >
+                  {activeDrill.harder_note}
+                </div>
+              ) : null}
+            </div>
+
+            {/* Right Cue Radar info box */}
+            <div className="flex flex-col justify-between rounded-2xl border border-slate-200 bg-slate-50/80 p-4 lg:col-span-4">
+              <div className="space-y-2">
+                <div className={`font-bold text-teal-900 ${elderMode ? 'text-lg' : 'text-sm'}`}>
+                  {t('drills.liveAnalysis')}
+                </div>
+                <p className={bodyCls}>{t('drills.listeningHint')}</p>
               </div>
-            ))}
-            {activeDrill.active_difficulty >= 2 ? (
-              <div className={`rounded-xl border border-orange-300 bg-orange-50 p-3 font-medium text-orange-950 ${bodyCls}`}>
-                {activeDrill.harder_note}
+              <div className="mt-4 rounded-xl border border-teal-200 bg-white p-3">
+                <div className={metaCls}>{t('drills.stepFlagsTitle')}</div>
+                <div className={`mt-1 font-bold text-teal-700 ${elderMode ? 'text-xl' : 'text-lg'}`}>
+                  {spottedFlags.length}
+                </div>
               </div>
-            ) : null}
+            </div>
           </div>
 
           {!result ? (
@@ -241,8 +283,8 @@ export function DrillsTab({
                         aria-pressed={checked}
                         className={`rounded-xl border px-3.5 py-2 font-semibold transition ${
                           checked
-                            ? 'border-indigo-600 bg-indigo-600 text-white'
-                            : 'border-slate-300 bg-white text-slate-800 hover:bg-slate-100'
+                            ? 'border-teal-600 bg-teal-600 text-white shadow-sm'
+                            : 'border-slate-300 bg-white text-slate-800 hover:border-teal-300 hover:bg-teal-50/50'
                         } ${elderMode ? 'text-base min-h-[48px]' : 'text-sm'}`}
                       >
                         {checked ? '✓ ' : ''}
@@ -265,8 +307,8 @@ export function DrillsTab({
                         onClick={() => setSelectedActionId(act.id)}
                         className={`rounded-xl border p-3.5 text-left font-semibold transition ${
                           selected
-                            ? 'border-indigo-600 bg-indigo-50 text-indigo-950 ring-2 ring-indigo-500'
-                            : 'border-slate-300 bg-white text-slate-900 hover:bg-slate-50'
+                            ? 'border-teal-600 bg-teal-50 text-teal-950 ring-2 ring-teal-500'
+                            : 'border-slate-300 bg-white text-slate-900 hover:border-teal-300 hover:bg-slate-50'
                         } ${elderMode ? 'text-base min-h-[54px]' : 'text-sm'}`}
                       >
                         {act.label}
@@ -277,13 +319,14 @@ export function DrillsTab({
               </div>
 
               <div className="flex justify-end">
-                <Button
-                  variant="primary"
+                <button
+                  type="button"
+                  className={tealBtn}
                   disabled={!selectedActionId || submitting}
                   onClick={() => void handleSubmit()}
                 >
                   {t('drills.submitAction')}
-                </Button>
+                </button>
               </div>
             </>
           ) : (
@@ -306,7 +349,11 @@ export function DrillsTab({
               <div className="grid gap-3 sm:grid-cols-3">
                 <div className="rounded-xl border border-slate-200 bg-slate-50 p-3">
                   <div className={metaCls}>{t('drills.pausedLabel')}</div>
-                  <div className={`font-bold ${result.paused ? 'text-emerald-700' : 'text-red-700'} ${elderMode ? 'text-xl' : 'text-lg'}`}>
+                  <div
+                    className={`font-bold ${result.paused ? 'text-emerald-700' : 'text-red-700'} ${
+                      elderMode ? 'text-xl' : 'text-lg'
+                    }`}
+                  >
                     {result.paused ? t('drills.yes') : t('drills.no')}
                   </div>
                 </div>
@@ -327,7 +374,9 @@ export function DrillsTab({
                       result.flags_missed.map((flag) => (
                         <Badge
                           key={flag}
-                          className={`bg-red-100 text-red-900 border border-red-300 ${elderMode ? 'text-base' : ''}`}
+                          className={`border border-red-300 bg-red-100 text-red-900 ${
+                            elderMode ? 'text-base' : ''
+                          }`}
                         >
                           {cueLabelMap[flag] ?? flag}
                         </Badge>
@@ -337,14 +386,26 @@ export function DrillsTab({
                 </div>
               </div>
 
-              <div className="rounded-xl border border-slate-200 bg-white p-3.5 space-y-1.5">
-                <div className={`font-bold text-slate-900 ${bodyCls}`}>{t('drills.breakdownTitle')}</div>
+              <div className="space-y-1.5 rounded-xl border border-slate-200 bg-white p-3.5">
+                <div className={`font-bold text-slate-900 ${bodyCls}`}>
+                  {t('drills.breakdownTitle')}
+                </div>
                 <div className={`grid gap-1 sm:grid-cols-2 ${bodyCls}`}>
-                  <span>{t('drills.breakdownBase')}: +{result.breakdown.base}</span>
-                  <span>{t('drills.breakdownSeparate')}: +{result.breakdown.separate_channel_bonus}</span>
-                  <span>{t('drills.breakdownPayOtp')}: {result.breakdown.paid_or_shared_otp_penalty}</span>
-                  <span>{t('drills.breakdownSlow')}: {result.breakdown.slow_verify_penalty}</span>
-                  <span>{t('drills.breakdownMissed')}: {result.breakdown.missed_flags_penalty}</span>
+                  <span>
+                    {t('drills.breakdownBase')}: +{result.breakdown.base}
+                  </span>
+                  <span>
+                    {t('drills.breakdownSeparate')}: +{result.breakdown.separate_channel_bonus}
+                  </span>
+                  <span>
+                    {t('drills.breakdownPayOtp')}: {result.breakdown.paid_or_shared_otp_penalty}
+                  </span>
+                  <span>
+                    {t('drills.breakdownSlow')}: {result.breakdown.slow_verify_penalty}
+                  </span>
+                  <span>
+                    {t('drills.breakdownMissed')}: {result.breakdown.missed_flags_penalty}
+                  </span>
                 </div>
               </div>
 
@@ -352,9 +413,13 @@ export function DrillsTab({
 
               {nextDrillObj ? (
                 <div className="flex justify-end">
-                  <Button variant="primary" onClick={() => startDrill(nextDrillObj)}>
-                    {t('drills.runNext')}: {nextDrillObj.title}
-                  </Button>
+                  <button
+                    type="button"
+                    className={tealBtn}
+                    onClick={() => startDrill(nextDrillObj)}
+                  >
+                    {t('drills.runNext')}: {nextDrillObj.title} →
+                  </button>
                 </div>
               ) : null}
             </div>
@@ -364,36 +429,71 @@ export function DrillsTab({
     );
   }
 
+  const visibleDrills =
+    channelFilter === 'all'
+      ? data.drills
+      : data.drills.filter((d) => d.channel === channelFilter);
+
   return (
     <div className="space-y-4">
-      <div className="space-y-2">
+      <div className="flex flex-wrap items-center justify-between gap-3">
         <h2 className={h2Cls}>{t('drills.heading')}</h2>
-        {renderRecommendationBanner(data.recommendation)}
+        <div className="flex flex-wrap gap-1.5 rounded-xl border border-slate-200 bg-white p-1">
+          {(['all', 'call', 'sms'] as const).map((ch) => (
+            <button
+              key={ch}
+              type="button"
+              onClick={() => onChannelFilterChange(ch)}
+              className={`rounded-lg px-3 py-1.5 font-semibold transition ${
+                channelFilter === ch
+                  ? 'bg-teal-600 text-white shadow-sm'
+                  : 'text-slate-700 hover:bg-slate-100'
+              } ${elderMode ? 'text-base min-h-[44px]' : 'text-xs'}`}
+            >
+              {ch === 'all'
+                ? t('drills.backToList')
+                : ch === 'call'
+                  ? t('drills.channelCall')
+                  : t('drills.channelSms')}
+            </button>
+          ))}
+        </div>
       </div>
 
+      {renderRecommendationBanner(data.recommendation)}
+
       <div className="grid gap-4 md:grid-cols-2">
-        {data.drills.map((drill) => {
+        {visibleDrills.map((drill) => {
           const isRecommended = data.recommendation.drill_id === drill.id;
           return (
             <Card
               key={drill.id}
-              className={`flex flex-col justify-between space-y-4 ${
-                isRecommended ? 'border-indigo-400 ring-1 ring-indigo-300' : ''
+              className={`flex flex-col justify-between space-y-4 transition hover:border-teal-300 hover:shadow-md ${
+                isRecommended ? 'border-teal-500 ring-1 ring-teal-300' : ''
               }`}
             >
               <div className="space-y-2.5">
                 <div className="flex flex-wrap items-center justify-between gap-2">
-                  <Badge
-                    className={`${
-                      drill.channel === 'call'
-                        ? 'bg-purple-100 text-purple-900'
-                        : 'bg-sky-100 text-sky-900'
-                    } ${elderMode ? 'text-base' : ''}`}
-                  >
-                    {drill.channel === 'call' ? t('drills.channelCall') : t('drills.channelSms')}
-                  </Badge>
+                  <div className="flex items-center gap-2">
+                    <span className="inline-flex h-8 w-8 items-center justify-center rounded-xl bg-teal-50 text-teal-700">
+                      {drill.channel === 'call' ? (
+                        <PhoneShieldIcon className="h-4 w-4" />
+                      ) : (
+                        <ChatSmsIcon className="h-4 w-4" />
+                      )}
+                    </span>
+                    <Badge
+                      className={`${
+                        drill.channel === 'call'
+                          ? 'bg-teal-100 text-teal-900'
+                          : 'bg-cyan-100 text-cyan-900'
+                      } ${elderMode ? 'text-base' : ''}`}
+                    >
+                      {drill.channel === 'call' ? t('drills.channelCall') : t('drills.channelSms')}
+                    </Badge>
+                  </div>
                   {isRecommended ? (
-                    <Badge className={`bg-indigo-600 text-white ${elderMode ? 'text-base' : ''}`}>
+                    <Badge className={`bg-teal-600 text-white ${elderMode ? 'text-base' : ''}`}>
                       {t('drills.recommendedBadge')}
                     </Badge>
                   ) : null}
@@ -404,45 +504,17 @@ export function DrillsTab({
                 <p className={bodyCls}>{drill.summary}</p>
               </div>
 
-              <Button variant={isRecommended ? 'primary' : 'secondary'} onClick={() => startDrill(drill)}>
-                {t('drills.startDrill')}
-              </Button>
+              <button
+                type="button"
+                className={isRecommended ? tealBtn : secBtn}
+                onClick={() => startDrill(drill)}
+              >
+                {t('drills.startDrill')} →
+              </button>
             </Card>
           );
         })}
       </div>
-
-      {data.recent_runs.length > 0 ? (
-        <Card className="space-y-3">
-          <h3 className={h3Cls}>{t('drills.recentHistory')}</h3>
-          <div className="space-y-2">
-            {data.recent_runs.map((run) => {
-              const title = data.drills.find((d) => d.id === run.drill_id)?.title ?? run.drill_id;
-              return (
-                <div
-                  key={run.id}
-                  className="flex flex-wrap items-center justify-between gap-2 rounded-xl border border-slate-200 bg-slate-50 px-3.5 py-2.5"
-                >
-                  <div>
-                    <div className={`font-semibold text-slate-900 ${bodyCls}`}>{title}</div>
-                    <div className={metaCls}>
-                      {t('drills.pausedLabel')}: {run.paused ? t('drills.yes') : t('drills.no')} ·{' '}
-                      {(run.time_to_verify_ms / 1000).toFixed(1)} s ·{' '}
-                      {t('drills.missedFlagsLabel')}:{' '}
-                      {run.flags_missed.length > 0
-                        ? run.flags_missed.map((f) => cueLabelMap[f] ?? f).join(', ')
-                        : t('drills.noneMissed')}
-                    </div>
-                  </div>
-                  <Badge className={`bg-indigo-100 text-indigo-900 ${elderMode ? 'text-base' : ''}`}>
-                    {run.score}/100
-                  </Badge>
-                </div>
-              );
-            })}
-          </div>
-        </Card>
-      ) : null}
     </div>
   );
 }

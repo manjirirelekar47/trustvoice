@@ -19,7 +19,7 @@ export function RightsTab({ rights }: { rights: RightsResponse }) {
 
   return (
     <div className="space-y-6">
-      <Card className="space-y-4 border-red-300 bg-red-50/70">
+      <Card className="space-y-4 border-rose-300 bg-gradient-to-br from-rose-50 via-white to-amber-50/50">
         <div className="space-y-2">
           <h2 className={h2Cls}>{rights.guide_1930.title}</h2>
           <p className={bodyCls}>{rights.guide_1930.intro}</p>
@@ -37,7 +37,7 @@ export function RightsTab({ rights }: { rights: RightsResponse }) {
             href={rights.guide_1930.portal_url}
             target="_blank"
             rel="noreferrer"
-            className={`inline-flex items-center justify-center rounded-xl border border-slate-300 bg-white px-4 py-3 font-semibold text-slate-900 hover:bg-slate-100 ${
+            className={`inline-flex items-center justify-center rounded-xl border border-teal-300 bg-white px-4 py-3 font-semibold text-teal-900 hover:bg-teal-50 ${
               elderMode ? 'text-base min-h-[48px]' : 'text-sm'
             }`}
           >
@@ -47,7 +47,7 @@ export function RightsTab({ rights }: { rights: RightsResponse }) {
             href={rights.guide_1930.chakshu_url}
             target="_blank"
             rel="noreferrer"
-            className={`inline-flex items-center justify-center rounded-xl border border-slate-300 bg-white px-4 py-3 font-semibold text-slate-900 hover:bg-slate-100 ${
+            className={`inline-flex items-center justify-center rounded-xl border border-teal-300 bg-white px-4 py-3 font-semibold text-teal-900 hover:bg-teal-50 ${
               elderMode ? 'text-base min-h-[48px]' : 'text-sm'
             }`}
           >
@@ -60,9 +60,9 @@ export function RightsTab({ rights }: { rights: RightsResponse }) {
         <h2 className={h2Cls}>{t('rights.stepsTitle')}</h2>
         <div className="grid gap-3 md:grid-cols-2">
           {rights.guide_1930.steps.map((step) => (
-            <Card key={step.step} className="space-y-2">
-              <div className="flex items-center gap-2">
-                <Badge className={`bg-indigo-100 text-indigo-900 ${elderMode ? 'text-base' : ''}`}>
+            <Card key={step.step} className="space-y-2 border-slate-200 hover:border-teal-300 transition">
+              <div className="flex items-center gap-2.5">
+                <Badge className={`bg-teal-100 text-teal-900 ${elderMode ? 'text-base' : ''}`}>
                   #{step.step}
                 </Badge>
                 <h3 className={h3Cls}>{step.title}</h3>
@@ -79,13 +79,13 @@ export function RightsTab({ rights }: { rights: RightsResponse }) {
           {rights.guide_1930.checklist.map((item, idx) => (
             <label
               key={item}
-              className="flex cursor-pointer items-start gap-3 rounded-xl border border-slate-200 bg-slate-50 p-3 hover:bg-slate-100"
+              className="flex cursor-pointer items-start gap-3 rounded-xl border border-slate-200 bg-slate-50/80 p-3 hover:border-teal-300 hover:bg-teal-50/40"
             >
               <input
                 type="checkbox"
                 checked={Boolean(checkedItems[idx])}
                 onChange={() => toggleItem(idx)}
-                className="mt-1 h-5 w-5 rounded border-slate-300 text-indigo-600 focus:ring-indigo-500"
+                className="mt-1 h-5 w-5 rounded border-slate-300 text-teal-600 focus:ring-teal-500"
               />
               <span className={`${bodyCls} ${checkedItems[idx] ? 'line-through opacity-70' : ''}`}>
                 {item}
@@ -107,12 +107,12 @@ export function RightsTab({ rights }: { rights: RightsResponse }) {
                     {law.section}: {law.title}
                   </h3>
                 </div>
-                <Badge className={`bg-amber-100 text-amber-950 border border-amber-300 ${elderMode ? 'text-base' : ''}`}>
+                <Badge className={`border border-amber-300 bg-amber-100 text-amber-950 ${elderMode ? 'text-base' : ''}`}>
                   {t('rights.punishment')}: {law.punishment_summary}
                 </Badge>
               </div>
 
-              <div className="rounded-xl border border-slate-200 bg-slate-50 p-3.5 space-y-1">
+              <div className="space-y-1 rounded-xl border border-slate-200 bg-slate-50 p-3.5">
                 <div className={`font-bold text-slate-900 ${elderMode ? 'text-base' : 'text-xs uppercase tracking-wide'}`}>
                   {t('rights.statutoryText')}
                 </div>
@@ -122,7 +122,7 @@ export function RightsTab({ rights }: { rights: RightsResponse }) {
               </div>
 
               <div className="space-y-1">
-                <div className={`font-bold text-indigo-900 ${elderMode ? 'text-base' : 'text-xs uppercase tracking-wide'}`}>
+                <div className={`font-bold text-teal-900 ${elderMode ? 'text-base' : 'text-xs uppercase tracking-wide'}`}>
                   {t('rights.plainSummary')}
                 </div>
                 <p className={bodyCls}>{law.plain_summary}</p>
@@ -134,11 +134,11 @@ export function RightsTab({ rights }: { rights: RightsResponse }) {
                   href={law.source_url}
                   target="_blank"
                   rel="noreferrer"
-                  className={`font-semibold text-indigo-700 underline hover:text-indigo-900 ${
+                  className={`font-semibold text-teal-700 underline hover:text-teal-900 ${
                     elderMode ? 'text-base' : 'text-sm'
                   }`}
                 >
-                  {t('rights.viewSource')}
+                  {t('rights.viewSource')} →
                 </a>
               </div>
             </Card>
