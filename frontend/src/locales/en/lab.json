@@ -1,5 +1,83 @@
 {
   "nav": "Engine Lab",
   "title": "AI Risk Engine Lab",
-  "subtitle": "Inspect Lanes A/B/C, uncertainty-aware fusion, Script-Stage Tracker, and SHA-256 audit verification."
+  "subtitle": "Inspect Lanes A/B/C, uncertainty-aware fusion, Script-Stage Tracker, and SHA-256 audit verification.",
+  "upload": {
+    "heading": "WAV Upload & Live Pipeline Test",
+    "fileLabel": "Select WAV audio (16 kHz mono recommended)",
+    "callerLabel": "Caller Number",
+    "timeLabel": "Local Call Time (ISO-8601)",
+    "langLabel": "Language",
+    "audioToggle": "Enable Audio Lane (Spoof / VAD)",
+    "audioToggleHint": "Turn off to verify graceful degradation (audio reliability = 0.0).",
+    "analyzeBtn": "Analyze WAV",
+    "analyzing": "Analyzing...",
+    "noFile": "Please choose a .wav file first."
+  },
+  "scenarios": {
+    "heading": "Offline Scenario Mode (Real Engine)",
+    "subtitle": "Replay timed scenarios through Conversation, Context, and Fusion lanes."
+  },
+  "results": {
+    "heading": "Fusion & Lane Diagnostics",
+    "fusedScore": "Fused Risk Score",
+    "confidence": "Fusion Confidence",
+    "holdRecommended": "Safety Hold Recommended",
+    "holdNotNeeded": "Monitoring Only",
+    "audioLane": "Lane A: Audio / Spoof",
+    "convLane": "Lane B: Conversation",
+    "ctxLane": "Lane C: Context Graph",
+    "reliability": "Reliability",
+    "weight": "Weight",
+    "reasonsHeading": "Explainable Reasons",
+    "noReasons": "No scam or context risk cues triggered.",
+    "stageHeading": "Script-Stage Tracker",
+    "classifiedScript": "Classified Script",
+    "noScript": "No scam script pattern",
+    "timelineHeading": "Window / Turn Progression",
+    "transcriptHeading": "Transient Transcripts (UI only, never logged)",
+    "latency": "Latency"
+  },
+  "stages": {
+    "1": "1. Authority / Identity",
+    "2": "2. Fear / Urgency",
+    "3": "3. Isolation / Secrecy",
+    "4": "4. Payment / OTP Ask"
+  },
+  "audit": {
+    "heading": "SHA-256 Hash-Chained Audit Trail",
+    "verifyBtn": "Verify Hash Chain",
+    "refreshBtn": "Refresh Entries",
+    "valid": "Hash Chain VALID",
+    "tampered": "TAMPER DETECTED",
+    "totalRows": "Total Rows",
+    "firstBroken": "First Broken Seq",
+    "empty": "No audit entries recorded yet."
+  },
+  "eval": {
+    "heading": "Evaluation Metrics (20 Scam + 20 Genuine + 5 WAVs)",
+    "runTextBtn": "Run 40-Script Eval",
+    "runFullBtn": "Run Full Eval (+5 WAVs)",
+    "detectionRate": "Scam Detection Rate",
+    "falseAlarmRate": "False-Alarm Rate",
+    "meanLatency": "Mean Latency",
+    "audioRuns": "Audio Runs Passed"
+  },
+  "reason": {
+    "authority": "Caller claims official authority (police, CBI, bank, customs, or courier)",
+    "family_claim": "Caller claims to be a family member or relative in trouble",
+    "urgency": "Caller creates time pressure or demands immediate action",
+    "arrest_threat": "Caller threatens arrest, legal warrant, or digital arrest",
+    "secrecy": "Caller asks to keep the call secret from family or others",
+    "stay_on_line": "Caller insists you stay on the line or video call without hanging up",
+    "otp": "Caller asks for an OTP, PIN, or banking verification code",
+    "money": "Caller asks for a money transfer, UPI payment, or bank deposit",
+    "cash_courier": "Caller asks to hand over cash, parcel, or valuables to a courier",
+    "unknown_number": "Caller is not in saved trusted contacts",
+    "odd_hour": "Call received during unusual or late-night hours",
+    "known_person_new_number": "Caller claims to be someone known but is calling from a new number",
+    "hidden_or_intl": "Caller ID is hidden, spoofed, or international",
+    "codeword_mismatch": "Caller failed the family verification code word",
+    "codeword_refused": "Caller refused to answer the family verification code word"
+  }
 }
