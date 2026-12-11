@@ -174,7 +174,6 @@ function connectSessionSocket(
   manualDisconnect = false;
   let openedSent = false;
 
-  const wsBase = (import.meta.env.VITE_WS_URL ?? '').trim().replace(/\/+$/, '') || undefined;
   const client = new TrustVoiceWsClient(
     sessionId,
     handleServerEvent,
@@ -202,7 +201,6 @@ function connectSessionSocket(
         });
       }
     },
-    wsBase,
   );
   activeClient = client;
   connectWatchdog = window.setTimeout(() => {
