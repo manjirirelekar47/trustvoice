@@ -1,60 +1,44 @@
 import type { FeatureRoute } from '../../shared';
-import { CirclePage } from './CirclePage';
 import { CircleVerifyLinkPage } from './CircleVerifyLinkPage';
-import { FamilySimPage } from './FamilySimPage';
-import { HomePage } from './HomePage';
-import { LiveCallPage } from './LiveCallPage';
-import { QuickCheckPage } from './QuickCheckPage';
-import { VerifyCallPage } from './VerifyCallPage';
+import { FamilySimulatorPage } from './pages/FamilySimulatorPage';
+import { LiveCallPage } from './pages/LiveCallPage';
+import { QuickCheckPage } from './pages/QuickCheckPage';
+import { TrustedCirclePage } from './pages/TrustedCirclePage';
 
 export const routes: FeatureRoute[] = [
   {
     path: '/',
-    labelKey: 'navHome',
+    labelKey: 'nav',
     ns: 'call',
     order: 1,
-    element: <HomePage />,
-  },
-  {
-    path: '/live',
-    labelKey: 'navLive',
-    ns: 'call',
-    order: 2,
     element: <LiveCallPage />,
   },
   {
     path: '/quick-check',
-    labelKey: 'quick.title',
+    labelKey: 'actions.quickCheck',
     ns: 'call',
-    order: 3,
+    order: 10,
     element: <QuickCheckPage />,
   },
   {
-    path: '/verify',
-    labelKey: 'navVerify',
-    ns: 'call',
-    order: 4,
-    element: <VerifyCallPage />,
-  },
-  {
     path: '/circle',
-    labelKey: 'navCircle',
+    labelKey: 'circle.title',
     ns: 'call',
-    order: 5,
-    element: <CirclePage />,
-  },
-  {
-    path: '/circle-verify/:token',
-    labelKey: 'verify.title',
-    ns: 'call',
-    order: 98,
-    element: <CircleVerifyLinkPage />,
+    order: 11,
+    element: <TrustedCirclePage />,
   },
   {
     path: '/family',
-    labelKey: 'verify.simLabel',
+    labelKey: 'familySim.title',
     ns: 'call',
-    order: 99,
-    element: <FamilySimPage />,
+    order: 12,
+    element: <FamilySimulatorPage />,
+  },
+  {
+    path: '/circle-verify/:token',
+    labelKey: 'hold.title',
+    ns: 'call',
+    order: 98,
+    element: <CircleVerifyLinkPage />,
   },
 ];

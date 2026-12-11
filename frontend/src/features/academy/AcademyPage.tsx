@@ -37,6 +37,7 @@ export function AcademyPage() {
   const [hubData, setHubData] = useState<HubResponse | null>(null);
   const [rightsData, setRightsData] = useState<RightsResponse | null>(null);
   const [autoLaunchDrillId, setAutoLaunchDrillId] = useState<string | null>(null);
+  const [confirmingReset, setConfirmingReset] = useState(false);
   const [loading, setLoading] = useState(true);
   const [errorMsg, setErrorMsg] = useState<string | null>(null);
 
@@ -79,6 +80,7 @@ export function AcademyPage() {
 
   const handleReset = async () => {
     await academyApi.resetProgress();
+    setConfirmingReset(false);
     await loadAll(i18n.language);
   };
 
@@ -158,7 +160,7 @@ export function AcademyPage() {
         </nav>
 
         {/* Bottom tagline card */}
-        <div className="hidden rounded-2xl border border-[#00A99D]/25 bg-[#DFF7F4]/70 p-3.5 lg:block">
+        <div className="rounded-2xl border border-[#00A99D]/25 bg-[#DFF7F4]/70 p-3.5">
           <div className="flex items-center gap-2.5">
             <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-white text-[#1E7A4B] shadow-sm">
               <ShieldCheckIcon className="h-5 w-5" />
@@ -173,15 +175,43 @@ export function AcademyPage() {
             </div>
           </div>
           {overview.drill_runs_count > 0 || overview.quiz_attempts_count > 0 ? (
-            <button
-              type="button"
-              onClick={() => void handleReset()}
-              className={`mt-3 w-full rounded-lg border border-[#E5E7EB] bg-white px-3 py-1.5 font-bold text-[#0C2D57] hover:bg-[#FFF7EC] ${
-                elderMode ? 'text-base min-h-[44px]' : 'text-xs'
-              }`}
-            >
-              {t('overview.resetProgress')}
-            </button>
+            confirmingReset ? (
+              <div className="mt-3 space-y-2 rounded-xl border border-[#E53935]/40 bg-white p-2.5">
+                <p className={`font-semibold text-[#0C2D57] ${elderMode ? 'text-base' : 'text-xs'}`}>
+                  {t('overview.confirmResetPrompt')}
+                </p>
+                <div className="flex gap-2">
+                  <button
+                    type="button"
+                    onClick={() => void handleReset()}
+                    className={`flex-1 rounded-lg bg-[#E53935] px-2.5 py-1.5 font-bold text-white hover:bg-[#C62828] ${
+                      elderMode ? 'text-base min-h-[44px]' : 'text-xs'
+                    }`}
+                  >
+                    {t('overview.confirmResetYes')}
+                  </button>
+                  <button
+                    type="button"
+                    onClick={() => setConfirmingReset(false)}
+                    className={`flex-1 rounded-lg border border-[#E5E7EB] bg-[#FFF7EC] px-2.5 py-1.5 font-bold text-[#0C2D57] hover:bg-white ${
+                      elderMode ? 'text-base min-h-[44px]' : 'text-xs'
+                    }`}
+                  >
+                    {t('overview.confirmResetCancel')}
+                  </button>
+                </div>
+              </div>
+            ) : (
+              <button
+                type="button"
+                onClick={() => setConfirmingReset(true)}
+                className={`mt-3 w-full rounded-lg border border-[#E5E7EB] bg-white px-3 py-1.5 font-bold text-[#0C2D57] hover:bg-[#FFF7EC] ${
+                  elderMode ? 'text-base min-h-[44px]' : 'text-xs'
+                }`}
+              >
+                {t('overview.resetProgress')}
+              </button>
+            )
           ) : null}
         </div>
       </aside>

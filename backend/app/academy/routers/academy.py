@@ -6,7 +6,7 @@ import json
 import random
 from typing import Any
 
-from fastapi import APIRouter, Depends, HTTPException, Query
+from fastapi import APIRouter, Depends, Header, HTTPException, Query
 from pydantic import BaseModel, Field
 from sqlmodel import Session, delete, select
 
@@ -521,9 +521,26 @@ async def get_rights_and_1930(lang: str = Query("en")) -> dict[str, Any]:
     }
 
 
+class ResetAcademyRequest(BaseModel):
+    confirm: str
+
+
 @router.post("/reset")
-async def reset_academy_progress(session: Session = Depends(get_session)) -> dict[str, str]:
-    """Reset Academy drill runs and quiz attempts (for demo rehearsal resets)."""
+async def reset_academy_progress(
+    payload: ResetAcademyRequest | None = None,
+    x_confirm_reset: str | None = Header(default=None, alias="X-Confirm-Reset"),
+    session: Session = Depends(get_session),
+) -> dict[str, str]:
+    """Reset Academy drill runs and quiz attempts (requires explicit confirmation)."""
+    if (
+        payload is None
+        or payload.confirm != "RESET_ACADEMY"
+        or (x_confirm_reset or "").strip().lower() != "true"
+    ):
+        raise HTTPException(
+            status_code=403,
+            detail="Explicit reset confirmation header and token required.",
+        )
     session.exec(delete(AcadDrillRun))
     session.exec(delete(AcadQuizAttempt))
     session.commit()

@@ -19,16 +19,25 @@ export class TrustVoiceWsClient {
   private readonly sessionId: string;
   private readonly onEvent: WsEventHandler;
   private readonly onStatus?: WsStatusHandler;
+  private readonly baseUrl?: string;
 
-  constructor(sessionId: string, onEvent: WsEventHandler, onStatus?: WsStatusHandler) {
+  constructor(
+    sessionId: string,
+    onEvent: WsEventHandler,
+    onStatus?: WsStatusHandler,
+    baseUrl?: string,
+  ) {
     this.sessionId = sessionId;
     this.onEvent = onEvent;
     this.onStatus = onStatus;
+    this.baseUrl = baseUrl;
   }
 
   connect(): void {
+    const configuredBase = (this.baseUrl ?? import.meta.env.VITE_WS_URL ?? '').trim().replace(/\/+$/, '');
     const protocol = window.location.protocol === 'https:' ? 'wss:' : 'ws:';
-    const url = `${protocol}//${window.location.host}/ws/session/${encodeURIComponent(this.sessionId)}`;
+    const base = configuredBase || `${protocol}//${window.location.host}`;
+    const url = `${base}/ws/session/${encodeURIComponent(this.sessionId)}`;
     this.ws = new WebSocket(url);
     this.ws.binaryType = 'arraybuffer';
 
