@@ -1,4 +1,3 @@
-import { useEffect } from 'react';
 import { create } from 'zustand';
 import { useTranslation } from 'react-i18next';
 import {
@@ -23,6 +22,7 @@ interface CallStoreState {
   mode: 'live' | 'quick' | 'scenario' | null;
   connected: boolean;
   wsError: WsErrorCode | null;
+  quickPending: boolean;
   micActive: boolean;
   micError: string | null;
   startedAt: number | null;
@@ -41,6 +41,7 @@ const INITIAL_STATE: CallStoreState = {
   mode: null,
   connected: false,
   wsError: null,
+  quickPending: false,
   micActive: false,
   micError: null,
   startedAt: null,
@@ -58,6 +59,7 @@ export const useCallStore = create<CallStoreState>(() => ({ ...INITIAL_STATE }))
 let activeClient: TrustVoiceWsClient | null = null;
 let manualDisconnect = false;
 let connectWatchdog: number | null = null;
+let elapsedInterval: number | null = null;
 let activeStream: MediaStream | null = null;
 let activeAudioCtx: AudioContext | null = null;
 let activeWorklet: AudioWorkletNode | null = null;
@@ -74,6 +76,24 @@ function clearWatchdog(): void {
     window.clearTimeout(connectWatchdog);
     connectWatchdog = null;
   }
+}
+
+function stopElapsedTimer(): void {
+  if (elapsedInterval !== null) {
+    window.clearInterval(elapsedInterval);
+    elapsedInterval = null;
+  }
+}
+
+function startElapsedTimer(): void {
+  stopElapsedTimer();
+  elapsedInterval = window.setInterval(() => {
+    const st = useCallStore.getState();
+    const inHold = st.holdState !== null && st.holdState.status !== 'none' && !st.holdDismissed;
+    if (st.status === 'active' && !inHold) {
+      useCallStore.setState({ elapsedSec: st.elapsedSec + 1 });
+    }
+  }, 1000);
 }
 
 function teardownMedia(): void {
@@ -107,9 +127,21 @@ function teardownSocket(): void {
 
 function handleServerEvent(event: ServerWsEvent): void {
   switch (event.type) {
-    case 'risk.update':
-      useCallStore.setState({ risk: event });
+    case 'risk.update': {
+      useCallStore.setState((prev) => {
+        const inHold = prev.holdState !== null && prev.holdState.status !== 'none';
+        let nextRisk = event;
+        if (inHold && prev.risk) {
+          nextRisk = {
+            ...event,
+            reasons: event.reasons.length > 0 ? event.reasons : prev.risk.reasons,
+            stage: event.stage.index > 0 ? event.stage : prev.risk.stage,
+          };
+        }
+        return { risk: nextRisk, quickPending: false };
+      });
       break;
+    }
     case 'transcript.partial':
       useCallStore.setState((prev) => ({
         transcripts: [...prev.transcripts.slice(-14), event],
@@ -159,6 +191,7 @@ function connectSessionSocket(
         const isStillActive = useCallStore.getState().status !== 'idle';
         useCallStore.setState({
           connected: false,
+          quickPending: false,
           wsError:
             !manualDisconnect && isStillActive
               ? openedSent
@@ -172,7 +205,7 @@ function connectSessionSocket(
   activeClient = client;
   connectWatchdog = window.setTimeout(() => {
     if (activeClient === client && !openedSent && !manualDisconnect) {
-      useCallStore.setState({ wsError: 'connection_failed' });
+      useCallStore.setState({ wsError: 'connection_failed', quickPending: false });
     }
   }, 4000);
   client.connect();
@@ -183,23 +216,11 @@ export function useCallSession() {
   const { i18n } = useTranslation();
   const state = useCallStore();
 
-  useEffect(() => {
-    if (state.status !== 'active' || state.startedAt === null) {
-      return undefined;
-    }
-    const timer = window.setInterval(() => {
-      const started = useCallStore.getState().startedAt;
-      if (started !== null) {
-        useCallStore.setState({ elapsedSec: Math.max(0, Math.floor((Date.now() - started) / 1000)) });
-      }
-    }, 1000);
-    return () => window.clearInterval(timer);
-  }, [state.status, state.startedAt]);
-
   const lang: LangCode =
     i18n.language === 'hi' || i18n.language === 'mr' ? i18n.language : 'en';
 
   const startLiveCall = async () => {
+    stopElapsedTimer();
     teardownMedia();
     teardownSocket();
 
@@ -263,9 +284,12 @@ export function useCallSession() {
         status: 'active',
         micActive: true,
         micError: null,
+        elapsedSec: 0,
       });
+      startElapsedTimer();
       return true;
     } catch {
+      stopElapsedTimer();
       teardownMedia();
       teardownSocket();
       useCallStore.setState({
@@ -278,6 +302,7 @@ export function useCallSession() {
   };
 
   const startScenario = (scenarioId: ScenarioId) => {
+    stopElapsedTimer();
     teardownMedia();
     teardownSocket();
 
@@ -288,7 +313,9 @@ export function useCallSession() {
       status: 'active',
       mode: 'scenario',
       startedAt: Date.now(),
+      elapsedSec: 0,
     });
+    startElapsedTimer();
 
     connectSessionSocket(sessionId, (c) => {
       c.startSession({
@@ -301,6 +328,7 @@ export function useCallSession() {
   };
 
   const submitQuickCheck = (answers: QuickCheckAnswers) => {
+    stopElapsedTimer();
     teardownMedia();
     teardownSocket();
 
@@ -310,6 +338,7 @@ export function useCallSession() {
       sessionId,
       status: 'active',
       mode: 'quick',
+      quickPending: true,
       startedAt: Date.now(),
     });
 
@@ -334,6 +363,7 @@ export function useCallSession() {
   };
 
   const endCheck = (action: 'end_call' | 'call_known_number_done' = 'end_call') => {
+    stopElapsedTimer();
     if (activeClient) {
       activeClient.sendUserAction(action);
     }

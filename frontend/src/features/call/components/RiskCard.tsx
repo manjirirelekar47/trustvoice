@@ -24,7 +24,13 @@ const LEVEL_STYLES: Record<RiskLevel, { badge: string; border: string; bg: strin
   },
 };
 
-export function RiskCard({ risk }: { risk: RiskUpdateEvent | null }) {
+export function RiskCard({
+  risk,
+  mode = 'live',
+}: {
+  risk: RiskUpdateEvent | null;
+  mode?: 'live' | 'quick' | 'scenario';
+}) {
   const { t } = useTranslation('call');
 
   const level: RiskLevel = risk?.level ?? 'low';
@@ -42,7 +48,7 @@ export function RiskCard({ risk }: { risk: RiskUpdateEvent | null }) {
 
   return (
     <section
-      className={`rounded-2xl border p-5 shadow-card space-y-4 ${style.border} ${style.bg}`}
+      className={`tv-card rounded-2xl border p-5 shadow-card space-y-4 ${style.border} ${style.bg}`}
       aria-live="polite"
     >
       <div className="flex flex-wrap items-center justify-between gap-2">
@@ -89,7 +95,7 @@ export function RiskCard({ risk }: { risk: RiskUpdateEvent | null }) {
           </ul>
         ) : (
           <p className="rounded-xl border border-tv-border bg-white px-3.5 py-2.5 text-sm text-slate-600">
-            {t('risk.listeningStill')}
+            {mode === 'quick' ? t('risk.quickNoSigns') : t('risk.listeningStill')}
           </p>
         )}
       </div>

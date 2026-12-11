@@ -32,6 +32,7 @@ export function TrustedCirclePage() {
   const [name, setName] = useState('');
   const [relation, setRelation] = useState('');
   const [savingContact, setSavingContact] = useState(false);
+  const [quickSetupMsg, setQuickSetupMsg] = useState(false);
 
   const [inviteByContact, setInviteByContact] = useState<Record<string, InviteDto>>({});
   const [copiedId, setCopiedId] = useState<string | null>(null);
@@ -77,6 +78,25 @@ export function TrustedCirclePage() {
     }
   };
 
+  const handleAddSampleMember = async () => {
+    setSavingContact(true);
+    try {
+      await apiClient.post<ContactDto>('/api/core/contacts', {
+        name: 'Rohan',
+        relation: 'Son',
+        priority: 0,
+      });
+      if (!codewordConfigured) {
+        await apiClient.post('/api/core/codeword', { codeword: 'mango-42' });
+        setCodewordConfigured(true);
+      }
+      setQuickSetupMsg(true);
+      await loadAll();
+    } finally {
+      setSavingContact(false);
+    }
+  };
+
   const handleDelete = async (id: string) => {
     await apiClient.del(`/api/core/contacts/${encodeURIComponent(id)}`);
     await loadAll();
@@ -88,18 +108,17 @@ export function TrustedCirclePage() {
     const current = contacts[index];
     const swapWith = contacts[targetIdx];
     await Promise.all([
-      apiClient.put(`/api/core/contacts/${encodeURIComponent(current.id)}`, undefined).catch(() => {}),
+      fetch(`/api/core/contacts/${encodeURIComponent(current.id)}`, {
+        method: 'PATCH',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ priority: targetIdx }),
+      }),
+      fetch(`/api/core/contacts/${encodeURIComponent(swapWith.id)}`, {
+        method: 'PATCH',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ priority: index }),
+      }),
     ]);
-    await fetch(`/api/core/contacts/${encodeURIComponent(current.id)}`, {
-      method: 'PATCH',
-      headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({ priority: targetIdx }),
-    });
-    await fetch(`/api/core/contacts/${encodeURIComponent(swapWith.id)}`, {
-      method: 'PATCH',
-      headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({ priority: index }),
-    });
     await loadAll();
   };
 
@@ -131,7 +150,7 @@ export function TrustedCirclePage() {
   };
 
   return (
-    <div className="mx-auto max-w-4xl space-y-6">
+    <div className="w-full max-w-4xl space-y-5">
       <div className="flex flex-wrap items-center justify-between gap-3">
         <div>
           <h1 className="text-2xl font-extrabold text-tv-navy">{t('circle.title')}</h1>
@@ -145,8 +164,13 @@ export function TrustedCirclePage() {
         </Link>
       </div>
 
+      {/* Clear 3-Step Guide Banner */}
+      <div className="rounded-2xl border border-[#00A6A6]/35 bg-[#F0FAFA] px-4 py-3.5 text-sm font-semibold text-tv-navy">
+        {t('circle.threeStepGuide')}
+      </div>
+
       {/* Family Code Word Card (write-only) */}
-      <section className="rounded-2xl border border-tv-border bg-tv-card p-5 shadow-card space-y-4">
+      <section className="tv-card rounded-2xl border border-tv-border bg-tv-card p-5 shadow-card space-y-4">
         <div className="flex flex-wrap items-center justify-between gap-2">
           <div>
             <h2 className="text-lg font-extrabold text-tv-navy">{t('circle.codewordTitle')}</h2>
@@ -199,9 +223,31 @@ export function TrustedCirclePage() {
         )}
       </section>
 
-      {/* Trusted Circle Contacts + Add Form */}
-      <section className="rounded-2xl border border-tv-border bg-tv-card p-5 shadow-card space-y-4">
-        <h2 className="text-lg font-extrabold text-tv-navy">{t('circle.contactsTitle')}</h2>
+      {/* Trusted Circle Contacts + Quick Setup + Add Form */}
+      <section className="tv-card rounded-2xl border border-tv-border bg-tv-card p-5 shadow-card space-y-4">
+        <div className="flex flex-wrap items-center justify-between gap-2">
+          <h2 className="text-lg font-extrabold text-tv-navy">{t('circle.contactsTitle')}</h2>
+        </div>
+
+        {!loading && contacts.length === 0 && (
+          <div className="rounded-2xl border border-[#00A6A6]/40 bg-[#FFFBF5] p-4 space-y-3">
+            <p className="text-sm font-semibold text-tv-navy">{t('circle.quickSetupHint')}</p>
+            <button
+              type="button"
+              disabled={savingContact}
+              onClick={() => void handleAddSampleMember()}
+              className="min-h-[52px] w-full rounded-xl bg-gradient-to-r from-[#009999] to-[#007A82] px-5 py-3 text-base font-extrabold text-white shadow-sm transition hover:opacity-95 disabled:opacity-50 sm:w-auto"
+            >
+              + {t('circle.addSampleMember')}
+            </button>
+          </div>
+        )}
+
+        {quickSetupMsg && (
+          <div className="rounded-xl border border-[#CBE5CB] bg-[#EAF4EA] px-4 py-3 text-sm font-bold text-tv-green">
+            {t('circle.quickSetupDone')}
+          </div>
+        )}
 
         <form onSubmit={handleAddContact} className="grid grid-cols-1 gap-3 sm:grid-cols-12">
           <input

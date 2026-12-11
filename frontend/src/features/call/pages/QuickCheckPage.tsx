@@ -51,6 +51,7 @@ export function QuickCheckPage() {
   const stepsConfig = [
     {
       question: t('quick.q1'),
+      helper: t('quick.q1Sub'),
       options: WHO_OPTIONS.map((key) => ({ key, label: t(`quick.who.${key}`) })),
       selected: who,
       onPick: (val: string) => {
@@ -60,6 +61,7 @@ export function QuickCheckPage() {
     },
     {
       question: t('quick.q2'),
+      helper: t('quick.q2Sub'),
       options: ASK_OPTIONS.map((key) => ({ key, label: t(`quick.ask.${key}`) })),
       selected: ask,
       onPick: (val: string) => {
@@ -69,6 +71,7 @@ export function QuickCheckPage() {
     },
     {
       question: t('quick.q3'),
+      helper: t('quick.q3Sub'),
       options: BEHAVIOUR_OPTIONS.map((key) => ({ key, label: t(`quick.behaviour.${key}`) })),
       selected: behaviour,
       onPick: (val: string) => {
@@ -78,6 +81,7 @@ export function QuickCheckPage() {
     },
     {
       question: t('quick.q4'),
+      helper: t('quick.q4Sub'),
       options: ORIGIN_OPTIONS.map((key) => ({ key, label: t(`quick.origin.${key}`) })),
       selected: origin,
       onPick: handleOriginSelect,
@@ -90,7 +94,7 @@ export function QuickCheckPage() {
     <>
       {showHoldOverlay && <SafetyHoldOverlay />}
 
-      <div className="mx-auto max-w-2xl space-y-5">
+      <div className="w-full max-w-2xl space-y-5">
         <div className="flex items-center justify-between gap-3">
           <button
             type="button"
@@ -113,7 +117,7 @@ export function QuickCheckPage() {
         </div>
 
         {!submitted ? (
-          <section className="rounded-2xl border border-tv-border bg-tv-card p-5 shadow-card space-y-5 sm:p-6">
+          <section className="tv-card rounded-2xl border border-tv-border bg-tv-card p-5 shadow-card space-y-5 sm:p-6">
             {/* Step progress bars */}
             <div className="grid grid-cols-4 gap-2">
               {[0, 1, 2, 3].map((idx) => (
@@ -126,13 +130,16 @@ export function QuickCheckPage() {
               ))}
             </div>
 
-            <div className="space-y-1">
+            <div className="space-y-1.5">
               <p className="text-xs font-bold uppercase tracking-wide text-tv-teal">
                 {t('actions.quickCheck')}
               </p>
               <h1 className="text-2xl font-extrabold text-tv-navy">
                 {currentStep.question}
               </h1>
+              <p className="text-sm font-medium text-slate-600">
+                {currentStep.helper}
+              </p>
             </div>
 
             <div className="grid grid-cols-1 gap-3">
@@ -158,7 +165,27 @@ export function QuickCheckPage() {
           </section>
         ) : (
           <div className="space-y-4">
-            <RiskCard risk={session.risk} />
+            {session.wsError ? (
+              <div
+                role="alert"
+                className="rounded-2xl border-2 border-[#F59E0B] bg-amber-50 p-4 text-sm font-bold text-amber-950"
+              >
+                {t('errors.wsConnection')}
+              </div>
+            ) : session.quickPending || session.risk === null ? (
+              <section className="tv-card flex items-center gap-3.5 rounded-2xl border border-tv-border bg-tv-card p-6 shadow-card">
+                <span
+                  aria-hidden="true"
+                  className="h-6 w-6 shrink-0 rounded-full border-2 border-tv-teal border-t-transparent animate-spin"
+                />
+                <div>
+                  <p className="text-base font-extrabold text-tv-navy">{t('quick.checkingAnswers')}</p>
+                  <p className="text-sm text-slate-600">{t('quick.checkingSub')}</p>
+                </div>
+              </section>
+            ) : (
+              <RiskCard risk={session.risk} mode="quick" />
+            )}
 
             <div className="flex flex-wrap gap-3">
               <button

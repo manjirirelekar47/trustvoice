@@ -1,5 +1,7 @@
 import React, { useEffect, useState } from 'react';
+import { Link } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
+import { apiClient } from '../../../shared';
 import { useCallSession } from '../hooks/useCallSession';
 
 function useCountdown(deadlineTs?: number | null): string | null {
@@ -35,8 +37,29 @@ export function SafetyHoldOverlay() {
 
   const [codewordInput, setCodewordInput] = useState('');
   const [showCodeword, setShowCodeword] = useState(false);
+  const [contactsCount, setContactsCount] = useState<number | null>(null);
 
   const countdown = useCountdown(hold?.deadline_ts);
+
+  useEffect(() => {
+    let cancelled = false;
+    async function checkContacts() {
+      try {
+        const list = await apiClient.get<{ id: string }[]>('/api/core/contacts');
+        if (!cancelled) {
+          setContactsCount(list.length);
+        }
+      } catch {
+        // Leave null if request fails
+      }
+    }
+    if (hold && hold.status !== 'none') {
+      void checkContacts();
+    }
+    return () => {
+      cancelled = true;
+    };
+  }, [hold?.status]);
 
   if (!hold || hold.status === 'none') {
     return null;
@@ -44,6 +67,7 @@ export function SafetyHoldOverlay() {
 
   const contactName = hold.contact_current || t('hold.defaultContact');
   const status = hold.status;
+  const hasNoContacts = contactsCount === 0;
 
   const handleSubmitCodeword = (e: React.FormEvent) => {
     e.preventDefault();
@@ -157,9 +181,22 @@ export function SafetyHoldOverlay() {
         {(status === 'held_no_reply' || status === 'cooling_off' || status === 'handover') && (
           <div className="rounded-2xl border-2 border-tv-amber/70 bg-[#FFFBEB] p-5 space-y-4">
             <div className="space-y-1">
-              <p className="text-lg font-extrabold text-tv-navy">{t('hold.coolingTitle')}</p>
-              <p className="text-sm font-medium text-slate-700">{t('hold.coolingSubtitle')}</p>
+              <p className="text-lg font-extrabold text-tv-navy">
+                {hasNoContacts ? t('hold.noCircleSetupTitle') : t('hold.coolingTitle')}
+              </p>
+              <p className="text-sm font-medium text-slate-700">
+                {hasNoContacts ? t('hold.noCircleSetupBody') : t('hold.coolingSubtitle')}
+              </p>
             </div>
+            {hasNoContacts && (
+              <Link
+                to="/circle"
+                onClick={() => session.endCheck('end_call')}
+                className="flex min-h-[52px] w-full items-center justify-center rounded-xl bg-[#00A6A6] px-5 py-3 text-base font-extrabold text-white transition hover:bg-[#008C8C]"
+              >
+                {t('hold.addFamilyFirst')}
+              </Link>
+            )}
             {countdown && (
               <div className="flex items-center justify-between rounded-xl bg-white px-4 py-2.5 border border-tv-amber/60">
                 <span className="text-sm font-bold text-tv-navy">{t('hold.coolingOffLabel')}</span>
@@ -184,7 +221,7 @@ export function SafetyHoldOverlay() {
 
         {/* Step 1 — Check the family code word (shown during codeword or before resolution) */}
         {(status === 'codeword' || status === 'awaiting_circle') && (
-          <section className="rounded-2xl border border-tv-border bg-tv-card p-4 space-y-3">
+          <section className="tv-card rounded-2xl border border-tv-border bg-tv-card p-4 space-y-3">
             <div className="flex items-center gap-2.5">
               <span className="flex h-7 w-7 shrink-0 items-center justify-center rounded-full bg-tv-teal text-sm font-extrabold text-white">
                 1
@@ -245,7 +282,7 @@ export function SafetyHoldOverlay() {
 
         {/* Step 2 — Check with your Trusted Circle */}
         {(status === 'codeword' || status === 'awaiting_circle') && (
-          <section className="rounded-2xl border border-tv-border bg-tv-card p-4 space-y-3">
+          <section className="tv-card rounded-2xl border border-tv-border bg-tv-card p-4 space-y-3">
             <div className="flex items-center gap-2.5">
               <span className="flex h-7 w-7 shrink-0 items-center justify-center rounded-full bg-tv-teal text-sm font-extrabold text-white">
                 2
@@ -253,7 +290,18 @@ export function SafetyHoldOverlay() {
               <h2 className="text-base font-extrabold text-tv-navy">{t('hold.step2Title')}</h2>
             </div>
 
-            {status === 'awaiting_circle' ? (
+            {hasNoContacts ? (
+              <div className="rounded-xl border border-tv-amber/70 bg-amber-50 p-3.5 space-y-3">
+                <p className="text-sm font-semibold text-tv-navy">{t('hold.noCircleSetupBody')}</p>
+                <Link
+                  to="/circle"
+                  onClick={() => session.endCheck('end_call')}
+                  className="flex min-h-[48px] w-full items-center justify-center rounded-xl bg-[#00A6A6] px-4 py-2.5 text-sm font-extrabold text-white transition hover:bg-[#008C8C]"
+                >
+                  {t('hold.addFamilyFirst')}
+                </Link>
+              </div>
+            ) : status === 'awaiting_circle' ? (
               <div className="flex items-center justify-between gap-3 rounded-xl border border-tv-border bg-tv-soft/60 p-3.5">
                 <div className="flex items-center gap-3">
                   <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-tv-teal/15 text-base font-extrabold text-tv-teal">
