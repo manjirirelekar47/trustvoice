@@ -40,6 +40,9 @@
     "difficulty": "कठिनाई स्तर",
     "startRecommended": "सुझाया गया ड्रिल शुरू करें",
     "resetProgress": "अभ्यास इतिहास रीसेट करें",
+    "confirmResetPrompt": "क्या आप सभी सहेजे गए ड्रिल और क्विज़ स्कोर मिटाना चाहते हैं?",
+    "confirmResetYes": "हाँ, रीसेट करें",
+    "confirmResetCancel": "रद्द करें",
     "noData": "अभी नहीं",
     "runsCount": "{{count}} ड्रिल अभ्यास",
     "levelLabel": "स्तर {{level}}"

@@ -196,6 +196,17 @@ class RealRiskEngine:
             logger.warning("Unknown scenario_id=%s for session=%s", scenario_id, session_id)
             return
 
+        state = self._sessions.get(session_id)
+        if state is not None:
+            sc_meta = scenario.get("meta", {})
+            if state.meta.caller_number is None and sc_meta.get("caller_number"):
+                state.meta = SessionMeta(
+                    caller_number=sc_meta.get("caller_number"),
+                    local_time=state.meta.local_time or sc_meta.get("local_time"),
+                    lang=state.meta.lang or sc_meta.get("lang", "en"),
+                    scenario_id=scenario_id,
+                )
+
         for turn in scenario.get("turns", []):
             state = self._sessions.get(session_id)
             if state is None or state.closed:
