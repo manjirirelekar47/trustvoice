@@ -213,6 +213,15 @@ def test_academy_api_end_to_end(client: TestClient) -> None:
     assert len(rights_resp.json()["laws"]) == 3
     assert rights_resp.json()["guide_1930"]["helpline"] == "1930"
 
-    # Reset
-    assert client.post("/api/academy/reset").status_code == 200
+    # Reset without explicit confirmation must be rejected
+    assert client.post("/api/academy/reset").status_code == 403
+    assert client.get("/api/academy/overview").json()["drill_runs_count"] == 1
+
+    # Reset with explicit confirmation token + header succeeds
+    reset_ok = client.post(
+        "/api/academy/reset",
+        json={"confirm": "RESET_ACADEMY"},
+        headers={"X-Confirm-Reset": "true"},
+    )
+    assert reset_ok.status_code == 200
     assert client.get("/api/academy/overview").json()["drill_runs_count"] == 0
